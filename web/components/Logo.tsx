@@ -1,11 +1,14 @@
 import Link from "next/link";
 
-export default function Logo() {
+/** Brand lockup from brand/assets/01-logo: light-theme and dark-theme files, swapped by the .dark class. */
+export default function Logo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
+  const h = { sm: "h-8", md: "h-9", lg: "h-14" }[size];
   return (
-    <Link href="/" className="group inline-flex items-center gap-1 font-mono text-lg font-bold tracking-tight" aria-label="fossnoobs home">
-      <span className="text-brand-600 dark:text-brand-400" aria-hidden="true">~$</span>
-      <span className="text-slate-900 dark:text-slate-50">fossnoobs</span>
-      <span className="cursor ml-0.5 inline-block h-5 w-2.5 translate-y-px bg-brand-500" aria-hidden="true" />
+    <Link href="/" className="inline-flex shrink-0 items-center rounded-lg" aria-label="fossnoobs home">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/fossnoobs-logo-light.svg" alt="" width={538} height={120} className={`${h} w-auto dark:hidden`} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/fossnoobs-logo-dark.svg" alt="" width={538} height={120} className={`${h} hidden w-auto dark:block`} />
     </Link>
   );
 }
