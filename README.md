@@ -1,0 +1,33 @@
+# fossnoobs
+
+**Linux how-tos, tested for humans.** Source for fossnoobs.com, its brand system and (soon) its content pipeline.
+
+![fossnoobs](brand/assets/01-logo/fossnoobs-logo-light.svg)
+
+| Folder | What's in it |
+| --- | --- |
+| [`web/`](web/) | The site: Next.js 16, React 19, Tailwind 4. Blog, legal and advertise pages, SEO, RSS. Content is Markdown for now (Keystatic) and moves to Sanity in M3 |
+| [`brand/`](brand/) | The brand system: [`BRAND.md`](brand/BRAND.md) (brand book), [`tokens.json`](brand/tokens.json) (colours, type, spacing, radius), fonts, and the 4K asset pack in `assets/` |
+| [`brand/tools/`](brand/tools/) | Python scripts that generate the logos and render the wallpapers, headers and social templates |
+| [`docs/PLAN.md`](docs/PLAN.md) | The master plan: strategy, stack, content model, automation, social, monetisation, budget, roadmap |
+| [`docs/MILESTONES.md`](docs/MILESTONES.md) | Step-by-step build milestones M0–M9, with how to build each and how to check it's done |
+
+Coming in later milestones: `pipeline/` (weekly tips, Buffer, how-to drafting), `studio/` (Sanity Studio) and `.github/workflows/`.
+
+## Run the site
+
+```bash
+cd web
+npm install
+npm run dev      # http://localhost:3000
+```
+
+## Regenerate brand assets
+
+```bash
+cd brand/tools
+pip install fonttools brotli playwright && playwright install chromium
+python3 render.py
+```
+
+Running cost target: $0 a month. See the plan for how.
