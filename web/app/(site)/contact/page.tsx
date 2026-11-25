@@ -17,13 +17,13 @@ export default function Contact() {
       <PageHeader eyebrow="~$ ping fossnoobs.com" title="Contact" intro="We read everything. Replies usually within a few days." />
       <div className="mx-auto grid max-w-6xl gap-5 px-4 pt-12 sm:px-6 md:grid-cols-3">
         {cards.map((c) => (
-          <div key={c.title} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 dark:border-ink-700 dark:bg-ink-800">
-            <h2 className="font-semibold text-slate-900 dark:text-white">{c.title}</h2>
-            <p className="mt-2 flex-1 text-slate-600 dark:text-slate-400">{c.body}</p>
+          <div key={c.title} className="flex flex-col rounded-2xl border border-hairline bg-surface p-6">
+            <h2 className="font-semibold text-ink">{c.title}</h2>
+            <p className="mt-2 flex-1 text-muted">{c.body}</p>
             {c.href.startsWith("/") ? (
-              <Link href={c.href} className="mt-4 font-medium text-brand-700 underline underline-offset-4 dark:text-brand-400">{c.cta}</Link>
+              <Link href={c.href} className="mt-4 font-medium text-accent underline underline-offset-4">{c.cta}</Link>
             ) : (
-              <a href={c.href} className="mt-4 font-medium text-brand-700 underline underline-offset-4 dark:text-brand-400">{c.cta}</a>
+              <a href={c.href} className="mt-4 font-medium text-accent underline underline-offset-4">{c.cta}</a>
             )}
           </div>
         ))}

@@ -1,8 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/inter";
-import "@fontsource-variable/jetbrains-mono";
+import localFont from "next/font/local";
 import "./globals.css";
 import { site } from "@/lib/site";
+
+// Brand type: IBM Plex Sans for body, IBM Plex Mono for headings, code and UI labels (brand/BRAND.md).
+const plexSans = localFont({
+  variable: "--font-plex-sans",
+  display: "swap",
+  src: [
+    { path: "./fonts/IBMPlexSans-Regular.woff2", weight: "400" },
+    { path: "./fonts/IBMPlexSans-Medium.woff2", weight: "500" },
+    { path: "./fonts/IBMPlexSans-SemiBold.woff2", weight: "600" },
+    { path: "./fonts/IBMPlexSans-Bold.woff2", weight: "700" },
+  ],
+});
+const plexMono = localFont({
+  variable: "--font-plex-mono",
+  display: "swap",
+  src: [
+    { path: "./fonts/IBMPlexMono-Regular.woff2", weight: "400" },
+    { path: "./fonts/IBMPlexMono-Medium.woff2", weight: "500" },
+    { path: "./fonts/IBMPlexMono-SemiBold.woff2", weight: "600" },
+    { path: "./fonts/IBMPlexMono-Bold.woff2", weight: "700" },
+  ],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -10,15 +31,27 @@ export const metadata: Metadata = {
   description: site.description,
   applicationName: site.name,
   alternates: { canonical: "/", types: { "application/rss+xml": "/rss.xml" } },
-  openGraph: { type: "website", siteName: site.name, url: site.url },
-  twitter: { card: "summary_large_image" },
-  icons: { icon: "/favicon.svg" },
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    url: site.url,
+    images: [{ url: site.ogImage, width: 1200, height: 630, alt: "fossnoobs: tested Linux how-tos" }],
+  },
+  twitter: { card: "summary_large_image", site: "@fossnoobs", images: [site.ogImage] },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  manifest: "/site.webmanifest",
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0b1120" },
-    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
+    { media: "(prefers-color-scheme: dark)", color: site.themeColor.dark },
+    { media: "(prefers-color-scheme: light)", color: site.themeColor.light },
   ],
 };
 
@@ -27,7 +60,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t!==
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
