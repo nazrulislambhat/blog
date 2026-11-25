@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "DejaVu Sans Mono", monospace;
+  --color-brand-50: #f0fdf4;
+  --color-brand-100: #dcfce7;
+  --color-brand-300: #86efac;
+  --color-brand-400: #4ade80;
+  --color-brand-500: #22c55e;
+  --color-brand-600: #16a34a;
+  --color-brand-700: #15803d;
+  --color-brand-800: #166534;
+  --color-ink-950: #070b16;
+  --color-ink-900: #0b1120;
+  --color-ink-850: #0f172a;
+  --color-ink-800: #111a2e;
+  --color-ink-700: #1e293b;
+}
+
+@layer base {
+  html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-slate-50 text-slate-800 antialiased dark:bg-ink-900 dark:text-slate-200; }
+  ::selection { @apply bg-brand-500/30; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500 rounded-sm; }
+}
+
+/* blinking terminal cursor, off for reduced motion */
+.cursor { animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .cursor { animation: none; }
+  html { scroll-behavior: auto !important; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(148 163 184 / 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ---------- article prose ---------- */
+.prose-fn {
+  @apply prose prose-slate max-w-none dark:prose-invert
+    prose-headings:font-bold prose-headings:tracking-tight prose-headings:scroll-mt-24
+    prose-h2:text-2xl prose-h2:mt-14 prose-h3:text-xl
+    prose-a:text-brand-700 prose-a:underline-offset-4 hover:prose-a:text-brand-600 dark:prose-a:text-brand-400
+    prose-img:rounded-xl prose-img:border prose-img:border-slate-200 dark:prose-img:border-ink-700
+    prose-blockquote:not-italic prose-blockquote:font-normal prose-blockquote:rounded-r-lg
+    prose-blockquote:border-brand-500 prose-blockquote:bg-brand-50 prose-blockquote:py-1 prose-blockquote:px-5
+    dark:prose-blockquote:bg-brand-500/10 prose-blockquote:text-slate-700 dark:prose-blockquote:text-slate-300
+    prose-hr:border-slate-200 dark:prose-hr:border-ink-700
+    prose-th:text-left;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+}
+.prose-fn blockquote p::before, .prose-fn blockquote p::after { content: none; }
+.prose-fn :where(code):not(pre code) {
+  @apply rounded-md bg-slate-200/70 px-1.5 py-0.5 font-mono text-[0.85em] font-medium text-slate-800
+    dark:bg-ink-700 dark:text-brand-300;
+}
+.prose-fn :where(code):not(pre code)::before, .prose-fn :where(code):not(pre code)::after { content: none; }
+.prose-fn figure[data-rehype-pretty-code-figure] { @apply relative my-7; }
+.prose-fn pre {
+  @apply rounded-xl border border-ink-700 px-0 py-4 text-[0.9rem] leading-relaxed shadow-lg;
+  overflow-x: auto;
+}
+.prose-fn pre code { @apply grid font-mono; }
+.prose-fn pre [data-line] { @apply px-5; }
+.prose-fn .table-wrap { @apply my-7 overflow-x-auto rounded-xl border border-slate-200 dark:border-ink-700; }
+.prose-fn .table-wrap table { @apply my-0; }
+.prose-fn .table-wrap th, .prose-fn .table-wrap td { @apply px-4 py-2.5; }
+.prose-fn .table-wrap thead { @apply bg-slate-100 dark:bg-ink-800; }
+.prose-fn .heading-anchor {
+  @apply ml-2 text-slate-400 no-underline opacity-0 transition-opacity hover:text-brand-500;
+}
+.prose-fn h2:hover .heading-anchor, .prose-fn h3:hover .heading-anchor { @apply opacity-100; }
+.prose-fn figure[data-rehype-pretty-code-figure] > pre { margin: 0; }
