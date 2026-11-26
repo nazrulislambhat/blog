@@ -7,3 +7,6 @@ out/
 next-env.d.ts
 __pycache__/
 .DS_Store
+
+# pipeline: renders are rebuilt each run; the published copies live in web/public/social/<week>/
+pipeline/out/*/media/

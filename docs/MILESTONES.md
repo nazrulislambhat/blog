@@ -35,7 +35,7 @@ Legend: **Build** = what gets made · **How** = the technical steps · **Done wh
 **Build:** `web/` in the Keycap brand, live on fossnoobs.com.
 
 **How:**
-**Status:** steps 1–5 coded. Go-live waits on the Cloudflare account and two secrets: see `docs/SETUP-CLOUDFLARE.md`.
+**Status:** live on fossnoobs.pages.dev; fossnoobs.com connected (Active) and waiting for Cloudflare to finish routing. Left: Search Console (step 6).
 
 1. ✅ Map `brand/tokens.json` to Tailwind 4 `@theme` variables, swap the fonts to self-hosted IBM Plex Sans and Mono, and add light and dark themes from the token pairs.
 2. ✅ A new `<Logo>` component from the SVG masters, the favicon set from `brand/assets/02-icons-favicons/` in `public/`, plus the manifest and `<head>` snippet.
@@ -51,6 +51,8 @@ Legend: **Build** = what gets made · **How** = the technical steps · **Done wh
 ## M2: Social test engine, starts the 30-day test (days 3–7)
 
 **Build:** `pipeline/` that makes 7 tips every Sunday and queues them in Buffer, with no CMS needed yet.
+
+**Status:** built (`pipeline/`, `.github/workflows/weekly-tips.yml`). Live posting waits on the secrets in `pipeline/README.md` and the `SOCIAL_LIVE` variable.
 
 **How:**
 1. `pipeline/queue/ideas.yml`: a seed list of 60 tip ideas across the 5 pillars (I write the first batch).

@@ -9,6 +9,7 @@
 | [`web/`](web/) | The site: Next.js 16, React 19, Tailwind 4. Blog, legal and advertise pages, SEO, RSS. Content is Markdown for now (Keystatic) and moves to Sanity in M3 |
 | [`brand/`](brand/) | The brand system: [`BRAND.md`](brand/BRAND.md) (brand book), [`tokens.json`](brand/tokens.json) (colours, type, spacing, radius), fonts, and the 4K asset pack in `assets/` |
 | [`brand/tools/`](brand/tools/) | Python scripts that generate the logos and render the wallpapers, headers and social templates |
+| [`pipeline/`](pipeline/) | Weekly social tips (M2): idea queue, Claude prompt, Docker command tests, carousel/X/Short renderer, Buffer queue, Telegram + email alerts. See [`pipeline/README.md`](pipeline/README.md) |
 | [`docs/PLAN.md`](docs/PLAN.md) | The master plan: strategy, stack, content model, automation, social, monetisation, budget, roadmap |
 | [`docs/MILESTONES.md`](docs/MILESTONES.md) | Step-by-step build milestones M0–M9, with how to build each and how to check it's done |
 
