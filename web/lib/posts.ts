@@ -48,7 +48,7 @@ function readPost(file: string): Post | null {
   const { data, content } = matter(raw);
   if (data.draft && process.env.NODE_ENV === "production") return null;
   const slug = file.replace(/\.(mdx?|mdoc)$/, "");
-  const category = (data.category in categories ? data.category : "guides") as CategoryKey;
+  const category = (data.category in categories ? data.category : "command-line") as CategoryKey;
   return {
     slug,
     title: data.title,

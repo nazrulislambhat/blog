@@ -2,15 +2,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { navLabel, pillarKeys } from "@/lib/site";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 
 const nav = [
-  { href: "/category/command-line", label: "Command Line" },
-  { href: "/category/distros", label: "Distros" },
-  { href: "/category/apps", label: "Apps" },
-  { href: "/category/guides", label: "Guides" },
-  { href: "/about", label: "About" },
+  ...pillarKeys.map((k) => ({ href: `/category/${k}`, label: navLabel(k) })),
+  { href: "/topics", label: "All topics" },
 ];
 
 export default function Header() {
@@ -29,7 +27,7 @@ export default function Header() {
     <header className="sticky top-0 z-40 border-b-2 border-hairline bg-ground">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Logo />
-        <nav aria-label="Main" className="hidden md:block">
+        <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {nav.map((n) => (
               <li key={n.href}>
@@ -51,7 +49,7 @@ export default function Header() {
           <ThemeToggle />
           <button
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-lg text-muted hover:bg-hairline/60 md:hidden"
+            className="grid h-10 w-10 place-items-center rounded-lg text-muted hover:bg-hairline/60 lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -64,7 +62,7 @@ export default function Header() {
         </div>
       </div>
       {open && (
-        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-hairline px-4 pb-4 pt-2 md:hidden">
+        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-hairline px-4 pb-4 pt-2 lg:hidden">
           <ul className="grid gap-1">
             {nav.map((n) => (
               <li key={n.href}>

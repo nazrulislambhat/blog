@@ -30,7 +30,7 @@ export default config({
         category: fields.select({
           label: "Category",
           options: Object.entries(categories).map(([value, c]) => ({ label: c.label, value })),
-          defaultValue: "guides",
+          defaultValue: "command-line",
         }),
         tags: fields.array(fields.text({ label: "Tag" }), {
           label: "Tags",

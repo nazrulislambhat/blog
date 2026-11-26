@@ -1,7 +1,7 @@
 import Link from "next/link";
 import PostCard from "@/components/PostCard";
 import { getAllPosts, getAllTags, toMeta } from "@/lib/posts";
-import { categories, site } from "@/lib/site";
+import { navLabel, pillarKeys, site } from "@/lib/site";
 
 export default function Home() {
   const posts = getAllPosts().map(toMeta);
@@ -25,16 +25,19 @@ export default function Home() {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 5v7a3 3 0 0 1-3 3H5" /><path d="m9 11-4 4 4 4" /></svg>
               </Link>
             )}
-            <Link href="/category/guides" className="key text-base">Browse how-tos</Link>
+            <Link href="/blog" className="key text-base">Browse all how-tos</Link>
           </div>
           <ul className="mt-10 flex flex-wrap gap-3" aria-label="Browse topics">
-            {Object.entries(categories).map(([k, c]) => (
+            {pillarKeys.map((k) => (
               <li key={k}>
                 <Link href={`/category/${k}`} className="key">
-                  {c.label}
+                  {navLabel(k)}
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/topics" className="key">All topics →</Link>
+            </li>
           </ul>
         </div>
       </section>
