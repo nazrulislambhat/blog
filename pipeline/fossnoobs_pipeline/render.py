@@ -38,7 +38,7 @@ def md(text: str, mono_color: str | None = None) -> str:
     for i, part in enumerate(re.split(r"`([^`]+)`", text)):
         if i % 2:
             style = f"color:{mono_color};" if mono_color else ""
-            out.append(f'<span class="mono" style="font-weight:600;{style}">{html.escape(part)}</span>')
+            out.append(f'<span class="mono" style="font-weight:600;white-space:nowrap;{style}">{html.escape(part)}</span>')
         else:
             out.append(html.escape(part))
     return "".join(out)
@@ -183,9 +183,15 @@ def slide_cta(tip, n, total):
               f'{svg_inline(icon_key, "f", 3.4, "enter")}'
               f'<div style="font-size:150px;font-weight:700;line-height:1.05;letter-spacing:-4px;color:#F8FAFC;margin-top:120px">Save this for later.</div>'
               f'<div style="font-size:80px;line-height:1.35;color:#CBD5E1;margin-top:70px">A tested Linux tip every day.<br>Follow <span class="mono" style="color:{GREEN_L};font-weight:600">@fossnoobs</span></div>'
-              f'<div class="mono" style="font-size:56px;color:#94A3B8;margin-top:90px">more: fossnoobs.com/category/{html.escape(tip["category"])}</div></div>'
+              f'<div class="mono" style="font-size:56px;color:#94A3B8;margin-top:90px">more: {html.escape(more_path(tip))}</div></div>'
             + chrome(n, total, "dark"))
     return page(W, H, body, C["night"])
+
+
+def more_path(tip):
+    """Same rule as the post links: the category page once it has posts, otherwise the blog."""
+    cat = tip["category"]
+    return f"fossnoobs.com/category/{cat}" if cat in config.published_categories() else "fossnoobs.com/blog"
 
 
 def carousel_pages(tip, date_str):
