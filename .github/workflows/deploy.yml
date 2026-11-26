@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [content-published]
+  workflow_call:        # used by weekly-tips.yml after it commits the week's media
 
 concurrency:
   group: deploy-production
@@ -27,6 +28,8 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main       # when called after a commit in the same run, build that commit
 
       - uses: actions/setup-node@v4
         with:
