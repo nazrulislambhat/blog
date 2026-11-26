@@ -35,13 +35,13 @@ Legend: **Build** = what gets made · **How** = the technical steps · **Done wh
 **Build:** `web/` in the Keycap brand, live on fossnoobs.com.
 
 **How:**
-**Status:** steps 1–4 done (brand applied). Steps 5–6 next.
+**Status:** steps 1–5 coded. Go-live waits on the Cloudflare account and two secrets: see `docs/SETUP-CLOUDFLARE.md`.
 
 1. ✅ Map `brand/tokens.json` to Tailwind 4 `@theme` variables, swap the fonts to self-hosted IBM Plex Sans and Mono, and add light and dark themes from the token pairs.
 2. ✅ A new `<Logo>` component from the SVG masters, the favicon set from `brand/assets/02-icons-favicons/` in `public/`, plus the manifest and `<head>` snippet.
 3. ✅ Keycap-styled buttons (solid lip, pressed state), the keycap pattern on the hero, and terminal-style code blocks.
 4. ✅ Per-post OG thumbnail and in-article images from `brand/tools/post_assets.py` (spec file next to each post: `content/posts/<slug>.images.json`). Posts without a thumbnail fall back to `/og-default.png`.
-5. Set `output: 'export'` (Keystatic stays usable locally until M3). Add a GitHub Action that runs `next build` and `wrangler pages deploy`. Connect the domain.
+5. ✅ Set `output: 'export'` (Keystatic stays usable locally until M3). `.github/workflows/deploy.yml` builds and runs `wrangler pages deploy` on every push to `main`; `ci.yml` type-checks and builds pull requests. `_headers` (security and caching) and `_redirects` (old WordPress URLs) ship with the site. Connect the domain.
 6. Search Console: verify the domain and submit `sitemap.xml`.
 
 **Done when:** fossnoobs.com serves the new brand over HTTPS, Lighthouse mobile is 95+ on Performance, Accessibility and SEO, and an axe scan shows zero violations.

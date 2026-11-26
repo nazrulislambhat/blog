@@ -1,6 +1,6 @@
 # fossnoobs.com
 
-The blog frontend: Next.js 16 (React 19) with Tailwind CSS 4. Posts are Markdown files in this repo, and Keystatic provides a free admin panel at `/keystatic`.
+The blog frontend: Next.js 16 (React 19) with Tailwind CSS 4. Posts are Markdown files in this repo, and Keystatic provides a free admin panel at `/keystatic` in local dev.
 
 ## Run locally
 
@@ -22,19 +22,13 @@ In local mode, Keystatic writes straight to `content/posts/*.mdx` and `public/im
 
 Automated drafts arrive the same way: as a pull request that adds one `.mdx` file and its images. Review the PR and merge it to publish.
 
-## Deploy (free)
+## Build and deploy
 
-1. Push this folder to a GitHub repo (for example `nazrulislambhat/fossnoobs`).
-2. Import the repo on Vercel or Cloudflare Pages. No config is needed for Vercel.
-3. Point `fossnoobs.com` at it in your DNS.
+`npm run build` makes a static site in `out/`. GitHub Actions (`.github/workflows/deploy.yml`) builds it and uploads it to Cloudflare Pages on every push to `main`. First-time setup is in [`docs/SETUP-CLOUDFLARE.md`](../docs/SETUP-CLOUDFLARE.md).
 
-### Use the CMS on the live site (Keystatic GitHub mode)
-
-1. Set `NEXT_PUBLIC_KEYSTATIC_STORAGE=github` and `NEXT_PUBLIC_KEYSTATIC_REPO=<owner>/<repo>`.
-2. Run `npm run dev` once with those values, open `/keystatic`, and follow the prompt to create the GitHub App. It writes the `KEYSTATIC_*` secrets into `.env`.
-3. Copy those secrets to your host's environment variables.
-
-From then on, saving in `/keystatic` on fossnoobs.com commits to GitHub, and your host redeploys automatically.
+- Keystatic only runs in `npm run dev`. Its files are named `*.cms.tsx` / `*.cms.ts`, which `next.config.ts` leaves out of production builds, because a static site can't serve its API. Edit posts locally, commit, push. Sanity replaces it in M3.
+- `public/_headers` sets security and cache headers. `public/_redirects` maps old WordPress URLs.
+- Post images are WebP files made by `brand/tools/post_assets.py` from `content/posts/<slug>.images.json`; there is no image server, so `next/image` runs unoptimised.
 
 ## Before applying for AdSense
 
