@@ -1,3 +1,5 @@
+export const dynamic = "force-static";
+
 import type { MetadataRoute } from "next";
 import { getAllPosts } from "@/lib/posts";
 import { categories, site } from "@/lib/site";
