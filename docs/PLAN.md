@@ -83,7 +83,7 @@ Sources (RSS, docs, Search Console)
 | `post` (pipeline) | stage, sources[], factCheck, aiAssisted, sponsored | Shown in the review view |
 | `newsletterIssue` | number, subject, intro, items[], toolSpotlight, sponsor, status | Drafted every Friday |
 | `topicIdea` | keyword/question, format, sourceUrls[], priority, status | The queue |
-| `category` / `tag` | title, slug, description | Command Line, Distros, Apps, Switching, Homelab |
+| `category` / `tag` | title, slug, description, pillar, asks[] | 5 pillars + 7 topics (see Clusters) |
 | `author` | name, slug, bio, image | Brand author + the owner as reviewer |
 | `sponsor` | name, url, logo, disclosure, deal notes | Brand deals |
 | `siteSettings` | tagline, social links, newsletter form ID, featured post | Singleton |
@@ -118,7 +118,7 @@ Growth habits (manual, ~20 min/day): reply to every comment, answer beginner que
 
 **A fossnoobs how-to:** answer first · "Tested on Ubuntu 24.04 and Fedora, [date]" with real output after every step · an "If it doesn't work" section with the 3–5 errors people actually hit · a short "what's going on" explanation · the owner's notes.
 
-**Clusters:** Command line · Switching · Fix it · Apps · Homelab. Each how-to links to its pillar and 2–3 siblings.
+**Clusters (site categories).** Five pillars every how-to, tip and newsletter item maps to: **Command Line · Fix It · Switching to Linux · Open Source Apps · Homelab & Self-Hosting**. Seven supporting topics: Distros · Desktop & Customisation · Hardware & Drivers · Networking & SSH · Security & Privacy · Shell Scripting & Automation · Gaming on Linux. Each how-to links to its pillar and 2–3 siblings. A category page stays `noindex` and out of the sitemap until it has 3 how-tos. `/topics` lists them all. Source of truth: `web/lib/site.ts`.
 
 **Tools:** command translator, distro picker, app alternative finder.
 

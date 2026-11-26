@@ -3,6 +3,11 @@
 /feed/           /rss.xml   301
 /wp-admin/*      /          301
 /wp-login.php    /          301
+# Retired categories (pre-plan)
+/category/guides  /topics  301
+/category/news    /blog    301
+/category/guides/ /topics  301
+/category/news/   /blog    301
 /category/:cat/  /category/:cat  301
 /tag/:tag/       /tag/:tag       301
 /author/*        /about          301

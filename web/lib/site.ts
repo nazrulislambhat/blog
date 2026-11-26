@@ -13,12 +13,121 @@ export const site = {
   social: { x: "https://x.com/fossnoobs", instagram: "https://instagram.com/fossnoobs" },
 };
 
+/**
+ * Categories follow the master plan (docs/PLAN.md): five pillar clusters that every
+ * how-to, tip and newsletter item maps to, plus supporting topics. Every category is
+ * how-to first: "How to <do X> on Linux", "How to fix <error>", "How to switch from <Y>".
+ * `asks` are real questions the section answers; they seed the M2/M7 idea queues.
+ */
+type Category = {
+  label: string;
+  nav?: string;
+  pillar: boolean;
+  blurb: string;
+  intro: string;
+  asks: readonly string[];
+};
+
 export const categories = {
-  "command-line": { label: "Command Line", blurb: "Terminal commands, shell tips and scripts." },
-  distros: { label: "Distros", blurb: "Picking, installing and living with Linux distributions." },
-  apps: { label: "Open Source Apps", blurb: "The best free and open source software, tested." },
-  guides: { label: "Guides", blurb: "Step-by-step fixes and how-tos." },
-  news: { label: "News", blurb: "What changed in the Linux and FOSS world." },
-} as const;
+  // ---- pillars (master plan clusters) ----
+  "command-line": {
+    label: "Command Line",
+    pillar: true,
+    blurb: "How to get things done in the terminal, one tested command at a time.",
+    intro: "Every command here was typed on a real system and the output pasted in. Start with the basics, or find the modern replacement for a command an old tutorial gave you.",
+    asks: ["How to find large files", "How to replace ifconfig and netstat", "How to kill a frozen app from the terminal"],
+  },
+  "fix-it": {
+    label: "Fix It",
+    pillar: true,
+    blurb: "How to fix the Linux errors people actually hit, with the exact message.",
+    intro: "Search the error you're seeing. Each fix shows the message, why it happens, the tested fix, and what to try if the first fix doesn't work.",
+    asks: ["How to fix \"E: Unable to locate package\"", "How to fix no sound after an update", "How to fix \"Permission denied\" on a script"],
+  },
+  switching: {
+    label: "Switching to Linux",
+    nav: "Switching",
+    pillar: true,
+    blurb: "How to move from Windows or macOS to Linux without losing your files or habits.",
+    intro: "Step-by-step moves for people coming from Windows or a Mac: picking a distro, dual boot, moving files, and the Linux way to do what you already know.",
+    asks: ["How to dual boot Windows 11 and Ubuntu", "How to run Windows apps on Linux", "How to move your files from a Mac"],
+  },
+  apps: {
+    label: "Open Source Apps",
+    nav: "Apps",
+    pillar: true,
+    blurb: "How to install, set up and replace paid software with open source apps.",
+    intro: "Tested installs (apt, dnf, Flatpak, Snap) and honest alternatives to the paid apps you use now, with the settings worth changing on day one.",
+    asks: ["How to install apps with Flatpak", "How to replace Photoshop with GIMP or Krita", "How to replace Microsoft Office"],
+  },
+  homelab: {
+    label: "Homelab & Self-Hosting",
+    nav: "Homelab",
+    pillar: true,
+    blurb: "How to run your own services at home on an old PC or a Raspberry Pi.",
+    intro: "Docker, home servers and self-hosted apps, explained for first-timers. Each guide lists the hardware it was tested on and how to back it up.",
+    asks: ["How to install Docker on Ubuntu", "How to self-host a password manager", "How to set up a Raspberry Pi home server"],
+  },
+  // ---- supporting topics ----
+  distros: {
+    label: "Distros",
+    pillar: false,
+    blurb: "How to choose, install, upgrade and live with a Linux distribution.",
+    intro: "Installing, upgrading and maintaining Ubuntu, Fedora, Mint, Debian and Arch, with the release each guide was tested on.",
+    asks: ["How to upgrade Ubuntu to the next release", "How to make a bootable USB", "How to choose your first distro"],
+  },
+  desktop: {
+    label: "Desktop & Customisation",
+    nav: "Desktop",
+    pillar: false,
+    blurb: "How to set up and customise GNOME, KDE Plasma and other desktops.",
+    intro: "Extensions, themes, shortcuts, displays and fonts: make the desktop work your way without breaking it on the next update.",
+    asks: ["How to install GNOME extensions", "How to set up fractional scaling", "How to change the default terminal"],
+  },
+  "hardware-drivers": {
+    label: "Hardware & Drivers",
+    nav: "Hardware",
+    pillar: false,
+    blurb: "How to get graphics cards, Wi-Fi, printers and laptops working on Linux.",
+    intro: "NVIDIA and AMD drivers, Wi-Fi chips, printers, Bluetooth and battery life, with the exact hardware each fix was tested on.",
+    asks: ["How to install NVIDIA drivers on Ubuntu", "How to fix Wi-Fi not showing up", "How to improve laptop battery life"],
+  },
+  networking: {
+    label: "Networking & SSH",
+    nav: "Networking",
+    pillar: false,
+    blurb: "How to connect, share and work remotely: SSH, firewalls, DNS and VPNs.",
+    intro: "SSH keys, file sharing, firewalls, DNS and VPNs, from your first remote login to a locked-down server.",
+    asks: ["How to set up SSH keys", "How to open a port with ufw or firewalld", "How to share folders with Windows"],
+  },
+  "security-privacy": {
+    label: "Security & Privacy",
+    nav: "Security",
+    pillar: false,
+    blurb: "How to keep a Linux system updated, backed up and private.",
+    intro: "Updates, backups, encryption, passwords and permissions: the habits that keep a personal Linux machine safe.",
+    asks: ["How to set up automatic backups", "How to encrypt a USB drive", "How to check what's listening on your ports"],
+  },
+  "shell-scripting": {
+    label: "Shell Scripting & Automation",
+    nav: "Scripting",
+    pillar: false,
+    blurb: "How to automate boring tasks with Bash scripts, cron and systemd timers.",
+    intro: "Small, readable scripts you can copy and adapt, plus how to schedule them with cron or systemd timers.",
+    asks: ["How to write your first Bash script", "How to schedule a job with cron", "How to rename many files at once"],
+  },
+  gaming: {
+    label: "Gaming on Linux",
+    nav: "Gaming",
+    pillar: false,
+    blurb: "How to play your games on Linux with Steam, Proton and Lutris.",
+    intro: "Steam, Proton, Lutris, controllers and performance settings, with the hardware and distro each setup was tested on.",
+    asks: ["How to play Windows games with Proton", "How to install Lutris", "How to set up a game controller"],
+  },
+} as const satisfies Record<string, Category>;
+
+export const pillarKeys = Object.entries(categories).filter(([, c]) => c.pillar).map(([k]) => k) as CategoryKey[];
+export const topicKeys = Object.entries(categories).filter(([, c]) => !c.pillar).map(([k]) => k) as CategoryKey[];
+export const navLabel = (k: CategoryKey) => ("nav" in categories[k] ? (categories[k] as Category).nav! : categories[k].label);
 
 export type CategoryKey = keyof typeof categories;
