@@ -1,6 +1,6 @@
 # fossnoobs
 
-**Linux how-tos, tested for humans.** fossnoobs teaches Linux one tested command at a time. The brand is a keyboard: the name sits on a keycap, and a green Enter key next to it says "run it, it works". Everything else in this system follows from that: keycap shapes, a solid lip instead of shadows, monospace for anything you'd type, and one green that means "go".
+**Linux how-tos, tested for humans.** fossnoobs teaches Linux one tested command at a time. The brand is the Enter key: a green square with a return arrow that says "run it, it works". The look is flat and technical: black ground, hairline grids, uppercase monospace labels, no shadows or 3D, and one green that means "go".
 
 ![fossnoobs logo](assets/01-logo/fossnoobs-logo-light.svg)
 
@@ -60,7 +60,6 @@ The site and post images are flat. Inspiration: a technical, grid-ruled look.
 - **Buttons:** `.btn` is an outline (1px, uppercase mono label); `.btn-primary` is a solid Enter-green fill with `#0F172A` text. Hover changes colour only.
 - **Corner brackets** (`.corners`, or drawn into images) frame a hero image or panel; post thumbnails carry them built in.
 - **Background:** a faint 96px line grid (`.bg-grid`), masked away from text. It replaced the keycap pattern.
-- **Logo:** the keycap lockup is the one place the lip remains, as the brand mark. Flat images use the flat mark: a green square with a dark ↵ beside "FOSSNOOBS" in spaced mono capitals.
 - **No** blurred shadows, gradients as decoration, glassmorphism or emoji.
 
 ## Imagery
@@ -82,10 +81,10 @@ The site and post images are flat. Inspiration: a technical, grid-ruled look.
 | YouTube banner | 3840×2160 | Same, with all content inside the centre safe area (about 2320×640 at this size) |
 | LinkedIn banner | 4096×1024 | Same, compact |
 | Newsletter header | 2400×800 | Desk Grey + pattern, light lockup, "fossnoobs weekly · issue #N" |
-| Wallpapers | 3840×2160 and 2160×3840 | Keycap dark, keycap light, Enter, and a desktop command cheat sheet |
+| Wallpapers | 3840×2160 and 2160×3840 | Grid dark, grid light, Enter, and a desktop command cheat sheet |
 
 ## Accessibility
 
 - Contrast as above, checked in both themes. Focus rings are a 2px `accent-text` outline with 2px offset.
-- Keycap buttons are real `<button>` or `<a>` elements; the lip is decoration.
+- Buttons are real `<button>` or `<a>` elements with visible focus rings.
 - Respect reduced motion: no blinking cursors or key-press animations when it's set.
