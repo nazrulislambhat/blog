@@ -24,10 +24,10 @@ Automated drafts arrive the same way: as a pull request that adds one `.mdx` fil
 
 ## Build and deploy
 
-`npm run build` makes a static site in `out/` (and fails on broken internal links). Vercel builds and deploys every push to `main`; settings and environment variables are in [`docs/SETUP-VERCEL.md`](../docs/SETUP-VERCEL.md).
+`npm run build` makes a static site in `out/`. GitHub Actions (`.github/workflows/deploy.yml`) builds it and uploads it to Cloudflare Pages on every push to `main`. First-time setup is in [`docs/SETUP-CLOUDFLARE.md`](../docs/SETUP-CLOUDFLARE.md).
 
 - `npm run build` first runs `scripts/sync-sanity.mjs`: with `SANITY_PROJECT_ID` set (a repo variable in CI), it writes every published Sanity post to `content/posts/`. Publishing in Sanity triggers a deploy through a webhook. Setup: [`docs/SETUP-SANITY.md`](../docs/SETUP-SANITY.md).
-- `vercel.json` sets security and cache headers, clean URLs, and redirects for old WordPress URLs.
+- `public/_headers` sets security and cache headers. `public/_redirects` maps old WordPress URLs.
 - Post images are WebP files made by `brand/tools/post_assets.py` from `content/posts/<slug>.images.json`; there is no image server, so `next/image` runs unoptimised.
 
 ## Before applying for AdSense

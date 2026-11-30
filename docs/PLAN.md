@@ -13,7 +13,7 @@ fossnoobs is a social-first Linux brand. Daily visual tips on Instagram, X and Y
   - 1 newsletter a week
 - **Step 0 is a 30-day test.** It runs automatically: a weekly job queues a tip a day per channel in Buffer. The rest of the automation is built only if people follow, save and share.
 - **Revenue:** brand deals and affiliates first, then newsletter sponsorships. AdSense is a bonus, not the plan.
-- **Stack:** Next.js static site on Vercel (Hobby), Sanity Free, GitHub Actions running Claude Code on the Pro plan, Buffer Free for social, and Kit Free for the newsletter.
+- **Stack:** Next.js static site on Cloudflare Pages, Sanity Free, GitHub Actions running Claude Code on the Pro plan, Buffer Free for social, and Kit Free for the newsletter.
 - **Running cost:** $0 a month, plus the yearly domain renewal.
 
 ## Ground rules
@@ -53,7 +53,7 @@ Sources (RSS, docs, Search Console)
    → Sanity drafts (tips + how-tos, images, social copy)
    → YOU review in Studio and approve/publish
         → Publish webhook → GitHub Actions
-             → fossnoobs.com static rebuild on Vercel → Google + Bing (sitemap, IndexNow)
+             → fossnoobs.com static rebuild on Cloudflare Pages → Google + Bing (sitemap, IndexNow)
              → Buffer queue (free plan, API) → X, Instagram, YouTube Shorts
 ```
 
@@ -62,7 +62,7 @@ Sources (RSS, docs, Search Console)
 | Frontend | Next.js 16 + React 19 + Tailwind 4, static export | Blog, tools, newsletter sign-up, SEO, RSS | $0 |
 | Interactive tools | Client-side React pages | Distro picker, command translator, app-alternative finder | $0 |
 | CMS | Sanity Free, Studio at fossnoobs.sanity.studio | Posts, tips, experience notes, social copy, newsletter drafts | $0 |
-| Hosting | Vercel Hobby | Free tier; Hobby is for non-commercial use, so check the terms before ads/sponsors scale | $0 |
+| Hosting | Cloudflare Pages | Static requests are free and unlimited | $0 |
 | Automation | GitHub Actions | Drafting, social job, builds, newsletter draft | $0 |
 | AI | Claude Code GitHub Action with `CLAUDE_CODE_OAUTH_TOKEN` (Pro) | Research, drafting, fact-check, social copy | $0 extra |
 | Images | Playwright + HTML templates (`brand/tools/`) | Carousels, thumbnails, X images | $0 |
@@ -140,7 +140,7 @@ A monthly media kit generator builds a one-page PDF with real numbers only.
 
 ## Budget
 
-$0/month: Sanity Free, Vercel Hobby, Claude Code on Pro, Buffer Free, Kit Free, VHS, GitHub Actions free minutes, Cloudflare Email Routing, free analytics, Telegram. The only bill is the domain renewal once a year.
+$0/month: Sanity Free, Cloudflare Pages, Claude Code on Pro, Buffer Free, Kit Free, VHS, GitHub Actions free minutes, Cloudflare Email Routing, free analytics, Telegram. The only bill is the domain renewal once a year.
 
 Guardrails: jobs stop cleanly at Pro limits and resume; drafting pauses at 4 waiting drafts; builds only on publish; Sanity alert at 70%; Buffer queue check before each add.
 

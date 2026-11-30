@@ -7,8 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "prebuild": "node scripts/sync-sanity.mjs",
-    "postbuild": "node scripts/check-links.mjs"
+    "prebuild": "node scripts/sync-sanity.mjs"
   },
   "dependencies": {
     "@sanity/client": "^8.17.0",

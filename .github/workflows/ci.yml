@@ -32,6 +32,8 @@ jobs:
           python3 ../tools/lab/verify.py content/posts/*.mdx | tee /tmp/verify.txt
           grep -q "missing lines: 0" /tmp/verify.txt
       - run: npm run build
+      - name: No broken internal links
+        run: node scripts/check-links.mjs
       - name: Lighthouse (accessibility, SEO, performance)
         run: npx -y @lhci/cli@0.15 autorun
       - name: Keep the Lighthouse reports
