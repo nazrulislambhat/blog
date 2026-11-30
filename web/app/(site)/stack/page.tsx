@@ -25,7 +25,7 @@ const stack = [
   ["Framework", "Next.js 16 + React 19", "Pages, routing, metadata; exported as plain static HTML"],
   ["Styling", "Tailwind CSS 4", "The flat design system: five colours, hairlines, uppercase mono labels"],
   ["Fonts", "IBM Plex Sans + Mono", "Self-hosted and trimmed to the characters used, about 150 KB in total"],
-  ["Content", "Sanity (free plan)", "Where articles are written, edited and published"],
+  ["Content", "Sanity", "Where articles are written, edited and published"],
   ["Markdown", "unified, remark, rehype", "Turns article Markdown into HTML; headings, tables, safe links"],
   ["Code blocks", "rehype-pretty-code (Shiki)", "Syntax highlighting with a palette-only theme"],
   ["Hosting", "Cloudflare Pages", "Serves the static site; security and cache headers"],
@@ -182,7 +182,7 @@ export default function Stack() {
           </ol>
         </section>
 
-        <section className="grid gap-5 pt-20 lg:grid-cols-3" aria-label="Automation, AI and cost">
+        <section className="grid gap-5 pt-20 lg:grid-cols-2" aria-label="Automation and AI">
           <div className="border border-hairline p-6">
             <h2 className={h3}>Social automation</h2>
             <p className="mt-3 text-sm text-muted">
@@ -196,13 +196,6 @@ export default function Stack() {
               AI (Claude) helps with research, drafting and building the site itself. It never decides what&apos;s true:
               commands are run, outputs are checked, and a person approves each article. More in the{" "}
               <Link href="/editorial-policy" className="text-accent underline underline-offset-4">editorial policy</Link>.
-            </p>
-          </div>
-          <div className="border border-hairline p-6">
-            <h2 className={h3}>What it costs to run</h2>
-            <p className="mt-3 text-sm text-muted">
-              Hosting, the CMS, builds, email forwarding and the newsletter all run on free plans. The yearly domain renewal is the
-              only fixed bill. Ads and sponsorships cover the time it takes to test and write.
             </p>
           </div>
         </section>
