@@ -4,8 +4,8 @@ import { categories, navLabel, pillarKeys, site, topicKeys } from "@/lib/site";
 
 export default function Footer() {
   return (
-    <footer className="mt-24 border-t border-hairline">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:grid-cols-2 md:grid-cols-[2fr_1fr_1fr]">
+    <footer style={{ viewTransitionName: "site-footer" }} className="mt-24 border-t border-hairline">
+      <div className="container-site grid gap-10 py-12 sm:grid-cols-2 md:grid-cols-[2fr_1fr_1fr]">
         <div>
           <Logo />
           <p className="mt-3 max-w-sm text-sm text-muted">{site.description}</p>

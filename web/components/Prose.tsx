@@ -1,3 +1,8 @@
 export default function Prose({ children }: { children: React.ReactNode }) {
-  return <div className="prose-fn mx-auto max-w-3xl px-4 py-12 sm:px-6">{children}</div>;
+  // Same 1440px container as every page; the text itself keeps a readable line length.
+  return (
+    <div className="container-site py-12">
+      <div className="prose-fn max-w-3xl">{children}</div>
+    </div>
+  );
 }

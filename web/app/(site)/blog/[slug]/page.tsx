@@ -6,6 +6,7 @@ import CopyCode from "@/components/CopyCode";
 import PostCard from "@/components/PostCard";
 import ShareLinks from "@/components/ShareLinks";
 import Toc from "@/components/Toc";
+import AdSlot from "@/components/AdSlot";
 import { renderMarkdown } from "@/lib/markdown";
 import { formatDate, getAllPosts, getPost, getRelated, tagSlug, toMeta } from "@/lib/posts";
 import { absUrl, site } from "@/lib/site";
@@ -72,47 +73,52 @@ export default async function PostPage({ params }: Props) {
     ],
   };
 
+  const hasRail = Boolean(site.adsense.slots.articleRail);
+
   return (
     <article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumbLd]) }} />
-      <header className="mx-auto max-w-4xl px-4 pt-10 sm:px-6 md:pt-14">
-        <nav aria-label="Breadcrumb" className="font-mono text-xs text-muted">
-          <ol className="flex flex-wrap items-center gap-1.5">
-            <li><Link href="/" className="hover:text-accent">home</Link></li>
-            <li aria-hidden="true">/</li>
-            <li><Link href={`/category/${post.category}`} className="hover:text-accent">{post.category}</Link></li>
-          </ol>
-        </nav>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl md:text-5xl md:leading-[1.1]">{post.title}</h1>
-        <p className="mt-4 text-lg text-muted">{post.description}</p>
-        <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm text-muted">
-          <span>By <Link href="/about" className="text-ink underline-offset-4 hover:underline">{post.author}</Link></span>
-          <span aria-hidden="true">·</span>
-          <time dateTime={post.date}>{formatDate(post.date)}</time>
-          {post.testedOn && (
-            <>
+      <div className={`container-site grid gap-x-12 pt-10 md:pt-14 lg:grid-cols-[200px_minmax(0,1fr)] ${hasRail ? "xl:grid-cols-[200px_minmax(0,1fr)_300px]" : ""}`}>
+        <aside className="hidden lg:block" aria-label="On this page">
+          <div className="sticky top-24 pt-2"><Toc headings={post.headings} /></div>
+        </aside>
+        <div className="mx-auto w-full min-w-0 max-w-[780px]">
+          <header>
+            <nav aria-label="Breadcrumb" className="font-mono text-xs text-muted">
+              <ol className="flex flex-wrap items-center gap-1.5">
+                <li><Link href="/" className="hover:text-accent">home</Link></li>
+                <li aria-hidden="true">/</li>
+                <li><Link href={`/category/${post.category}`} className="hover:text-accent">{post.category}</Link></li>
+              </ol>
+            </nav>
+            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl md:text-5xl md:leading-[1.1]">{post.title}</h1>
+            <p className="mt-4 text-lg text-muted">{post.description}</p>
+            <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm text-muted">
+              <span>By <Link href="/about" className="text-ink underline-offset-4 hover:underline">{post.author}</Link></span>
               <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-enter px-2 py-0.5 font-mono text-xs font-semibold text-[#0F172A]">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
-                Tested on {post.testedOn}
-              </span>
-            </>
-          )}
-          <span aria-hidden="true">·</span>
-          <span>{post.readingMinutes} min read</span>
-        </p>
-        {post.thumbnail && (
-          <div className="relative mt-8 aspect-[1200/630] overflow-hidden rounded-2xl border border-hairline bg-terminal">
-            <Image src={post.thumbnail} alt={post.thumbnailAlt} fill priority sizes="(min-width: 896px) 864px, 100vw" className="object-cover" />
-          </div>
-        )}
-      </header>
-
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_240px]">
-        <div className="min-w-0">
-          <div id="article-body" className="prose-fn mx-auto max-w-3xl pt-10" dangerouslySetInnerHTML={{ __html: html }} />
+              <time dateTime={post.date}>{formatDate(post.date)}</time>
+              {post.testedOn && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-enter px-2 py-0.5 font-mono text-xs font-semibold text-[#0F172A]">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                    Tested on {post.testedOn}
+                  </span>
+                </>
+              )}
+              <span aria-hidden="true">·</span>
+              <span>{post.readingMinutes} min read</span>
+            </p>
+            {post.thumbnail && (
+              <div className="relative mt-8 aspect-[1200/630] overflow-hidden rounded-2xl border border-hairline bg-terminal">
+                <Image src={post.thumbnail} alt={post.thumbnailAlt} fill priority sizes="(min-width: 1024px) 780px, 100vw" className="object-cover" />
+              </div>
+            )}
+          </header>
+          <div id="article-body" className="prose-fn pt-10" dangerouslySetInnerHTML={{ __html: html }} />
           <CopyCode />
-          <footer className="mx-auto mt-12 max-w-3xl space-y-6 border-t border-hairline pt-8">
+          <AdSlot slot={site.adsense.slots.articleEnd} minHeight={280} className="mt-12" />
+          <footer className="mt-12 space-y-6 border-t border-hairline pt-8">
             {post.tags.length > 0 && (
               <ul className="flex flex-wrap gap-2" aria-label="Tags">
                 {post.tags.map((t) => (
@@ -126,13 +132,17 @@ export default async function PostPage({ params }: Props) {
             </p>
           </footer>
         </div>
-        <aside className="hidden lg:block">
-          <div className="sticky top-24 pt-10"><Toc headings={post.headings} /></div>
-        </aside>
+        {hasRail && (
+          <aside className="hidden xl:block">
+            <div className="sticky top-24 pt-2">
+              <AdSlot slot={site.adsense.slots.articleRail} minHeight={600} format="vertical" />
+            </div>
+          </aside>
+        )}
       </div>
 
       {related.length > 0 && (
-        <section aria-labelledby="related-heading" className="mx-auto mt-20 max-w-6xl px-4 sm:px-6">
+        <section aria-labelledby="related-heading" className="container-site mt-20">
           <h2 id="related-heading" className="mb-5 font-mono text-sm font-semibold uppercase tracking-wider text-muted">Keep reading</h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{related.map((p) => <PostCard key={p.slug} post={p} />)}</div>
         </section>

@@ -15,7 +15,7 @@ export default function Contact() {
   return (
     <>
       <PageHeader eyebrow="~$ ping fossnoobs.com" title="Contact" intro="We read everything. Replies usually within a few days." />
-      <div className="mx-auto grid max-w-6xl gap-5 px-4 pt-12 sm:px-6 md:grid-cols-3">
+      <div className="container-site grid gap-5 pt-12 md:grid-cols-3">
         {cards.map((c) => (
           <div key={c.title} className="flex flex-col rounded-2xl border border-hairline bg-surface p-6">
             <h2 className="font-semibold text-ink">{c.title}</h2>
