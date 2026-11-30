@@ -84,13 +84,8 @@ jobs:
           git commit -m "tips: build $WEEK" || echo "nothing to commit"
           git push
 
-  deploy:
-    needs: build
-    uses: ./.github/workflows/deploy.yml
-    secrets: inherit
-
   queue:
-    needs: [build, deploy]
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -109,8 +104,9 @@ jobs:
 
       - name: Wait until Buffer can fetch the media
         run: |
-          url="https://fossnoobs.pages.dev/social/$WEEK/1/ig-1.jpg"
-          for i in $(seq 1 30); do
+          # Vercel deploys the pushed commit on its own; wait for it to serve the new media.
+          url="${{ vars.MEDIA_BASE_URL || 'https://fossnoobs.com' }}/social/$WEEK/1/ig-1.jpg"
+          for i in $(seq 1 45); do
             code=$(curl -s -o /dev/null -w '%{http_code}' "$url")
             [ "$code" = "200" ] && echo "media is live" && exit 0
             sleep 20
@@ -120,6 +116,7 @@ jobs:
       - name: Queue in Buffer (${{ vars.SOCIAL_LIVE == 'true' && 'live' || 'dry run' }})
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          MEDIA_BASE_URL: ${{ vars.MEDIA_BASE_URL }}
         run: python pipeline/run.py --week "$WEEK" queue $LIVE
 
       - name: Telegram + email preview

@@ -11,9 +11,9 @@ WEB_SOCIAL = ROOT / "web" / "public" / "social"             # media ships with t
 BRAND_TOOLS = ROOT / "brand" / "tools"
 
 SITE = "https://fossnoobs.com"
-# Buffer fetches media from a public URL. fossnoobs.pages.dev serves the same files but sits outside the
-# fossnoobs.com zone's bot rules, which can block API fetchers (Buffer's "Hosting Media" guide warns about this).
-MEDIA_BASE = os.environ.get("MEDIA_BASE_URL", "https://fossnoobs.pages.dev")
+# Buffer fetches media from a public URL. The site is on Vercel; if a firewall or bot rule ever blocks Buffer's
+# fetcher, set the repo variable MEDIA_BASE_URL to the project's *.vercel.app address instead.
+MEDIA_BASE = os.environ.get("MEDIA_BASE_URL") or "https://fossnoobs.com"
 
 TIPS_PER_WEEK = 7
 MAX_PER_FORMAT = 2
