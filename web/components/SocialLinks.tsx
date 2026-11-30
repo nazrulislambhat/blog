@@ -27,14 +27,14 @@ export function SocialIcon({ name, size = 18 }: { name: string; size?: number })
 /** Row of square icon buttons linking to each channel. */
 export default function SocialLinks({ className = "" }: { className?: string }) {
   return (
-    <ul className={`flex gap-2 ${className}`} aria-label="fossnoobs on social media">
+    <ul className={`flex gap-2 ${className}`} aria-label="FossNoobs on social media">
       {socialLinks.map((s) => (
         <li key={s.key}>
           <a
             href={s.url}
             rel="me noopener noreferrer"
             target="_blank"
-            aria-label={`fossnoobs on ${s.label}`}
+            aria-label={`FossNoobs on ${s.label}`}
             className="grid h-10 w-10 place-items-center border border-hairline text-muted transition-colors hover:border-accent hover:text-accent"
           >
             <SocialIcon name={s.key} />

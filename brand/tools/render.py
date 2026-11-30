@@ -126,7 +126,7 @@ nl_logo = svg_inline(lockup, "light", 2)
 job("06-headers/newsletter-header-2400x800.png", 2400, 800,
     patt_layer("light", 90, 70) + fade("light") +
     f'<div class="abs center" style="inset:0;flex-direction:column;gap:34px">{nl_logo}'
-    f'<div class="mono" style="font-size:44px;font-weight:600;color:{C["green_d"]}">fossnoobs weekly · issue #1</div></div>', C["desk"])
+    f'<div class="mono" style="font-size:44px;font-weight:600;color:{C["green_d"]}">FOSSNOOBS weekly · issue #1</div></div>', C["desk"])
 
 # ---------- social templates ----------
 small_dark = svg_inline(lockup, "dark", 1.5)

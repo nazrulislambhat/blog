@@ -1,3 +1,4 @@
+import { site } from "./site";
 import { versioned } from "./asset";
 import fs from "node:fs";
 import path from "node:path";
@@ -57,7 +58,7 @@ function readPost(file: string): Post | null {
     title: data.title,
     description: data.description ?? "",
     date: new Date(data.date).toISOString().slice(0, 10),
-    author: data.author ?? "fossnoobs",
+    author: !data.author || /^fossnoobs$/i.test(data.author) ? site.author : data.author,
     testedOn: data.testedOn ?? null,
     category,
     categoryLabel: categories[category].label,

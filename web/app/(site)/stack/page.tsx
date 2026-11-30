@@ -4,7 +4,7 @@ import PageHeader from "@/components/PageHeader";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "How fossnoobs is built: the tech stack",
+  title: "How FossNoobs is built: the tech stack",
   description:
     "The full stack behind fossnoobs.com: Next.js static site on Cloudflare Pages, Sanity CMS, GitHub Actions, a recorded Ubuntu test lab and automated quality checks.",
   alternates: { canonical: "/stack" },
@@ -52,7 +52,7 @@ export default function Stack() {
     <>
       <PageHeader
         eyebrow="~$ cat /etc/fossnoobs/stack"
-        title="How fossnoobs is built"
+        title="How FossNoobs is built"
         intro="What runs this site, how an article goes from a test machine to your screen, and the checks that stop broken commands from being published."
       />
       <div className="container-site">
@@ -201,7 +201,7 @@ export default function Stack() {
         </section>
 
         <p className="mt-16 text-sm text-muted">
-          fossnoobs is built and run by <a href={site.company.url} className="text-accent underline underline-offset-4">{site.company.name}</a>.
+          FossNoobs is built and run by <a href={site.company.url} className="text-accent underline underline-offset-4">{site.company.name}</a>.
           See what&apos;s changed recently in the <Link href="/changelog" className="text-accent underline underline-offset-4">changelog</Link>.
         </p>
       </div>

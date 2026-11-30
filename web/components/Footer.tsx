@@ -103,7 +103,7 @@ export default function Footer() {
           </nav>
 
           <nav aria-labelledby="f-site" className="col-span-2 sm:col-span-1">
-            <h2 id="f-site" className={col}>fossnoobs</h2>
+            <h2 id="f-site" className={col}>FOSSNOOBS</h2>
             <ul className="mt-5 space-y-1.5">
               {pages.map(([l, h]) => (
                 <li key={h}><Link href={h} className={link}>{l}{arrow}</Link></li>
@@ -136,13 +136,13 @@ export default function Footer() {
 
         {/* ---------- giant wordmark ---------- */}
         <div className="container-site overflow-hidden border-t border-hairline pt-10">
-          <Link href="/" aria-label="fossnoobs home" className="group flex items-center gap-[2.5vw] xl:gap-8">
+          <Link href="/" aria-label="FossNoobs home" className="group flex items-center gap-[2.5vw] xl:gap-8">
             <Mark className="h-[11vw] w-[11vw] shrink-0 transition-transform duration-300 group-hover:-rotate-6 xl:h-40 xl:w-40" />
             <span
               aria-hidden="true"
               className="whitespace-nowrap font-mono text-[12.6vw] font-medium uppercase leading-[0.8] tracking-[0.02em] text-ink xl:text-[11.6rem]"
             >
-              fossnoobs<span className="footer-cursor ml-[0.06em] inline-block h-[0.1em] w-[0.5em] bg-enter align-baseline" />
+              FOSSNOOBS<span className="footer-cursor ml-[0.06em] inline-block h-[0.1em] w-[0.5em] bg-enter align-baseline" />
             </span>
           </Link>
         </div>
@@ -162,7 +162,7 @@ export default function Footer() {
               </span>
             </span>
             <span className="block max-w-xl text-sm text-muted md:border-l md:border-hairline md:pl-10">
-              fossnoobs is designed, built and run by {site.company.name}, an independent studio making fast, accessible web
+              FossNoobs is designed, built and run by {site.company.name}, an independent studio making fast, accessible web
               products. Same people, same standards: tested before it ships.
             </span>
             <span className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
@@ -175,7 +175,7 @@ export default function Footer() {
         <div className="container-site mt-10 flex flex-col gap-5 border-t border-hairline py-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
             <p>
-              © {year} {site.company.name} · fossnoobs is a {site.company.short} product
+              © {year} {site.company.name} · FossNoobs is a {site.company.short} product
             </p>
             <p>Free software, free knowledge. Built on Linux, served by Cloudflare.</p>
           </div>

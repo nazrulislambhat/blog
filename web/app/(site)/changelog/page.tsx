@@ -53,7 +53,7 @@ export default function Changelog() {
           ))}
         </ol>
         <p className="max-w-4xl text-sm text-muted">
-          Curious how it all works? See <Link href="/stack" className="text-accent underline underline-offset-4">how fossnoobs is built</Link>.
+          Curious how it all works? See <Link href="/stack" className="text-accent underline underline-offset-4">how FossNoobs is built</Link>.
         </p>
       </div>
     </>

@@ -6,7 +6,7 @@ import { site, socialLinks } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Report an outdated command, suggest a how-to, or talk partnerships with fossnoobs.",
+  description: "Report an outdated command, suggest a how-to, or talk partnerships with FossNoobs.",
   alternates: { canonical: "/contact" },
 };
 
@@ -36,7 +36,7 @@ const reasons = [
   },
   {
     title: "Press, legal & privacy",
-    body: "Data requests, copyright questions or anything about the company behind fossnoobs.",
+    body: "Data requests, copyright questions or anything about the company behind FossNoobs.",
     href: mail(site.email, "Legal / privacy: "),
     cta: "Email us",
     reply: "Within 30 days, usually much sooner",
@@ -135,7 +135,7 @@ export default function Contact() {
         </section>
 
         <p className="mt-12 text-sm text-muted">
-          fossnoobs is a <a href={site.company.url} className="text-accent underline underline-offset-4">StackNothing</a> product, operated by {site.company.name}.
+          FossNoobs is a <a href={site.company.url} className="text-accent underline underline-offset-4">StackNothing</a> product, operated by {site.company.name}.
         </p>
       </div>
     </>

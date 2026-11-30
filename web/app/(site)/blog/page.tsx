@@ -7,7 +7,7 @@ import { getAllPosts, toMeta } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "All how-tos",
-  description: "Every tested Linux how-to on fossnoobs: command line, fixes for common errors, switching to Linux and more.",
+  description: "Every tested Linux how-to on FossNoobs: command line, fixes for common errors, switching to Linux and more.",
   alternates: { canonical: "/blog" },
 };
 

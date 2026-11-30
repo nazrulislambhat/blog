@@ -12,7 +12,7 @@ export type MenuPost = { slug: string; title: string; categoryLabel: string; rea
 type PanelId = "howtos" | "company" | null;
 
 const pages = [
-  { href: "/about", label: "About", note: "Who runs fossnoobs and how" },
+  { href: "/about", label: "About", note: "Who runs FossNoobs and how" },
   { href: "/stack", label: "How it's built", note: "The tech stack, in detail" },
   { href: "/changelog", label: "Changelog", note: "What changed, and when" },
   { href: "/newsletter", label: "Newsletter", note: "One email a week + cheat sheet" },
@@ -267,7 +267,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
             ))}
           </ul>
 
-          <p className="label mega-item mt-8" style={stagger(14)}>fossnoobs</p>
+          <p className="label mega-item mt-8" style={stagger(14)}>FOSSNOOBS</p>
           <ul className="mt-3 grid grid-cols-2 gap-px border border-hairline bg-hairline">
             {pages.map((p, i) => (
               <li key={p.href} className="mega-item bg-ground" style={stagger(i + 15)}>

@@ -6,7 +6,7 @@ import { categories, pillarKeys, topicKeys, type CategoryKey } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: "All topics",
-  description: "Every fossnoobs how-to section: command line, fixes, switching to Linux, apps, homelab and more.",
+  description: "Every FossNoobs how-to section: command line, fixes, switching to Linux, apps, homelab and more.",
   alternates: { canonical: "/topics" },
 };
 

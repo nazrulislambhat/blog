@@ -5,14 +5,14 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Editorial policy",
-  description: "How fossnoobs researches, writes, tests and corrects its articles, and how we use AI.",
+  description: "How FossNoobs researches, writes, tests and corrects its articles, and how we use AI.",
   alternates: { canonical: "/editorial-policy" },
 };
 
 export default function EditorialPolicy() {
   return (
     <>
-      <PageHeader eyebrow="~$ man fossnoobs" title="Editorial policy" intro="How articles get made here, and what you can expect from us." />
+      <PageHeader eyebrow="~$ man FossNoobs" title="Editorial policy" intro="How articles get made here, and what you can expect from us." />
       <Prose>
         <h2>Research</h2>
         <p>Every article starts from primary sources wherever possible: official project documentation, release notes, man pages and distribution changelogs. When other publications cover a topic, we use them as pointers and write our own explanation rather than rewording theirs.</p>

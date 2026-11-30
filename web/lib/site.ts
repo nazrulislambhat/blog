@@ -1,11 +1,13 @@
 export const site = {
-  name: "fossnoobs",
+  name: "FOSSNOOBS",
+  /** The brand inside a sentence. Standalone (titles, wordmark, labels) it is FOSSNOOBS. */
+  nameInline: "FossNoobs",
   domain: "fossnoobs.com",
   url: "https://fossnoobs.com",
   tagline: "Tested Linux how-tos.",
   description:
     "Step-by-step Linux how-tos, every command run on a real system before it is published. Clear steps you can copy, paste and trust.",
-  author: "fossnoobs",
+  author: "FossNoobs",
   email: "hello@fossnoobs.com",
   partnersEmail: "partners@fossnoobs.com",
   ogImage: "/og-default.png",
