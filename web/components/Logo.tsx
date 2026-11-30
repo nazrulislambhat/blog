@@ -7,9 +7,9 @@ export default function Logo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   return (
     <Link href="/" className="inline-flex shrink-0 items-center" aria-label="fossnoobs home">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/fossnoobs-logo-light.svg?v=flat2" alt="" width={651} height={120} className={`${h} w-auto dark:hidden`} />
+      <img src="/brand/fossnoobs-logo-light.svg?v=c5" alt="" width={651} height={120} className={`${h} w-auto dark:hidden`} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/fossnoobs-logo-dark.svg?v=flat2" alt="" width={651} height={120} className={`${h} hidden w-auto dark:block`} />
+      <img src="/brand/fossnoobs-logo-dark.svg?v=c5" alt="" width={651} height={120} className={`${h} hidden w-auto dark:block`} />
     </Link>
   );
 }

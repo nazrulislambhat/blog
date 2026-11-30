@@ -9,6 +9,7 @@ import rehypeStringify from "rehype-stringify";
 import { visit } from "unist-util-visit";
 import type { Root, Element } from "hast";
 import { versioned } from "./asset";
+import codeTheme from "./code-theme.json";
 
 /** Lazy-load images, open external links safely, wrap tables for horizontal scroll. */
 function rehypeEnhance() {
@@ -47,7 +48,8 @@ export async function renderMarkdown(md: string) {
       properties: { className: ["heading-anchor"], ariaHidden: "true", tabIndex: -1 },
       content: { type: "text", value: "#" } as const,
     })
-    .use(rehypePrettyCode, { theme: "github-dark-dimmed", keepBackground: true })
+    // palette-only theme: comments/strings light blue, commands/keywords orange, the rest white on black
+    .use(rehypePrettyCode, { theme: codeTheme as never, keepBackground: true })
     .use(rehypeEnhance)
     .use(rehypeStringify)
     .process(md);

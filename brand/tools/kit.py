@@ -15,21 +15,24 @@ def _load(weight="Bold"):
     return _FONTS[weight]
 
 C = {
-    "ink": "#1E293B",        # Key Ink: primary text
-    "night": "#000000",      # dark backgrounds (black since the flat redesign)
-    "night2": "#0A0A0A",
-    "line": "#1E293B",       # hairlines on black
-    "face": "#F8FAFC",       # Keycap White
-    "edge": "#94A3B8",       # Keycap Edge
-    "desk": "#E2E8F0",       # Desk Grey
-    "green": "#16A34A",      # Enter Green
-    "green_d": "#15803D",    # Enter Green Deep (text on light)
-    "green_s": "#166534",    # Enter Shadow
-    "green_l": "#4ADE80",    # Enter Glow (text on dark)
-    "slate": "#475569",
-    "dface": "#1E293B",      # dark keycap face
-    "dedge": "#334155",
-    "dshadow": "#0B1220",
+    # The palette (Dec 2026): only these five colours.
+    "blue": "#3626A7", "black": "#0D0106", "lblue": "#657ED4", "orange": "#FF331F", "white": "#FBFBFF",
+    # Role names kept from the old palette so templates keep working; each maps onto the five above.
+    "ink": "#0D0106",        # text on light grounds
+    "night": "#0D0106",      # dark backgrounds
+    "night2": "#0D0106",
+    "line": "#3626A7",       # hairlines on black
+    "face": "#FBFBFF",
+    "edge": "#657ED4",
+    "desk": "#FBFBFF",       # light background
+    "green": "#FF331F",      # brand action colour (was Enter Green): the mark, primary chips
+    "green_d": "#3626A7",    # accent text on light
+    "green_s": "#3626A7",
+    "green_l": "#FF331F",    # accent on dark
+    "slate": "#3626A7",
+    "dface": "#0D0106",
+    "dedge": "#3626A7",
+    "dshadow": "#0D0106",
 }
 
 
@@ -99,8 +102,8 @@ def flat_arrow(x, y, s, color, sw):
 def mark(unit=1.0, variant="green"):
     """Flat brand mark: a square with the return arrow. variant: green | dark | light | outline."""
     s = 120 * unit
-    bg, fg, border = {"green": (C["green"], "#000000", None), "dark": ("#000000", C["green_l"], C["line"]),
-                      "light": ("#FFFFFF", C["green_d"], "#CBD5E1"), "outline": (None, C["green_l"], C["green_l"])}[variant]
+    bg, fg, border = {"green": (C["orange"], C["black"], None), "dark": (C["black"], C["orange"], C["blue"]),
+                      "light": (C["white"], C["blue"], C["lblue"]), "outline": (None, C["orange"], C["orange"])}[variant]
     parts = []
     if bg:
         parts.append(f'<rect width="{s:.1f}" height="{s:.1f}" fill="{bg}"/>')
@@ -126,7 +129,7 @@ def _name(color, unit, x, h):
 def lockup(theme="light", unit=1.0):
     """Primary logo (flat): green mark + FOSSNOOBS in spaced Plex Mono capitals. Returns (inner svg, width, height)."""
     m, s, _ = mark(unit, "green")
-    ink = C["ink"] if theme == "light" else "#F8FAFC"
+    ink = C["ink"] if theme == "light" else C["white"]
     name, w = _name(ink, unit * 1.3, s + 36 * unit, s)
     return m + name, s + 36 * unit + w, s
 
@@ -136,7 +139,7 @@ def icon_key(letter="f", unit=1.0, variant="green"):
     if variant in ("enter",):
         return mark(unit, "green")
     s = 120 * unit
-    bg, fg = {"green": (C["green"], "#000000"), "light": ("#FFFFFF", C["ink"]), "dark": ("#000000", C["green_l"])}[variant]
+    bg, fg = {"green": (C["orange"], C["black"]), "light": (C["white"], C["blue"]), "dark": (C["black"], C["orange"])}[variant]
     return (f'<rect width="{s:.1f}" height="{s:.1f}" fill="{bg}"/>'
             + centred_text(letter, 74 * unit, 0, 0, s, s, fg, 0, "Medium")), s, s
 
