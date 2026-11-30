@@ -79,9 +79,9 @@
   /* bordered panel; no radius, no shadow */
   .card-flat { @apply border border-hairline bg-surface/40; }
 
-  /* cells that share 1px borders, like a table: wrap children in a grid with this class */
-  .grid-cells { @apply grid border-t border-l border-hairline; }
-  .grid-cells > * { @apply border-r border-b border-hairline; }
+  /* card grid: each card has its own 1px border, with a gap between cards */
+  .grid-cells { @apply grid gap-5 lg:gap-6; }
+  .grid-cells > * { @apply border border-hairline; }
 
   /* corner brackets framing an image or panel */
   .corners {
