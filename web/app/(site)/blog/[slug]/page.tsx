@@ -89,6 +89,15 @@ export default async function PostPage({ params }: Props) {
           <span>By <Link href="/about" className="text-ink underline-offset-4 hover:underline">{post.author}</Link></span>
           <span aria-hidden="true">·</span>
           <time dateTime={post.date}>{formatDate(post.date)}</time>
+          {post.testedOn && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-enter px-2 py-0.5 font-mono text-xs font-semibold text-[#0F172A]">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                Tested on {post.testedOn}
+              </span>
+            </>
+          )}
           <span aria-hidden="true">·</span>
           <span>{post.readingMinutes} min read</span>
         </p>

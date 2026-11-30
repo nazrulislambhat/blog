@@ -1,0 +1,227 @@
+---
+title: 'How to Fix "No space left on device" on Linux'
+description: >-
+  Disk full, or does Linux only think it is? Free space safely, and fix the two
+  cases most guides miss: running out of inodes and deleted files that still
+  take up space. Every case reproduced with real output.
+date: 2026-11-30
+author: fossnoobs
+testedOn: Ubuntu 24.04.5 LTS
+category: fix-it
+tags:
+  - disk space
+  - df
+  - inodes
+  - lsof
+  - errors
+thumbnail: /images/posts/fix-no-space-left-on-device/fossnoobs-fix-no-space-left-on-device-thumbnail.webp
+thumbnailAlt: Terminal showing a copy failing with No space left on device and df reporting 100 percent use
+draft: false
+---
+
+```text
+cp: error writing '/mnt/tiny/btop': No space left on device
+```
+
+Linux shows this when it can't write any more data. Usually the disk really is full. But there are two other causes where `df` can say you have plenty of free space and you still get the error. This guide covers all three:
+
+1. [The disk is actually full](#1-the-disk-is-actually-full)
+2. [You've run out of inodes](#2-youve-run-out-of-inodes) (too many small files)
+3. [Deleted files are still open](#3-deleted-files-that-still-use-space) (space isn't freed yet)
+
+To show each one safely, we made small virtual disks (20 MB each) on a clean Ubuntu 24.04.5 system and filled them up. The output is real; only the sizes are smaller than your disk.
+
+## Step 1: check how full your disks are
+
+```bash
+df -h
+```
+
+`df` lists every mounted disk with its size, used space and free space. `-h` makes the sizes readable. On a real computer you'll see several lines; look at the **Use%** column for the disk you were writing to (`/` is your system disk, and `/home` if you have a separate one). Our test disk:
+
+```text
+$ df -h /mnt/tiny
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs            20M   20M     0 100% /mnt/tiny
+```
+
+100% and nothing available: it really is full. If yours shows free space, skip to [cause 2](#2-youve-run-out-of-inodes).
+
+## 1. The disk is actually full
+
+### Find what's using the space
+
+```bash
+du -sh /mnt/tiny/* | sort -rh
+```
+
+```text
+12M     /mnt/tiny/videos
+5.0M    /mnt/tiny/logs
+2.0M    /mnt/tiny/cache
+1.0M    /mnt/tiny/btop
+```
+
+The biggest folder comes first. (Note the 1 MB `btop` file: when a copy fails half-way, the partial file stays behind. Delete it too.) For your real disk, start with your home folder, or use our full guide to [finding large files on Linux](/blog/find-large-files-linux).
+
+### Free space
+
+Delete what you don't need, then check again:
+
+```text
+$ rm /mnt/tiny/videos/talk.mp4
+$ df -h /mnt/tiny
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs            20M  8.0M   12M  40% /mnt/tiny
+```
+
+![A full disk freed with rm and checked with df](/images/posts/fix-no-space-left-on-device/df-before-after.webp)
+
+### Safe things to clean on Ubuntu
+
+These are the usual space hogs on a desktop or server, and they're safe to clear:
+
+**apt's package cache.** Every package you install is downloaded first and kept. After installing two small tools on our test system:
+
+```text
+$ sudo du -sh /var/cache/apt/archives
+23M     /var/cache/apt/archives
+$ sudo apt clean
+$ sudo du -sh /var/cache/apt/archives
+36K     /var/cache/apt/archives
+```
+
+On a system that's been updated for a year this is often several GB.
+
+**Packages nothing needs any more:** `sudo apt autoremove` removes dependencies left behind by uninstalled software, including old kernels.
+
+**System logs (journal).** Check its size with `journalctl --disk-usage`, then shrink it with `sudo journalctl --vacuum-size=200M`.
+
+**Old Snap versions.** Snap keeps previous versions of every snap. `snap list --all` shows them; disabled ones can be removed with `sudo snap remove name --revision=number`.
+
+**Docker.** `docker system df` shows what images and containers use, and `docker system prune` removes stopped containers and unused images. Read its prompt before you confirm.
+
+**Trash and caches** in your home folder: empty the Trash, and delete big folders inside `~/.cache` with your apps closed.
+
+> **Never free space by deleting files from `/usr`, `/var/lib`, `/boot` or `/etc` by hand.** Remove software with your package manager instead.
+
+## 2. You've run out of inodes
+
+Every file and folder uses one **inode**, a small record that stores its details. A filesystem has a fixed number of them. Millions of tiny files (cache files, mail queues, session files) can use every inode while barely touching the space.
+
+Here we try to create 100 empty files on a disk that only has room for 64:
+
+```text
+$ for i in $(seq 1 100); do touch /mnt/inodes/file$i; done 2>&1 | head -n 3
+touch: cannot touch '/mnt/inodes/file64': No space left on device
+touch: cannot touch '/mnt/inodes/file65': No space left on device
+touch: cannot touch '/mnt/inodes/file66': No space left on device
+```
+
+But `df -h` says the disk is empty:
+
+```text
+$ df -h /mnt/inodes
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs            20M     0   20M   0% /mnt/inodes
+```
+
+The clue is `df -i`, which counts inodes instead of bytes:
+
+```text
+$ df -i /mnt/inodes
+Filesystem     Inodes IUsed IFree IUse% Mounted on
+tmpfs              64    64     0  100% /mnt/inodes
+```
+
+### Fix: find and delete the tiny files
+
+Find which folder holds the most files (this counts files per folder, biggest first):
+
+```bash
+sudo find / -xdev -type f 2>/dev/null | cut -d/ -f2-3 | sort | uniq -c | sort -rn | head -n 5
+```
+
+On our test system (where we'd just made a few hundred files in the home folder):
+
+```text
+   7189 usr/share
+   4011 usr/lib
+   1367 var/lib
+    431 usr/bin
+    308 home/noob
+```
+
+`usr/share` and `usr/lib` are normal (installed software). A folder outside those with a huge count is your suspect.
+
+Then drill into the worst folder and delete what's safe. On our test disk:
+
+```text
+$ rm /mnt/inodes/file*
+$ df -i /mnt/inodes
+Filesystem     Inodes IUsed IFree IUse% Mounted on
+tmpfs              64     1    63    2% /mnt/inodes
+```
+
+Common culprits are cache folders, old session files, and logs that create a new file every few seconds. If `rm` complains "Argument list too long", use `find /path -type f -delete` instead.
+
+## 3. Deleted files that still use space
+
+You delete a huge log file, but `df` doesn't change. That happens when a program still has the file open: Linux removes the name immediately, but only frees the space when the last program closes it.
+
+We create a 6 MB log, keep it open with `tail -f` (standing in for a program writing a log), and delete it:
+
+```text
+$ fallocate -l 6M /mnt/tiny/logs/huge.log
+$ tail -f /mnt/tiny/logs/huge.log > /dev/null &
+[1] 147
+$ rm /mnt/tiny/logs/huge.log
+$ df -h /mnt/tiny
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs            20M   14M  6.0M  70% /mnt/tiny
+```
+
+Still 14 MB used. `lsof +L1` lists open files that no longer have a name:
+
+```text
+$ lsof +L1 2>/dev/null | grep /mnt/tiny
+tail    147 noob    3r   REG   0,42  6291456     0    9 /mnt/tiny/logs/huge.log (deleted)
+```
+
+It shows the program (`tail`), its PID (`147`), the size in bytes, and `(deleted)`. On a real system, use `sudo lsof +L1` to see every user's programs.
+
+### Fix: restart or stop the program
+
+Once the program closes the file, the space comes back:
+
+```text
+$ kill %1
+$ df -h /mnt/tiny
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs            20M  8.0M   12M  40% /mnt/tiny
+```
+
+For a service, restart it instead (for example `sudo systemctl restart nginx`). To empty a log without this problem in future, truncate it instead of deleting it: `sudo truncate -s 0 /var/log/big.log`.
+
+## FAQ
+
+### Why does df show free space but I still can't write?
+
+Either you've run out of inodes (check `df -i`), or you're writing to a different disk than you think: check the **Mounted on** column for the folder you're writing to. Also, ext4 reserves about 5% of the disk for root, so normal users get the error slightly before `df` shows 100%.
+
+### Is it safe to delete files in /tmp?
+
+Files there are temporary and are cleared on reboot on most systems. Rebooting is the safest way to clear it; deleting files a running program is using can break that program.
+
+### My system disk is full and I can't even log in to the desktop
+
+Press **Ctrl+Alt+F3** for a text console, log in, and run `sudo apt clean` and `sudo journalctl --vacuum-size=100M` to free enough space to log in, then clean up properly.
+
+## Wrapping up
+
+1. `df -h`: is the disk really full?
+2. `du -sh /path/* | sort -rh`: find what's using it
+3. `df -i`: if df shows space, check inodes
+4. `sudo lsof +L1`: if deleting didn't free space, find the program holding the file
+
+To find the biggest files fast, see [how to find large files on Linux](/blog/find-large-files-linux).

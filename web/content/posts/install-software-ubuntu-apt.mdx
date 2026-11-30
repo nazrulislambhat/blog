@@ -1,0 +1,258 @@
+---
+title: "How to Install, Update and Remove Software on Ubuntu with apt"
+description: >-
+  Coming from Windows or macOS? apt is Ubuntu's app store in the terminal. Search,
+  install, update and remove software, and install downloaded .deb files, with
+  tested commands and real output.
+date: 2026-11-30
+author: fossnoobs
+testedOn: Ubuntu 24.04.5 LTS
+category: switching
+tags:
+  - apt
+  - ubuntu
+  - install
+  - packages
+  - beginners
+thumbnail: /images/posts/install-software-ubuntu-apt/fossnoobs-install-software-ubuntu-apt-thumbnail.webp
+thumbnailAlt: Terminal installing a program with sudo apt install on Ubuntu
+draft: false
+---
+
+On Windows you download an installer from a website. On Ubuntu (and Debian, Mint and Pop!_OS) you usually don't: you ask the **package manager**, `apt`, to fetch the program from Ubuntu's own servers. It handles everything the program needs, keeps it updated with the rest of your system, and removes it cleanly.
+
+Think of it as an app store you type into. Here's the whole lifecycle (search, check, install, update, remove), run on a clean Ubuntu 24.04.5 system. All output is real.
+
+## 1. Search for a program
+
+We'll install `cowsay`, a tiny classic that's harmless to try. Search by name:
+
+```bash
+apt search --names-only cowsay
+```
+
+```text
+Sorting... Done
+Full Text Search... Done
+cowsay/noble 3.03+dfsg2-8 all
+  configurable talking cow
+
+cowsay-off/noble 3.03+dfsg2-8 all
+  configurable talking cow (offensive cows)
+
+xcowsay/noble 1.6-1build2 amd64
+  Graphical configurable talking cow
+```
+
+Each result is the **package name**, the release (`noble` is Ubuntu 24.04), the version, and a one-line description. Drop `--names-only` to also search descriptions, which is handy when you don't know the name ("pdf editor", "screen recorder").
+
+Searching doesn't need `sudo`; only changing the system does.
+
+## 2. Check what you're about to install
+
+`apt show` gives the details. We filtered it to the useful lines:
+
+```text
+$ apt show cowsay 2>/dev/null | grep -E '^(Package|Version|Section|Installed-Size|Description)'
+Package: cowsay
+Version: 3.03+dfsg2-8
+Section: universe/games
+Installed-Size: 93.2 kB
+Description: configurable talking cow
+```
+
+`universe` means it's community-maintained. If apt says it can't find a package, see [fixing "E: Unable to locate package"](/blog/fix-unable-to-locate-package).
+
+## 3. Install it
+
+```bash
+sudo apt install cowsay
+```
+
+apt lists what it will install and asks `Do you want to continue? [Y/n]`. Press **Enter** to accept. Adding `-y` answers yes for you, which is what we did:
+
+```text
+$ sudo apt install -y cowsay
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following additional packages will be installed:
+  libgdbm-compat4t64 libgdbm6t64 libperl5.38t64 libtext-charwidth-perl perl perl-modules-5.38
+[...]
+The following NEW packages will be installed:
+  cowsay libgdbm-compat4t64 libgdbm6t64 libperl5.38t64 libtext-charwidth-perl perl
+  perl-modules-5.38
+0 upgraded, 7 newly installed, 0 to remove and 0 not upgraded.
+Need to get 8274 kB of archives.
+After this operation, 50.6 MB of additional disk space will be used.
+```
+
+The "additional packages" are **dependencies**: things cowsay needs to run (here, Perl). apt installs them automatically. Our test system was minimal; on a normal Ubuntu desktop Perl is already there, so you'd see only `cowsay`.
+
+Then run it:
+
+```text
+$ cowsay "Hello from Linux"
+ __________________
+< Hello from Linux >
+ ------------------
+        \   ^__^
+         \  (oo)\_______
+            (__)\       )\/\
+                ||----w |
+                ||     ||
+```
+
+Where did it go? `which` tells you:
+
+```text
+$ which cowsay
+/usr/games/cowsay
+```
+
+You don't need to remember: installed programs are on your `PATH`, and desktop apps appear in your app menu. (More on where things live: [the Linux folder structure explained](/blog/linux-folder-structure-for-windows-users).)
+
+![sudo apt install and running the installed program](/images/posts/install-software-ubuntu-apt/apt-install-cowsay.webp)
+
+## 4. Update everything
+
+One command updates every program you installed with apt, plus the system itself. First refresh the list of available versions, then upgrade:
+
+```text
+$ sudo apt update
+Hit:1 http://security.ubuntu.com/ubuntu noble-security InRelease
+Hit:2 http://archive.ubuntu.com/ubuntu noble InRelease
+Hit:3 http://archive.ubuntu.com/ubuntu noble-updates InRelease
+Hit:4 http://archive.ubuntu.com/ubuntu noble-backports InRelease
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+All packages are up to date.
+$ sudo apt upgrade -y
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+Calculating upgrade... Done
+0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+```
+
+Our test system was already current, so there was nothing to do. On yours, `apt update` will usually say something like "12 packages can be upgraded" and `apt upgrade` installs them.
+
+- `apt update` only downloads the **list** of what's available. It changes nothing.
+- `apt upgrade` installs the newer versions.
+- `apt list --upgradable` shows what would be upgraded first.
+
+The **Software Updater** app on the Ubuntu desktop does the same thing with buttons, and reminds you when updates are waiting.
+
+## 5. Install a downloaded .deb file
+
+Some programs (Google Chrome, Discord, Zoom) offer a `.deb` file on their website: Ubuntu's version of a `.exe` installer. Install it with apt, giving the file path with `./` in front so apt knows it's a file, not a package name.
+
+To show this, we downloaded the small `hello` package as a `.deb` file:
+
+```text
+$ cd ~/Downloads && apt download hello
+Get:1 http://archive.ubuntu.com/ubuntu noble/main amd64 hello amd64 2.10-3build1 [26.0 kB]
+Fetched 26.0 kB in 0s (66.7 kB/s)
+$ ls
+hello_2.10-3build1_amd64.deb
+$ sudo apt install -y ./hello_*.deb
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+Note, selecting 'hello' instead of './hello_2.10-3build1_amd64.deb'
+The following NEW packages will be installed:
+  hello
+0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+[...]
+Setting up hello (2.10-3build1) ...
+$ hello
+Hello, world!
+```
+
+The "Note, selecting 'hello'" line is apt noticing that the exact same version is available from Ubuntu's servers, so it uses that. With a `.deb` from a company's website, it installs your file.
+
+Why `apt install ./file.deb` and not double-clicking? apt also installs anything the program needs. Many `.deb` files (Chrome, VS Code) also add the company's own repository, so later updates arrive through `sudo apt upgrade`.
+
+> **Only install `.deb` files from sources you trust.** They're installed with admin rights and can change anything on your system. Prefer the version in Ubuntu's repositories when one exists.
+
+## 6. Remove software
+
+```text
+$ sudo apt remove -y cowsay hello
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following package was automatically installed and is no longer required:
+  libtext-charwidth-perl
+Use 'sudo apt autoremove' to remove it.
+The following packages will be REMOVED:
+  cowsay hello
+0 upgraded, 0 newly installed, 2 to remove and 0 not upgraded.
+After this operation, 200 kB disk space will be freed.
+```
+
+apt points out a dependency nothing needs any more. `autoremove` cleans those up:
+
+```text
+$ sudo apt autoremove -y
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following packages will be REMOVED:
+  libtext-charwidth-perl
+0 upgraded, 0 newly installed, 1 to remove and 0 not upgraded.
+After this operation, 42.0 kB disk space will be freed.
+```
+
+(apt only removes dependencies that nothing else on the system still needs.) Now `which cowsay` prints nothing: it's gone.
+
+`apt remove` keeps the program's system-wide settings in case you reinstall. `sudo apt purge name` removes those too. Your personal settings in your home folder are never touched.
+
+## What about Flatpak, Snap and AppImage?
+
+apt isn't the only way to install software on Linux. You'll meet these too:
+
+- **Snap**: Ubuntu's own format. The **App Center** on Ubuntu installs snaps, and some apps (like Firefox on Ubuntu) come as snaps by default. Command: `sudo snap install name`.
+- **Flatpak**: a format that works on every distro, with apps from **Flathub**. Popular on Fedora, Mint and Pop!_OS.
+- **AppImage**: a single file you download, make executable and run. Nothing is installed.
+
+We haven't tested those here, so we won't give you commands we haven't run. The official guides are good: [Snap documentation](https://snapcraft.io/docs) and [Flathub setup](https://flathub.org/setup). A practical rule: **use apt first; if an app isn't there or is outdated, use Flatpak or Snap.**
+
+## Cheat sheet
+
+| Task | Command |
+|---|---|
+| Search | `apt search name` |
+| Details | `apt show name` |
+| Install | `sudo apt install name` |
+| Install a .deb file | `sudo apt install ./file.deb` |
+| Refresh the package list | `sudo apt update` |
+| Upgrade everything | `sudo apt upgrade` |
+| Remove | `sudo apt remove name` |
+| Remove plus system settings | `sudo apt purge name` |
+| Clean up unneeded dependencies | `sudo apt autoremove` |
+| List installed packages | `apt list --installed` |
+
+## FAQ
+
+### apt or apt-get?
+
+Same tool, different interface. `apt` is the friendlier one for typing; `apt-get` has output that doesn't change between versions, so scripts use it. That's why apt warns "does not have a stable CLI interface" when you use it in a script.
+
+### Is it safe to install software from the terminal?
+
+Installing from Ubuntu's repositories is the safest way to get software on Ubuntu: packages are built and signed by Ubuntu, so you're not downloading random installers from the web.
+
+### Does this work on Linux Mint, Pop!_OS and Debian?
+
+Yes, all of them use apt. Fedora uses `dnf` (`sudo dnf install name`) and Arch uses `pacman` (`sudo pacman -S name`), with the same ideas.
+
+## Wrapping up
+
+- `sudo apt update` then `sudo apt install name` to install
+- `sudo apt upgrade` to keep everything current
+- `sudo apt install ./file.deb` for downloaded installers
+- `sudo apt remove name` then `sudo apt autoremove` to clean up
+
+Next up for switchers: [Windows commands and their Linux equivalents](/blog/windows-commands-linux-equivalents).

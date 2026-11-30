@@ -20,6 +20,8 @@ export type PostMeta = {
   thumbnail: string | null;
   thumbnailAlt: string;
   readingMinutes: number;
+  /** System the commands were run on, e.g. "Ubuntu 24.04.5 LTS". Shown as a badge; omit if not tested. */
+  testedOn: string | null;
 };
 
 export type Heading = { id: string; text: string; depth: 2 | 3 };
@@ -55,6 +57,7 @@ function readPost(file: string): Post | null {
     description: data.description ?? "",
     date: new Date(data.date).toISOString().slice(0, 10),
     author: data.author ?? "fossnoobs",
+    testedOn: data.testedOn ?? null,
     category,
     categoryLabel: categories[category].label,
     tags: Array.isArray(data.tags) ? data.tags : [],

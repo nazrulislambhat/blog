@@ -1,0 +1,18 @@
+#!rm -rf ~/Downloads ~/Videos ~/Documents ~/.cache ~/Pictures
+#!mkdir -p ~/Downloads ~/Videos/2026 ~/Documents ~/Pictures/raw ~/.cache/thumbnails ~/.cache/pip
+#!fallocate -l 1400M ~/Downloads/ubuntu-24.04.5-desktop-amd64.iso
+#!fallocate -l 640M ~/Videos/2026/holiday.mp4
+#!fallocate -l 210M ~/Videos/2026/birthday.mp4
+#!fallocate -l 95M ~/Pictures/raw/IMG_0042.CR3
+#!fallocate -l 380M ~/.cache/pip/torch-wheel.whl
+#!fallocate -l 12M ~/.cache/thumbnails/large.db
+#!fallocate -l 4M ~/Documents/tax-return-2025.pdf
+#!fallocate -l 300K ~/Documents/notes.txt
+du -sh ~/*
+du -sh ~/.[!.]* ~/* 2>/dev/null | sort -rh
+du -h --max-depth=1 ~ | sort -rh
+du -ah ~ 2>/dev/null | sort -rh | head -n 8
+find ~ -type f -size +100M
+find ~ -type f -size +100M -exec du -h {} + | sort -rh
+find ~ -type f -size +100M -mtime -30 -exec ls -lh {} +
+ncdu --version

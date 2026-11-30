@@ -5,6 +5,7 @@ description: >-
   but they are deprecated. Here's what replaced each one, with copy-paste examples.
 date: 2026-11-25
 author: fossnoobs
+testedOn: Ubuntu 24.04 LTS
 category: command-line
 tags:
   - linux
@@ -52,7 +53,7 @@ If you just want the answer, here it is. The details for each command follow bel
 
 ## 1. The net-tools family: ifconfig, netstat, route, arp
 
-Most of the commands on this list come from one package: **net-tools**. It gave us `ifconfig`, `netstat`, `route`, `arp`, `iptunnel` and `nameif`, and for a long time it was simply *how* you did networking on Linux.
+Most of the commands on this list come from one package: **net-tools**. It gave us `ifconfig`, `netstat`, `route`, `arp`, `iptunnel` and `nameif`, and for a long time it was *how* you did networking on Linux.
 
 The problem: net-tools stopped keeping up with the Linux kernel. Its replacement, **iproute2**, is actively developed and supports the kernel's newer networking features, while net-tools has been considered legacy for well over a decade. That's why many modern distributions, including minimal installs of Debian, Ubuntu, Fedora and RHEL, no longer ship net-tools by default.
 
@@ -251,7 +252,7 @@ Mostly habit. `ss` uses nearly the same flags (`-tulpn` works in both), and afte
 
 ### Is scp unsafe to use?
 
-Not on an up-to-date system. Modern `scp` uses SFTP under the hood, so it avoids the old protocol's problems. Prefer `rsync` for large or repeated transfers, simply because it's more capable.
+Not on an up-to-date system. Modern `scp` uses SFTP under the hood, so it avoids the old protocol's problems. Prefer `rsync` for large or repeated transfers, because it can resume and skip files that are already copied.
 
 ### Will these commands be removed completely?
 
@@ -270,4 +271,4 @@ You don't need to relearn Linux networking from scratch. Most of the change come
 
 Save the cheat sheet above, run that `grep -rnwE` search over your scripts, and the next outdated tutorial won't catch you off guard.
 
-Which deprecated command is hardest for you to let go of? Tell us in the comments.
+Which deprecated command is hardest for you to let go of? [Send us a message](/contact) and we may cover it next.

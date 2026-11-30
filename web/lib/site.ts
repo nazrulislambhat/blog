@@ -10,7 +10,8 @@ export const site = {
   partnersEmail: "partners@fossnoobs.com",
   ogImage: "/og-default.png",
   themeColor: { light: "#E2E8F0", dark: "#0F172A" },
-  social: { x: "https://x.com/fossnoobs", instagram: "https://instagram.com/fossnoobs" },
+  // Fill in once the accounts exist and you've confirmed the handles. Empty = hidden everywhere on the site.
+  social: { x: "", instagram: "", youtube: "" } as Record<"x" | "instagram" | "youtube", string>,
 };
 
 /**

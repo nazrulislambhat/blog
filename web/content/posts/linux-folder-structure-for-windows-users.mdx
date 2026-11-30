@@ -1,0 +1,188 @@
+---
+title: "Where's My C: Drive? The Linux Folder Structure Explained for Windows Users"
+description: >-
+  Linux has no C: drive, Program Files or AppData. Here's what each top-level
+  folder is for, where your files and settings live, and where Windows folders
+  went, checked on a clean Ubuntu 24.04 system.
+date: 2026-11-30
+author: fossnoobs
+testedOn: Ubuntu 24.04.5 LTS
+category: switching
+tags:
+  - windows
+  - switching
+  - filesystem
+  - folders
+  - beginners
+thumbnail: /images/posts/linux-folder-structure-for-windows-users/fossnoobs-linux-folder-structure-for-windows-users-thumbnail.webp
+thumbnailAlt: Terminal listing the Linux root folder with bin, etc, home, usr and var
+draft: false
+---
+
+On Windows, everything starts from a drive letter: `C:\Windows`, `C:\Program Files`, `C:\Users\you`. Linux works differently. There's **one tree of folders** that starts at `/` (called "root"), and every disk, USB stick and network share appears somewhere inside it.
+
+This is what that tree looks like on a clean Ubuntu 24.04.5 install:
+
+```text
+$ ls /
+bin                dev   lib                media  proc  sbin                sys  var
+bin.usr-is-merged  etc   lib.usr-is-merged  mnt    root  sbin.usr-is-merged  tmp
+boot               home  lib64              opt    run   srv                 usr
+```
+
+A desktop install usually also has `cdrom`, `lost+found`, `snap` and a `swap.img` file. Don't worry about memorising all of them. As a new user, you'll mostly live in one: `/home`.
+
+## Windows folder → Linux folder
+
+| On Windows | On Linux | Notes |
+|---|---|---|
+| `C:\` | `/` | the top of everything |
+| `C:\Users\you` | `/home/you` (shortcut: `~`) | your files and settings |
+| `Documents`, `Downloads`, `Desktop` | `~/Documents`, `~/Downloads`, `~/Desktop` | same names |
+| `AppData` | `~/.config`, `~/.local/share`, `~/.cache` | hidden folders in your home |
+| `C:\Program Files` | `/usr/bin`, `/usr/lib`, `/opt` | managed by the package manager |
+| `C:\Windows\System32` | `/usr/bin`, `/usr/lib` | system programs and libraries |
+| Registry | text files in `/etc` and `~/.config` | settings you can read and back up |
+| `D:\`, USB drives | `/media/you/DriveName` | mounted automatically on the desktop |
+| `C:\Windows\Temp` | `/tmp` | emptied on reboot |
+| Event Viewer logs | `/var/log` and `journalctl` | system logs |
+
+![The Linux root folder listing](/images/posts/linux-folder-structure-for-windows-users/ls-root-folder.webp)
+
+## /home: your stuff
+
+Every user gets a folder in `/home`. Ours is `/home/noob`. The `~` symbol is a shortcut for it, and `$HOME` holds the same path:
+
+```text
+$ echo $HOME
+/home/noob
+$ ls ~
+Desktop  Documents  Downloads  Music  Pictures  Public  Templates  Videos
+```
+
+Familiar names. Now show hidden files with `-a`:
+
+```text
+$ ls -a ~
+.              .bash_logout  .local                     Desktop    Music     Templates
+..             .bashrc       .profile                   Documents  Pictures  Videos
+.bash_history  .config       .sudo_as_admin_successful  Downloads  Public
+```
+
+Anything starting with a dot is hidden. (`.sudo_as_admin_successful` is just a marker Ubuntu leaves after you first use `sudo`.) These hidden folders are your **AppData**:
+
+- `~/.config`: app settings (Firefox, VS Code, your desktop's preferences)
+- `~/.local/share`: app data, including the **Trash** (`~/.local/share/Trash`)
+- `~/.cache`: caches, safe to delete when apps are closed
+- `~/.bashrc`: settings for your terminal
+
+To back up "everything that's mine", you back up `/home/you`. That's one reason reinstalling Linux is less painful: put `/home` on its own partition and your files and settings survive a reinstall.
+
+## /etc: system settings (the "registry")
+
+Linux has no registry. System-wide settings are plain text files in `/etc`, which you can read with `cat` and edit with `sudo nano`. For example, the computer's name:
+
+```text
+$ cat /etc/hostname
+fossnoobs
+```
+
+And apt's configuration, where software sources live:
+
+```text
+$ ls /etc/apt
+apt.conf.d  auth.conf.d  keyrings  preferences.d  sources.list.d  trusted.gpg.d
+```
+
+Your *personal* settings go in `~/.config` instead, so they don't affect other users.
+
+## /usr: installed programs ("Program Files")
+
+Programs installed with the package manager go into `/usr`: the commands themselves in `/usr/bin`, libraries in `/usr/lib`, icons and docs in `/usr/share`. Even a minimal Ubuntu install has hundreds of commands:
+
+```text
+$ ls /usr/bin | wc -l
+495
+```
+
+A desktop install has a few thousand. You never install things here by hand: `sudo apt install` puts files in the right places and `sudo apt remove` takes them out again. See [installing software with apt](/blog/install-software-ubuntu-apt).
+
+**`/opt`** is for big third-party apps that ship as one folder (some commercial software installs there).
+
+### Why /bin is a shortcut
+
+Older Linux kept some programs in `/bin` and others in `/usr/bin`. Modern distributions merged them, and the old names are now shortcuts (symlinks, shown with `->`):
+
+```text
+$ ls -l / | grep -- '->'
+lrwxrwxrwx  1 root root    7 Apr 22  2024 bin -> usr/bin
+lrwxrwxrwx  1 root root    7 Apr 22  2024 lib -> usr/lib
+lrwxrwxrwx  1 root root    9 Apr 22  2024 lib64 -> usr/lib64
+lrwxrwxrwx  1 root root    8 Apr 22  2024 sbin -> usr/sbin
+```
+
+So `/bin/bash` and `/usr/bin/bash` are the same file.
+
+## /var: things that change
+
+`/var` holds data that grows while the system runs: logs, caches, databases, mail queues.
+
+```text
+$ ls /var/log
+README            apt   dpkg.log  journal  private              wtmp
+alternatives.log  btmp  faillog   lastlog  unattended-upgrades
+```
+
+`/var/log` is where to look when something goes wrong, and `/var/cache/apt` is where downloaded packages pile up. If your disk fills, `/var` is a common reason (see [fixing "No space left on device"](/blog/fix-no-space-left-on-device)).
+
+## /media and /mnt: other drives
+
+Linux doesn't give drives letters. On the desktop, plug in a USB stick and it appears in `/media/your-name/`, named after the drive. `/mnt` is for drives you mount yourself. Both are empty on a fresh system:
+
+```text
+$ ls /media /mnt /opt
+/media:
+
+/mnt:
+
+/opt:
+```
+
+Your second internal disk (Windows' `D:`) is mounted wherever you choose, often under `/mnt` or `/media`, using the **Disks** app.
+
+## The rest, briefly
+
+| Folder | What's in it | Should you touch it? |
+|---|---|---|
+| `/boot` | the Linux kernel and boot files | no |
+| `/dev` | your hardware as files (`/dev/sda` is the first disk) | only with care |
+| `/proc`, `/sys` | live information from the kernel, not real files | read only |
+| `/root` | the root (admin) user's home folder | no |
+| `/run` | temporary files for running services | no |
+| `/srv` | data served by servers (websites, FTP) | on servers |
+| `/tmp` | temporary files, cleared on reboot | apps use it |
+| `/snap` | apps installed with Snap (Ubuntu) | no |
+
+## FAQ
+
+### Where do apps I install go?
+
+With apt, into `/usr`. With Flatpak, into `/var/lib/flatpak` (or `~/.local/share/flatpak` for your user only). With Snap, into `/snap`. AppImages are single files you can keep anywhere, often `~/Applications`.
+
+### Can I see my Windows files from Linux?
+
+Yes, on a dual-boot computer. Open the file manager and click the Windows drive in the sidebar; it's mounted under `/media/your-name/`. If it refuses, Windows' Fast Startup may have locked the drive: turn it off in Windows' power settings.
+
+### Why can't I save files outside my home folder?
+
+Folders like `/etc` and `/usr` belong to the system (the root user). That's what stops apps and mistakes from damaging it. Use `sudo` for the rare system change. See [how to fix "Permission denied"](/blog/fix-permission-denied-linux).
+
+## Wrapping up
+
+- Your files and settings: `/home/you` (`~`), with app settings in hidden folders like `~/.config`
+- System settings: text files in `/etc`
+- Installed programs: `/usr`, managed by apt
+- Logs and caches: `/var`
+- Other drives: `/media` and `/mnt`
+
+Keep [our Windows-to-Linux commands cheat sheet](/blog/windows-commands-linux-equivalents) open while you explore.
