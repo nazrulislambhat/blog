@@ -35,7 +35,9 @@ export default function About() {
         <ul>
           <li>Corrections, tips and questions: <a href={`mailto:${site.email}`}>{site.email}</a></li>
           <li>Brands and partnerships: <Link href="/advertise">work with us</Link></li>
-          <li>Follow along on <a href={site.social.x}>X</a> and <a href={site.social.instagram}>Instagram</a></li>
+          {site.social.x && site.social.instagram && (
+            <li>Follow along on <a href={site.social.x}>X</a> and <a href={site.social.instagram}>Instagram</a></li>
+          )}
         </ul>
       </Prose>
     </>

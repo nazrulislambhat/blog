@@ -1,0 +1,265 @@
+---
+title: "How to Search Inside Files on Linux with grep (Beginner's Guide)"
+description: >-
+  Search for text in a file, a folder or a whole project with grep. The ten flags
+  you'll actually use, each with a tested example and its real output.
+date: 2026-11-30
+author: fossnoobs
+testedOn: Ubuntu 24.04.5 LTS
+category: command-line
+tags:
+  - grep
+  - search
+  - logs
+  - text
+  - beginners
+thumbnail: /images/posts/grep-search-text-in-files/fossnoobs-grep-search-text-in-files-thumbnail.webp
+thumbnailAlt: Terminal showing grep finding error lines in a log file with line numbers
+draft: false
+---
+
+`grep` finds lines of text that match what you're looking for, in one file or thousands. It's how you search a log for errors, find which config file sets a value, or list every `TODO` in a project. It comes installed on every Linux system and on macOS.
+
+The basic form is:
+
+```bash
+grep 'what to find' where-to-look
+```
+
+To show real results, we made a small project folder with a log file, a config file and two Python files, on a fresh Ubuntu 24.04.5 install. Every output below is exactly what `grep` printed.
+
+## Search one file
+
+Find every line in a log that contains `ERROR`:
+
+```bash
+grep ERROR logs/app.log
+```
+
+```text
+2026-11-28 09:13:44 ERROR could not connect to database
+2026-11-28 09:13:50 ERROR could not connect to database
+```
+
+`grep` prints whole lines, not just the word, so you see the context.
+
+### Ignore upper and lower case: -i
+
+`grep` is case-sensitive, so the search above missed a line that says `error:` in lower case. Add `-i`:
+
+```bash
+grep -i error logs/app.log
+```
+
+```text
+2026-11-28 09:13:44 ERROR could not connect to database
+2026-11-28 09:13:50 ERROR could not connect to database
+2026-11-28 09:20:17 error: request timeout on /api/users
+```
+
+### Show line numbers: -n
+
+Useful when you want to open the file at that spot in an editor:
+
+```bash
+grep -n -i error logs/app.log
+```
+
+```text
+3:2026-11-28 09:13:44 ERROR could not connect to database
+5:2026-11-28 09:13:50 ERROR could not connect to database
+7:2026-11-28 09:20:17 error: request timeout on /api/users
+```
+
+### Count matches: -c
+
+```bash
+grep -c -i error logs/app.log
+```
+
+```text
+3
+```
+
+![grep searching a log file with -i and -n](/images/posts/grep-search-text-in-files/grep-log-file.webp)
+
+## Search a whole folder: -r
+
+`-r` (recursive) searches every file in a folder and its subfolders. The `.` means "the folder I'm in":
+
+```bash
+grep -r TODO .
+```
+
+```text
+./src/test_app.py:# TODO: write real tests
+./src/app.py:    # TODO: validate the file before loading
+```
+
+Each result starts with the file it came from. Combine flags to also ignore case and show line numbers. Note that this catches a lower-case `todo` the first search missed:
+
+```bash
+grep -rn -i todo src
+```
+
+```text
+src/test_app.py:3:# TODO: write real tests
+src/app.py:2:    # TODO: validate the file before loading
+src/app.py:6:    # todo: add a timeout
+```
+
+### Only list the file names: -l
+
+When you just want to know *which* files mention something:
+
+```bash
+grep -rl -i todo .
+```
+
+```text
+./src/test_app.py
+./src/app.py
+```
+
+### Only search certain file types: --include
+
+Search only Python files for function definitions:
+
+```bash
+grep -rn --include='*.py' 'def ' .
+```
+
+```text
+./src/test_app.py:4:def test_connect():
+./src/app.py:1:def load_config(path):
+./src/app.py:5:def connect(host):
+```
+
+Put the pattern in quotes (`'*.py'`) so the shell doesn't expand it before `grep` sees it.
+
+## Hide lines: -v
+
+`-v` inverts the search: it prints lines that *don't* match. A classic use is hiding comments in a config file:
+
+```bash
+grep -v '^#' config/server.conf
+```
+
+```text
+port=8080
+host=0.0.0.0
+debug=false
+timeout=30
+```
+
+The commented-out `# debug=true` line is gone. `^` means "start of the line", so `^#` matches lines that begin with `#`.
+
+## Match whole words only: -w
+
+Without `-w`, searching for `port` would also match `export` or `ports`. With it, only the whole word counts:
+
+```bash
+grep -w port config/server.conf
+```
+
+```text
+port=8080
+```
+
+## Search for several things at once: -E
+
+`-E` lets you use `|` to mean "or":
+
+```bash
+grep -E 'WARN|ERROR' logs/app.log
+```
+
+```text
+2026-11-28 09:12:05 WARN  disk usage at 81%
+2026-11-28 09:13:44 ERROR could not connect to database
+2026-11-28 09:13:50 ERROR could not connect to database
+```
+
+You'll see `egrep` in older tutorials; it's the same as `grep -E` and now prints a warning on some distributions. See [deprecated Linux commands](/blog/deprecated-linux-commands).
+
+## Show the lines around a match: -A, -B, -C
+
+Logs often explain an error on the next line. `-A 1` shows one line **a**fter each match, `-B` shows lines **b**efore, and `-C` shows both:
+
+```bash
+grep -A 1 'could not connect' logs/app.log
+```
+
+```text
+2026-11-28 09:13:44 ERROR could not connect to database
+2026-11-28 09:13:45 INFO  retrying in 5 seconds
+2026-11-28 09:13:50 ERROR could not connect to database
+2026-11-28 09:14:02 INFO  connected to database
+```
+
+Now you can see the app retried and then connected.
+
+## When grep finds nothing
+
+`grep` prints nothing and returns exit code `1`:
+
+```text
+$ grep -i 'not found here' logs/app.log
+$ echo $?
+1
+```
+
+That's useful in scripts: `0` means "found", `1` means "not found", `2` means an error such as a missing file.
+
+## Search the output of other commands
+
+`grep` also reads from a pipe (`|`), so you can filter any command's output:
+
+```bash
+history | grep ssh          # commands you ran with ssh
+ls ~/Downloads | grep -i iso
+dpkg -l | grep firefox     # is firefox installed? (Ubuntu/Debian)
+```
+
+## Cheat sheet
+
+| Flag | Does | Example |
+|---|---|---|
+| `-i` | ignore case | `grep -i error app.log` |
+| `-n` | show line numbers | `grep -n TODO main.py` |
+| `-c` | count matching lines | `grep -c ERROR app.log` |
+| `-r` | search a folder | `grep -r 'api_key' .` |
+| `-l` | list file names only | `grep -rl TODO src` |
+| `-v` | show lines that don't match | `grep -v '^#' app.conf` |
+| `-w` | whole words only | `grep -w port app.conf` |
+| `-E` | several patterns with `\|` | `grep -E 'WARN\|ERROR' app.log` |
+| `-A/-B/-C n` | lines after/before/around | `grep -C 2 panic kern.log` |
+| `--include` | only some file types | `grep -r --include='*.py' import .` |
+
+## FAQ
+
+### Why do I need quotes around the search text?
+
+If your text has spaces or special characters like `*`, `|` or `$`, the shell would change it before `grep` sees it. Single quotes pass it through exactly. For a single plain word they're optional.
+
+### How do I search for a literal dot or bracket?
+
+Use `-F` (fixed string), which turns off pattern matching: `grep -F '1.2.3' versions.txt`. Without it, `.` means "any character".
+
+### grep vs find: which do I use?
+
+`find` searches file **names** and properties (size, date). `grep` searches **inside** files. To find large files, see [how to find large files on Linux](/blog/find-large-files-linux).
+
+### Is there a faster alternative?
+
+`ripgrep` (`rg`) is a popular, faster tool for big codebases, and it skips files listed in `.gitignore`. Install it with `sudo apt install ripgrep`. Everything in this guide still works with plain `grep`, which is always there.
+
+## Wrapping up
+
+Most days you'll only need three commands:
+
+- `grep -i 'text' file` to search one file
+- `grep -rn 'text' .` to search a whole folder with line numbers
+- `command | grep 'text'` to filter another command's output
+
+Next, learn how to [kill a frozen program from the terminal](/blog/kill-frozen-program-linux).

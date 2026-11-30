@@ -1,0 +1,102 @@
+{
+  "outdir": "web/public/images/posts/windows-commands-linux-equivalents",
+  "images": [
+    {
+      "kind": "og",
+      "file": "fossnoobs-windows-commands-linux-equivalents-thumbnail.webp",
+      "title": "Windows commands and their Linux equivalents",
+      "meta": [
+        "tested on Ubuntu 24.04",
+        "cheat sheet"
+      ]
+    },
+    {
+      "kind": "cheatsheet",
+      "file": "windows-linux-commands-cheat-sheet.webp",
+      "title": "Windows → Linux",
+      "subtitle": "The Command Prompt commands you know, in the Linux terminal",
+      "labels": [
+        "WINDOWS",
+        "LINUX",
+        "WHAT IT DOES"
+      ],
+      "groups": [
+        {
+          "name": "Files and folders",
+          "rows": [
+            [
+              "dir",
+              "ls -l",
+              "List files"
+            ],
+            [
+              "type file.txt",
+              "cat file.txt",
+              "Print a file"
+            ],
+            [
+              "copy a b",
+              "cp a b",
+              "Copy a file"
+            ],
+            [
+              "move / ren",
+              "mv a b",
+              "Move or rename"
+            ],
+            [
+              "del file",
+              "rm file",
+              "Delete (no Recycle Bin)"
+            ],
+            [
+              "findstr",
+              "grep",
+              "Search inside files"
+            ],
+            [
+              "fc a b",
+              "diff a b",
+              "Compare two files"
+            ]
+          ]
+        },
+        {
+          "name": "System and network",
+          "rows": [
+            [
+              "cls",
+              "clear",
+              "Clear the screen"
+            ],
+            [
+              "where",
+              "which",
+              "Find a program"
+            ],
+            [
+              "ipconfig",
+              "ip a",
+              "Network addresses"
+            ],
+            [
+              "tasklist",
+              "ps aux",
+              "Running programs"
+            ],
+            [
+              "taskkill",
+              "pkill",
+              "Stop a program"
+            ],
+            [
+              "winget install",
+              "sudo apt install",
+              "Install software"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

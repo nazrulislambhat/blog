@@ -1,0 +1,49 @@
+$ cd ~/project
+$ grep ERROR logs/app.log
+2026-11-28 09:13:44 ERROR could not connect to database
+2026-11-28 09:13:50 ERROR could not connect to database
+$ grep -i error logs/app.log
+2026-11-28 09:13:44 ERROR could not connect to database
+2026-11-28 09:13:50 ERROR could not connect to database
+2026-11-28 09:20:17 error: request timeout on /api/users
+$ grep -n -i error logs/app.log
+3:2026-11-28 09:13:44 ERROR could not connect to database
+5:2026-11-28 09:13:50 ERROR could not connect to database
+7:2026-11-28 09:20:17 error: request timeout on /api/users
+$ grep -c -i error logs/app.log
+3
+$ grep -r TODO .
+./src/test_app.py:# TODO: write real tests
+./src/app.py:    # TODO: validate the file before loading
+$ grep -rn -i todo src
+src/test_app.py:3:# TODO: write real tests
+src/app.py:2:    # TODO: validate the file before loading
+src/app.py:6:    # todo: add a timeout
+$ grep -rl -i todo .
+./src/test_app.py
+./src/app.py
+$ grep -v '^#' config/server.conf
+port=8080
+host=0.0.0.0
+debug=false
+timeout=30
+$ grep -w port config/server.conf
+port=8080
+$ grep -E 'WARN|ERROR' logs/app.log
+2026-11-28 09:12:05 WARN  disk usage at 81%
+2026-11-28 09:13:44 ERROR could not connect to database
+2026-11-28 09:13:50 ERROR could not connect to database
+$ grep -A 1 'could not connect' logs/app.log
+2026-11-28 09:13:44 ERROR could not connect to database
+2026-11-28 09:13:45 INFO  retrying in 5 seconds
+2026-11-28 09:13:50 ERROR could not connect to database
+2026-11-28 09:14:02 INFO  connected to database
+$ grep -rn --include='*.py' 'def ' .
+./src/test_app.py:4:def test_connect():
+./src/app.py:1:def load_config(path):
+./src/app.py:5:def connect(host):
+$ grep -i 'not found here' logs/app.log
+$ echo $?
+1
+$ ps aux | grep -c bash
+3

@@ -27,6 +27,7 @@ export default config({
         }),
         date: fields.date({ label: "Publish date", validation: { isRequired: true } }),
         author: fields.text({ label: "Author", defaultValue: "fossnoobs" }),
+        testedOn: fields.text({ label: "Tested on", description: "e.g. Ubuntu 24.04.5 LTS. Leave empty if the commands weren't run." }),
         category: fields.select({
           label: "Category",
           options: Object.entries(categories).map(([value, c]) => ({ label: c.label, value })),

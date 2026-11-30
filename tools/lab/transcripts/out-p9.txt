@@ -1,0 +1,156 @@
+$ apt search --names-only cowsay
+Sorting... Done
+Full Text Search... Done
+cowsay/noble 3.03+dfsg2-8 all
+  configurable talking cow
+
+cowsay-off/noble 3.03+dfsg2-8 all
+  configurable talking cow (offensive cows)
+
+xcowsay/noble 1.6-1build2 amd64
+  Graphical configurable talking cow
+
+$ apt show cowsay 2>/dev/null | grep -E '^(Package|Version|Section|Installed-Size|Description)'
+Package: cowsay
+Version: 3.03+dfsg2-8
+Section: universe/games
+Installed-Size: 93.2 kB
+Description: configurable talking cow
+$ sudo apt install -y cowsay
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following additional packages will be installed:
+  libgdbm-compat4t64 libgdbm6t64 libperl5.38t64 libtext-charwidth-perl perl perl-modules-5.38
+Suggested packages:
+  filters cowsay-off gdbm-l10n perl-doc libterm-readline-gnu-perl | libterm-readline-perl-perl
+  make libtap-harness-archive-perl
+The following NEW packages will be installed:
+  cowsay libgdbm-compat4t64 libgdbm6t64 libperl5.38t64 libtext-charwidth-perl perl
+  perl-modules-5.38
+0 upgraded, 7 newly installed, 0 to remove and 0 not upgraded.
+Need to get 8274 kB of archives.
+After this operation, 50.6 MB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 perl-modules-5.38 all 5.38.2-3.2ubuntu0.7 [3110 kB]
+Get:2 http://archive.ubuntu.com/ubuntu noble/main amd64 libgdbm6t64 amd64 1.23-5.1build1 [34.4 kB]
+Get:3 http://archive.ubuntu.com/ubuntu noble/main amd64 libgdbm-compat4t64 amd64 1.23-5.1build1 [6710 B]
+Get:4 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libperl5.38t64 amd64 5.38.2-3.2ubuntu0.7 [4864 kB]
+Get:5 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 perl amd64 5.38.2-3.2ubuntu0.7 [231 kB]
+Get:6 http://archive.ubuntu.com/ubuntu noble/main amd64 libtext-charwidth-perl amd64 0.04-11build3 [9358 B]
+Get:7 http://archive.ubuntu.com/ubuntu noble/universe amd64 cowsay all 3.03+dfsg2-8 [18.6 kB]
+Fetched 8274 kB in 1s (12.6 MB/s)
+
+Selecting previously unselected package perl-modules-5.38.
+(Reading database ... 11363 files and directories currently installed.)
+Preparing to unpack .../0-perl-modules-5.38_5.38.2-3.2ubuntu0.7_all.deb ...
+Unpacking perl-modules-5.38 (5.38.2-3.2ubuntu0.7) ...
+Selecting previously unselected package libgdbm6t64:amd64.
+Preparing to unpack .../1-libgdbm6t64_1.23-5.1build1_amd64.deb ...
+Unpacking libgdbm6t64:amd64 (1.23-5.1build1) ...
+Selecting previously unselected package libgdbm-compat4t64:amd64.
+Preparing to unpack .../2-libgdbm-compat4t64_1.23-5.1build1_amd64.deb ...
+Unpacking libgdbm-compat4t64:amd64 (1.23-5.1build1) ...
+Selecting previously unselected package libperl5.38t64:amd64.
+Preparing to unpack .../3-libperl5.38t64_5.38.2-3.2ubuntu0.7_amd64.deb ...
+Unpacking libperl5.38t64:amd64 (5.38.2-3.2ubuntu0.7) ...
+Selecting previously unselected package perl.
+Preparing to unpack .../4-perl_5.38.2-3.2ubuntu0.7_amd64.deb ...
+Unpacking perl (5.38.2-3.2ubuntu0.7) ...
+Selecting previously unselected package libtext-charwidth-perl:amd64.
+Preparing to unpack .../5-libtext-charwidth-perl_0.04-11build3_amd64.deb ...
+Unpacking libtext-charwidth-perl:amd64 (0.04-11build3) ...
+Selecting previously unselected package cowsay.
+Preparing to unpack .../6-cowsay_3.03+dfsg2-8_all.deb ...
+Unpacking cowsay (3.03+dfsg2-8) ...
+Setting up libtext-charwidth-perl:amd64 (0.04-11build3) ...
+Setting up libgdbm6t64:amd64 (1.23-5.1build1) ...
+Setting up libgdbm-compat4t64:amd64 (1.23-5.1build1) ...
+Setting up perl-modules-5.38 (5.38.2-3.2ubuntu0.7) ...
+Setting up libperl5.38t64:amd64 (5.38.2-3.2ubuntu0.7) ...
+Setting up perl (5.38.2-3.2ubuntu0.7) ...
+Setting up cowsay (3.03+dfsg2-8) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+
+$ cowsay "Hello from Linux"
+ __________________
+< Hello from Linux >
+ ------------------
+        \   ^__^
+         \  (oo)\_______
+            (__)\       )\/\
+                ||----w |
+                ||     ||
+$ which cowsay
+/usr/games/cowsay
+$ apt list --upgradable
+Listing... Done
+$ sudo apt update
+Hit:1 http://security.ubuntu.com/ubuntu noble-security InRelease
+Hit:2 http://archive.ubuntu.com/ubuntu noble InRelease
+Hit:3 http://archive.ubuntu.com/ubuntu noble-updates InRelease
+Hit:4 http://archive.ubuntu.com/ubuntu noble-backports InRelease
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+All packages are up to date.
+$ sudo apt upgrade -y
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+Calculating upgrade... Done
+0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+$ cd ~/Downloads && apt download hello
+Get:1 http://archive.ubuntu.com/ubuntu noble/main amd64 hello amd64 2.10-3build1 [26.0 kB]
+Fetched 26.0 kB in 0s (66.7 kB/s)
+$ ls
+hello_2.10-3build1_amd64.deb
+$ sudo apt install -y ./hello_*.deb
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+Note, selecting 'hello' instead of './hello_2.10-3build1_amd64.deb'
+The following NEW packages will be installed:
+  hello
+0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+Need to get 26.0 kB of archives.
+After this operation, 106 kB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu noble/main amd64 hello amd64 2.10-3build1 [26.0 kB]
+Fetched 26.0 kB in 0s (194 kB/s)
+
+Selecting previously unselected package hello.
+(Reading database ... 13449 files and directories currently installed.)
+Preparing to unpack .../hello_2.10-3build1_amd64.deb ...
+Unpacking hello (2.10-3build1) ...
+Setting up hello (2.10-3build1) ...
+
+$ hello
+Hello, world!
+$ sudo apt remove -y cowsay hello
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following package was automatically installed and is no longer required:
+  libtext-charwidth-perl
+Use 'sudo apt autoremove' to remove it.
+The following packages will be REMOVED:
+  cowsay hello
+0 upgraded, 0 newly installed, 2 to remove and 0 not upgraded.
+After this operation, 200 kB disk space will be freed.
+
+(Reading database ... 13456 files and directories currently installed.)
+Removing cowsay (3.03+dfsg2-8) ...
+Removing hello (2.10-3build1) ...
+
+$ sudo apt autoremove -y
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following packages will be REMOVED:
+  libtext-charwidth-perl
+0 upgraded, 0 newly installed, 1 to remove and 0 not upgraded.
+After this operation, 42.0 kB disk space will be freed.
+
+(Reading database ... 13388 files and directories currently installed.)
+Removing libtext-charwidth-perl:amd64 (0.04-11build3) ...
+
+$ which cowsay

@@ -1,0 +1,29 @@
+{
+  "outdir": "web/public/images/posts/linux-folder-structure-for-windows-users",
+  "images": [
+    {
+      "kind": "og",
+      "file": "fossnoobs-linux-folder-structure-for-windows-users-thumbnail.webp",
+      "title": "Where's my C: drive? Linux folders explained",
+      "meta": [
+        "tested on Ubuntu 24.04",
+        "6 min read"
+      ]
+    },
+    {
+      "kind": "terminal",
+      "file": "ls-root-folder.webp",
+      "title": "noob@fossnoobs: ~",
+      "lines": [
+        "$ ls /",
+        "bin                dev   lib                media  proc  sbin                sys  var",
+        "bin.usr-is-merged  etc   lib.usr-is-merged  mnt    root  sbin.usr-is-merged  tmp",
+        "boot               home  lib64              opt    run   srv                 usr",
+        "$ echo $HOME",
+        "/home/noob",
+        "$ ls ~",
+        "Desktop  Documents  Downloads  Music  Pictures  Public  Templates  Videos"
+      ]
+    }
+  ]
+}

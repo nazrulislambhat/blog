@@ -1,0 +1,46 @@
+$ ~/apps/frozen-app 1000 &
+[1] 15
+$ pgrep -a frozen-app
+15 /home/noob/apps/frozen-app 1000
+$ ps aux | grep frozen-app
+noob          15  0.0  0.0   3136  2060 pts/0    S    09:53   0:00 /home/noob/apps/frozen-app 1000
+noob          22  0.0  0.0   4100  2276 pts/0    S+   09:53   0:00 grep frozen-app
+$ kill 15
+$ pgrep -a frozen-app
+$ echo $?
+1
+$ ~/apps/frozen-app 1000 &
+[1] 30
+$ ~/apps/frozen-app 2000 &
+[2] 34
+$ pgrep -a frozen-app
+30 /home/noob/apps/frozen-app 1000
+34 /home/noob/apps/frozen-app 2000
+$ pkill frozen-app
+[1]-  Terminated              ~/apps/frozen-app 1000
+[2]+  Terminated              ~/apps/frozen-app 2000
+$ pgrep -a frozen-app
+$ ~/apps/frozen-app 1000 &
+[1] 46
+$ killall -v frozen-app
+Killed frozen-app(46) with signal 15
+[1]+  Terminated              ~/apps/frozen-app 1000
+$ ~/apps/stubborn-app &
+[1] 54
+$ pkill stubborn-app
+$ pgrep -a stubborn-app
+54 /bin/bash /home/noob/apps/stubborn-app
+$ pkill -9 stubborn-app
+[1]+  Killed                  ~/apps/stubborn-app
+$ pgrep -a stubborn-app
+$ pkill firefox
+$ echo $?
+1
+$ sudo sleep 1001 &
+[1] 73
+$ pgrep -a sleep
+76 sleep 1001
+$ kill 76
+bash: kill: (76) - Operation not permitted
+$ sudo kill 76
+$ pgrep -a sleep

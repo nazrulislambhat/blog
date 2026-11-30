@@ -1,0 +1,29 @@
+{
+  "outdir": "web/public/images/posts/fix-no-space-left-on-device",
+  "images": [
+    {
+      "kind": "og",
+      "file": "fossnoobs-fix-no-space-left-on-device-thumbnail.webp",
+      "title": "Fix: No space left on device",
+      "meta": [
+        "tested on Ubuntu 24.04",
+        "7 min read"
+      ]
+    },
+    {
+      "kind": "terminal",
+      "file": "df-before-after.webp",
+      "title": "noob@fossnoobs: ~",
+      "lines": [
+        "$ cp /usr/bin/btop /mnt/tiny/",
+        "cp: error writing '/mnt/tiny/btop': No space left on device",
+        "$ df -h /mnt/tiny",
+        "Filesystem      Size  Used Avail Use% Mounted on",
+        "tmpfs            20M   20M     0 100% /mnt/tiny",
+        "$ df -i /mnt/inodes",
+        "Filesystem     Inodes IUsed IFree IUse% Mounted on",
+        "tmpfs              64    64     0  100% /mnt/inodes"
+      ]
+    }
+  ]
+}

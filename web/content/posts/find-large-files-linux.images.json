@@ -1,0 +1,35 @@
+{
+  "outdir": "web/public/images/posts/find-large-files-linux",
+  "images": [
+    {
+      "kind": "og",
+      "file": "fossnoobs-find-large-files-linux-thumbnail.webp",
+      "title": "How to find large files on Linux",
+      "meta": [
+        "tested on Ubuntu 24.04",
+        "6 min read"
+      ]
+    },
+    {
+      "kind": "terminal",
+      "file": "du-sort-largest-files.webp",
+      "title": "noob@fossnoobs: ~",
+      "lines": [
+        "$ du -ah ~ 2>/dev/null | sort -rh | head -n 8",
+        "2.7G    /home/noob",
+        "1.4G    /home/noob/Downloads/ubuntu-24.04.5-desktop-amd64.iso",
+        "1.4G    /home/noob/Downloads",
+        "851M    /home/noob/Videos/2026",
+        "851M    /home/noob/Videos",
+        "641M    /home/noob/Videos/2026/holiday.mp4",
+        "393M    /home/noob/.cache",
+        "381M    /home/noob/.cache/pip",
+        "$ find ~ -type f -size +100M -exec du -h {} + | sort -rh",
+        "1.4G    /home/noob/Downloads/ubuntu-24.04.5-desktop-amd64.iso",
+        "641M    /home/noob/Videos/2026/holiday.mp4",
+        "380M    /home/noob/.cache/pip/torch-wheel.whl",
+        "210M    /home/noob/Videos/2026/birthday.mp4"
+      ]
+    }
+  ]
+}

@@ -34,7 +34,7 @@ def og_html(title, meta):
     body = (patt_layer("dark", 120, 94)
             + '<div class="abs" style="inset:0;background:linear-gradient(90deg, rgba(15,23,42,.98) 0%, rgba(15,23,42,.93) 60%, rgba(15,23,42,.6) 100%)"></div>'
             + f'<div class="abs" style="left:150px;top:0;bottom:0;width:1650px;display:flex;flex-direction:column;justify-content:center"><div>{svg_inline(lockup, "dark", 1.6)}</div>'
-            + f'<div style="font-size:{size}px;font-weight:700;line-height:1.05;letter-spacing:-3px;color:#F8FAFC;margin-top:100px">{e(title)}</div>'
+            + f'<div style="font-size:{size}px;font-weight:700;line-height:1.05;letter-spacing:-3px;color:#F8FAFC;margin-top:100px;max-width:1380px">{e(title)}</div>'
             + f'<div style="display:flex;gap:30px;margin-top:80px">{chips}</div></div>'
             + f'<div class="abs" style="right:150px;top:50%;transform:translateY(-50%)">{svg_inline(icon_key, "f", 4.2, "enter")}</div>')
     return 2400, 1260, page(2400, 1260, body, C["night"]), (1200, 630)
@@ -70,14 +70,14 @@ def terminal_html(title, lines, width=1600):
 
 
 # ---------------------------------------------------------------- old -> new cheat sheet
-def cheatsheet_html(title, subtitle, groups, width=2000):
+def cheatsheet_html(title, subtitle, groups, width=2000, labels=("OLD", "USE INSTEAD", "WHAT IT DOES")):
     head = (f'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:40px">'
             f'<div><div class="mono" style="font-size:72px;font-weight:700;letter-spacing:-1px;color:#F8FAFC">{e(title)}</div>'
             f'<div style="font-size:32px;color:#94A3B8;margin-top:14px">{e(subtitle)}</div></div>'
             f'{svg_inline(lockup, "dark", 0.9)}</div>')
     cols = ('<div class="mono" style="display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:24px;font-size:24px;font-weight:600;'
             'letter-spacing:2px;color:#94A3B8;margin:60px 0 10px;padding:0 28px">'
-            '<div>OLD</div><div>USE INSTEAD</div><div>WHAT IT DOES</div></div>')
+            + "".join(f'<div>{e(l)}</div>' for l in labels) + '</div>')
     rows = ""
     for g in groups:
         rows += f'<div class="mono" style="font-size:26px;font-weight:600;letter-spacing:2px;color:#4ADE80;margin:44px 0 16px">{e(g["name"].upper())}</div>'
@@ -134,7 +134,7 @@ def from_spec(spec_path):
         elif k == "terminal":
             j = terminal_html(it["title"], it["lines"])
         elif k == "cheatsheet":
-            j = cheatsheet_html(it["title"], it.get("subtitle", ""), it["groups"])
+            j = cheatsheet_html(it["title"], it.get("subtitle", ""), it["groups"], labels=tuple(it.get("labels", ("OLD", "USE INSTEAD", "WHAT IT DOES"))))
         else:
             raise SystemExit(f"unknown kind {k}")
         jobs.append((outdir / it["file"], j))

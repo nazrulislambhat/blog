@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Contact", description: "Get in touch
 const cards = [
   { title: "Corrections & tips", body: "Found an outdated command or have a topic request?", href: `mailto:${site.email}?subject=${encodeURIComponent("Correction / tip")}`, cta: site.email },
   { title: "Brands & partnerships", body: "Sponsored tutorials, reviews and social campaigns.", href: "/advertise", cta: "See partnership options" },
-  { title: "Social", body: "Follow along and send us a DM.", href: site.social.x, cta: "@fossnoobs on X" },
+  ...(site.social.x ? [{ title: "Social", body: "Follow along and send us a DM.", href: site.social.x, cta: "@fossnoobs on X" }] : []),
 ];
 
 export default function Contact() {

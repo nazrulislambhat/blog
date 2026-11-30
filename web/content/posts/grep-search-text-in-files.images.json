@@ -1,0 +1,32 @@
+{
+  "outdir": "web/public/images/posts/grep-search-text-in-files",
+  "images": [
+    {
+      "kind": "og",
+      "file": "fossnoobs-grep-search-text-in-files-thumbnail.webp",
+      "title": "How to search inside files with grep",
+      "meta": [
+        "tested on Ubuntu 24.04",
+        "6 min read"
+      ]
+    },
+    {
+      "kind": "terminal",
+      "file": "grep-log-file.webp",
+      "title": "noob@fossnoobs: ~/project",
+      "lines": [
+        "$ grep ERROR logs/app.log",
+        "2026-11-28 09:13:44 ERROR could not connect to database",
+        "2026-11-28 09:13:50 ERROR could not connect to database",
+        "$ grep -n -i error logs/app.log",
+        "3:2026-11-28 09:13:44 ERROR could not connect to database",
+        "5:2026-11-28 09:13:50 ERROR could not connect to database",
+        "7:2026-11-28 09:20:17 error: request timeout on /api/users",
+        "$ grep -rn -i todo src",
+        "src/test_app.py:3:# TODO: write real tests",
+        "src/app.py:2:    # TODO: validate the file before loading",
+        "src/app.py:6:    # todo: add a timeout"
+      ]
+    }
+  ]
+}
