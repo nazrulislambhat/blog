@@ -20,13 +20,35 @@ permissions:
 
 jobs:
   deploy:
-    if: vars.SANITY_PROJECT_ID != ''
+    # On pushes, skip quietly until Sanity is set up. Run by hand, it always runs and says what's missing.
+    if: github.event_name == 'workflow_dispatch' || vars.SANITY_PROJECT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
       run:
         working-directory: studio
     steps:
+      - name: Check the Sanity settings
+        working-directory: .
+        env:
+          PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          HAS_DEPLOY: ${{ secrets.SANITY_DEPLOY_TOKEN != '' }}
+          HAS_WRITE: ${{ secrets.SANITY_WRITE_TOKEN != '' }}
+          WANTS_IMPORT: ${{ inputs.import_posts == true }}
+        run: |
+          ok=1
+          if [ -z "$PROJECT_ID" ]; then
+            echo "::error::Repository VARIABLE SANITY_PROJECT_ID is missing. Add it under Settings > Secrets and variables > Actions > Variables tab (not Secrets, not an Environment)."; ok=0
+          elif ! echo "$PROJECT_ID" | grep -Eq '^[a-z0-9]{8}$'; then
+            echo "::error::SANITY_PROJECT_ID should be the 8-character project ID (lowercase letters and digits), got ${#PROJECT_ID} characters. Check for spaces or a pasted URL."; ok=0
+          else
+            echo "SANITY_PROJECT_ID: $PROJECT_ID"
+          fi
+          [ "$HAS_DEPLOY" = "true" ] && echo "SANITY_DEPLOY_TOKEN: set" || { echo "::error::Repository SECRET SANITY_DEPLOY_TOKEN is missing (Secrets tab; Sanity token with Deploy Studio permission)."; ok=0; }
+          if [ "$WANTS_IMPORT" = "true" ]; then
+            [ "$HAS_WRITE" = "true" ] && echo "SANITY_WRITE_TOKEN: set" || { echo "::error::Repository SECRET SANITY_WRITE_TOKEN is missing (Secrets tab; Sanity token with Editor permission), needed for the import."; ok=0; }
+          fi
+          [ "$ok" = 1 ]
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
