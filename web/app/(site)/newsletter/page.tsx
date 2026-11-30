@@ -102,7 +102,7 @@ export default function Newsletter() {
                 <pre className="mt-2 overflow-x-auto bg-terminal p-4 font-mono text-sm text-terminal-text">$ ip -br addr</pre>
                 <p className="mt-2 text-sm text-muted">One line per network interface with its state and address: the quick way to answer &quot;am I connected?&quot;.</p>
               </div>
-              <p className="border-t border-hairline pt-4 text-sm text-muted">Unsubscribe in one click · fossnoobs, a brand of {site.company.name}</p>
+              <p className="border-t border-hairline pt-4 text-sm text-muted">Unsubscribe in one click · fossnoobs, a StackNothing product</p>
             </div>
           </div>
         </section>

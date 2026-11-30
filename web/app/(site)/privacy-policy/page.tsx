@@ -10,7 +10,7 @@ export default function Privacy() {
     <>
       <PageHeader eyebrow="~$ cat /etc/privacy" title="Privacy policy" intro="Last updated: 25 November 2026" />
       <Prose>
-        <p>This policy explains what information {site.domain} (&quot;fossnoobs&quot;, &quot;we&quot;) collects when you visit, and how it is used. fossnoobs is a brand of <a href={site.company.url}>{site.company.name}</a>, which operates this website and is responsible for your data. We don&apos;t sell personal data.</p>
+        <p>This policy explains what information {site.domain} (&quot;fossnoobs&quot;, &quot;we&quot;) collects when you visit, and how it is used. fossnoobs is a product and trade name of <a href={site.company.url}>{site.company.name}</a>, which operates this website and is responsible for your data. We don&apos;t sell personal data.</p>
         <h2>Information we collect</h2>
         <ul>
           <li><strong>Server logs.</strong> Like most websites, our hosting provider records standard request data (IP address, browser type, pages visited, time of visit) for security and reliability.</li>

@@ -8,6 +8,15 @@ export type Change = { date: string; type: ChangeType; title: string; items: str
 export const changelog: Change[] = [
   {
     date: "2026-11-30",
+    type: "design",
+    title: "A bigger footer, and fossnoobs as a StackNothing product",
+    items: [
+      "New footer: a call to action, every section and page, the social channels and a full-width wordmark.",
+      "fossnoobs is now presented as a product of StackNothing, the studio that designs, builds and runs it.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     type: "feature",
     title: "Bigger menu, social channels, changelog and tech stack pages",
     items: [
@@ -15,7 +24,7 @@ export const changelog: Change[] = [
       "Instagram, X and YouTube (@fossnoobs) linked across the site.",
       "This changelog, and a page that explains how the whole site is built and run.",
       "More detail on the About, Newsletter, Advertise and Contact pages, including advertising prices.",
-      "fossnoobs is now named as a brand of StackNothing LLC.",
+      
     ],
   },
   {
