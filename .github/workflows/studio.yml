@@ -21,7 +21,7 @@ permissions:
 jobs:
   deploy:
     # On pushes, skip quietly until Sanity is set up. Run by hand, it always runs and says what's missing.
-    if: github.event_name == 'workflow_dispatch' || vars.SANITY_PROJECT_ID != ''
+    if: github.event_name == 'workflow_dispatch' || vars.SANITY_PROJECT_ID != '' || secrets.SANITY_PROJECT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -31,7 +31,7 @@ jobs:
       - name: Check the Sanity settings
         working-directory: .
         env:
-          PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          PROJECT_ID: ${{ vars.SANITY_PROJECT_ID || secrets.SANITY_PROJECT_ID }}
           HAS_DEPLOY: ${{ secrets.SANITY_DEPLOY_TOKEN != '' }}
           HAS_WRITE: ${{ secrets.SANITY_WRITE_TOKEN != '' }}
           WANTS_IMPORT: ${{ inputs.import_posts == true }}
@@ -60,12 +60,12 @@ jobs:
       - run: npx sanity deploy --yes
         env:
           SANITY_AUTH_TOKEN: ${{ secrets.SANITY_DEPLOY_TOKEN }}
-          SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID || secrets.SANITY_PROJECT_ID }}
           SANITY_STUDIO_DATASET: ${{ vars.SANITY_DATASET || 'production' }}
       - name: Import repo posts into Sanity
         if: inputs.import_posts
         run: npm run import-posts
         env:
           SANITY_WRITE_TOKEN: ${{ secrets.SANITY_WRITE_TOKEN }}
-          SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID || secrets.SANITY_PROJECT_ID }}
           SANITY_STUDIO_DATASET: ${{ vars.SANITY_DATASET || 'production' }}
