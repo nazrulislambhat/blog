@@ -35,7 +35,7 @@ Legend: **Build** = what gets made · **How** = the technical steps · **Done wh
 **Build:** `web/` in the Keycap brand, live on fossnoobs.com.
 
 **How:**
-**Status:** live on fossnoobs.pages.dev; fossnoobs.com connected (Active) and waiting for Cloudflare to finish routing. Left: Search Console (step 6).
+**Status:** live at fossnoobs.com (Cloudflare Pages). Flat design system and logo since 30 Nov 2026. Left: Search Console (`docs/SETUP-HARDENING.md`).
 
 1. ✅ Map `brand/tokens.json` to Tailwind 4 `@theme` variables, swap the fonts to self-hosted IBM Plex Sans and Mono, and add light and dark themes from the token pairs.
 2. ✅ A new `<Logo>` component from the SVG masters, the favicon set from `brand/assets/02-icons-favicons/` in `public/`, plus the manifest and `<head>` snippet.
@@ -73,7 +73,7 @@ Legend: **Build** = what gets made · **How** = the technical steps · **Done wh
 
 **Build:** `studio/` (Sanity Studio) and a `web/` that reads from Sanity at build time.
 
-**Status:** built. Studio in `studio/` (post schema with brand-voice and length checks), `web/scripts/sync-sanity.mjs` pulls published posts before every build, `studio/scripts/import-posts.mjs` migrates the repo posts, Keystatic removed, deploy listens for the Sanity webhook. Body stays Markdown (not Portable Text) so the renderer and the test-transcript checks keep working. Go-live: `docs/SETUP-SANITY.md`. Tip approval in Studio moves to M7, when tips get a review step.
+**Status:** built. Studio in `studio/` (post schema with brand-voice and length checks), `web/scripts/sync-sanity.mjs` pulls published posts before every build, `studio/scripts/import-posts.mjs` migrates the repo posts, Keystatic removed, deploy listens for the Sanity webhook. Body stays Markdown (not Portable Text) so the renderer and the test-transcript checks keep working. Go-live (browser only; GitHub Actions deploys the Studio and imports the posts): `docs/SETUP-SANITY.md`. Tip approval in Studio moves to M7, when tips get a review step.
 
 **How:**
 1. `npm create sanity@latest` in `studio/`. Add the schemas from the plan: `tip`, `post` (with `myNotes` and `testedOn`), `newsletterIssue`, `topicIdea`, `category`, `tag`, `author`, `sponsor`, `siteSettings`.
@@ -89,7 +89,7 @@ Legend: **Build** = what gets made · **How** = the technical steps · **Done wh
 
 ## M4: Newsletter (days 15–16)
 
-**Status:** built. `NewsletterSignup` (plain HTML form to Kit, no JS) at the end of every how-to and on the homepage, `/newsletter` and `/newsletter/thanks` pages, privacy policy section, footer link. Lead magnet: `brand/assets/08-lead-magnets/fossnoobs-linux-cheat-sheet.pdf` (2 pages, only tested commands; rebuild with `brand/tools/cheatsheet_pdf.py`). Kit's free plan has no sequences, so the welcome is the form's incentive email. Go-live: create the Kit form, put its id in `web/lib/site.ts` (`newsletter.formId`).
+**Status:** built. `NewsletterSignup` (plain HTML form to Kit, no JS) at the end of every how-to and on the homepage, `/newsletter` and `/newsletter/thanks` pages, privacy policy section, footer link. Lead magnet: `brand/assets/08-lead-magnets/fossnoobs-linux-cheat-sheet.pdf` (2 pages, only tested commands; rebuild with `brand/tools/cheatsheet_pdf.py`). Kit's free plan has no sequences, so the welcome is the form's incentive email. Go-live: `docs/SETUP-NEWSLETTER.md`; the form id is the repo variable `KIT_FORM_ID`, no code change.
 
 **Build:** a Kit sign-up form site-wide plus a welcome email.
 
@@ -118,6 +118,8 @@ Legend: **Build** = what gets made · **How** = the technical steps · **Done wh
 **How:** Lighthouse CI in the deploy workflow, an axe check, a link checker, a `_redirects` file for old WordPress URLs found in Search Console, and an uptime monitor (UptimeRobot free).
 
 **Done when:** CI fails on an accessibility or performance regression, and there are no 404s in Search Console.
+
+**Status:** built. PR CI runs Lighthouse CI on 4 pages (accessibility 100, SEO ≥95, performance ≥80, else fail) and an internal link checker (`web/scripts/check-links.mjs`), which also gates every deploy. Axe is covered by Lighthouse's accessibility audits. Left for you: www redirect rule, Search Console, 404 redirects, UptimeRobot (`docs/SETUP-HARDENING.md`).
 
 ---
 

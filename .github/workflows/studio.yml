@@ -2,11 +2,18 @@ name: Deploy Sanity Studio
 
 # Redeploys https://fossnoobs.sanity.studio when the Studio's code changes.
 # Needs repo variable SANITY_PROJECT_ID and secret SANITY_DEPLOY_TOKEN (sanity.io/manage -> API -> Tokens -> Deploy Studio).
+# Run it by hand with "import posts" ticked to copy web/content/posts into Sanity (needs secret SANITY_WRITE_TOKEN,
+# an Editor token; delete it afterwards). Re-running the import updates posts instead of duplicating them.
 on:
   push:
     branches: [main]
     paths: ["studio/**"]
   workflow_dispatch:
+    inputs:
+      import_posts:
+        description: "Also import the repo's posts into Sanity (needs secret SANITY_WRITE_TOKEN)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -31,5 +38,12 @@ jobs:
       - run: npx sanity deploy --yes
         env:
           SANITY_AUTH_TOKEN: ${{ secrets.SANITY_DEPLOY_TOKEN }}
+          SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          SANITY_STUDIO_DATASET: ${{ vars.SANITY_DATASET || 'production' }}
+      - name: Import repo posts into Sanity
+        if: inputs.import_posts
+        run: npm run import-posts
+        env:
+          SANITY_WRITE_TOKEN: ${{ secrets.SANITY_WRITE_TOKEN }}
           SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
           SANITY_STUDIO_DATASET: ${{ vars.SANITY_DATASET || 'production' }}

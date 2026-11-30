@@ -12,17 +12,23 @@ export const site = {
   themeColor: { light: "#E2E8F0", dark: "#000000" },
   /**
    * Google AdSense. `client` matches public/ads.txt. Ad units: create them in AdSense (Ads -> By ad unit ->
-   * Display ads), then paste each unit's data-ad-slot number here. An empty slot renders nothing, so nothing
+   * Display ads), then set each unit's data-ad-slot number as a GitHub repo variable
+   * (ADSENSE_SLOT_RAIL, ADSENSE_SLOT_END, ADSENSE_SLOT_LISTING). An empty slot renders nothing, so nothing
    * shows until it's filled in. Auto ads (enabled in the AdSense dashboard) work with just the client.
    */
   /**
    * Kit (kit.com) newsletter. formId is the number in your Kit form's embed code
-   * (action="https://app.kit.com/forms/<formId>/subscriptions"). Empty = sign-up boxes are hidden.
+   * (action="https://app.kit.com/forms/<formId>/subscriptions"), set as the GitHub repo variable KIT_FORM_ID.
+   * Empty = sign-up boxes are hidden.
    */
-  newsletter: { formId: "" },
+  newsletter: { formId: process.env.NEXT_PUBLIC_KIT_FORM_ID || "" },
   adsense: {
     client: "ca-pub-1959520750256343",
-    slots: { articleRail: "", articleEnd: "", listing: "" },
+    slots: {
+      articleRail: process.env.NEXT_PUBLIC_ADSENSE_SLOT_RAIL || "",
+      articleEnd: process.env.NEXT_PUBLIC_ADSENSE_SLOT_END || "",
+      listing: process.env.NEXT_PUBLIC_ADSENSE_SLOT_LISTING || "",
+    },
   },
   // Fill in once the accounts exist and you've confirmed the handles. Empty = hidden everywhere on the site.
   social: { x: "", instagram: "", youtube: "" } as Record<"x" | "instagram" | "youtube", string>,
