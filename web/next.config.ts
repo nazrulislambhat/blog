@@ -1,16 +1,12 @@
 import type { NextConfig } from "next";
 
-/**
- * Production builds are a static export (out/) for Cloudflare Pages.
- * The Keystatic admin (files named *.cms.tsx / *.cms.ts) only exists in `next dev`,
- * because a static site can't serve its API routes. Sanity replaces it in M3.
- */
+/** Production builds are a static export (out/) for Cloudflare Pages. Content comes from content/posts,
+ *  which scripts/sync-sanity.mjs fills from Sanity before each build when SANITY_PROJECT_ID is set. */
 const isExport = process.env.NODE_ENV === "production";
 
 const nextConfig: NextConfig = {
   output: isExport ? "export" : undefined,
-  pageExtensions: isExport ? ["tsx", "ts"] : ["cms.tsx", "cms.ts", "tsx", "ts"],
-  images: { unoptimized: true }, // images are pre-optimised WebP from brand/tools; no image server on Pages
+  images: { unoptimized: true, remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }] }, // images are pre-optimised WebP from brand/tools; no image server on Pages
   trailingSlash: false,
 };
 

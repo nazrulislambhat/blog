@@ -8,7 +8,7 @@ import ShareLinks from "@/components/ShareLinks";
 import Toc from "@/components/Toc";
 import { renderMarkdown } from "@/lib/markdown";
 import { formatDate, getAllPosts, getPost, getRelated, tagSlug, toMeta } from "@/lib/posts";
-import { site } from "@/lib/site";
+import { absUrl, site } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -54,7 +54,7 @@ export default async function PostPage({ params }: Props) {
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
-    image: post.thumbnail ? `${site.url}${post.thumbnail}` : undefined,
+    image: post.thumbnail ? absUrl(post.thumbnail) : undefined,
     datePublished: post.date,
     dateModified: post.date,
     author: { "@type": "Organization", name: post.author, url: `${site.url}/about` },

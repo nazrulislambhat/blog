@@ -73,6 +73,8 @@ Legend: **Build** = what gets made · **How** = the technical steps · **Done wh
 
 **Build:** `studio/` (Sanity Studio) and a `web/` that reads from Sanity at build time.
 
+**Status:** built. Studio in `studio/` (post schema with brand-voice and length checks), `web/scripts/sync-sanity.mjs` pulls published posts before every build, `studio/scripts/import-posts.mjs` migrates the repo posts, Keystatic removed, deploy listens for the Sanity webhook. Body stays Markdown (not Portable Text) so the renderer and the test-transcript checks keep working. Go-live: `docs/SETUP-SANITY.md`. Tip approval in Studio moves to M7, when tips get a review step.
+
 **How:**
 1. `npm create sanity@latest` in `studio/`. Add the schemas from the plan: `tip`, `post` (with `myNotes` and `testedOn`), `newsletterIssue`, `topicIdea`, `category`, `tag`, `author`, `sponsor`, `siteSettings`.
 2. Desk structure: Needs review / Scheduled / Published / Ideas. Validation blocks publishing without alt text or `myNotes`. Deploy with `sanity deploy`.

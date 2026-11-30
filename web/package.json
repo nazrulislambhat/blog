@@ -6,11 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "prebuild": "node scripts/sync-sanity.mjs"
   },
   "dependencies": {
-    "@keystatic/core": "^0.6.10",
-    "@keystatic/next": "^5.0.5",
+    "@sanity/client": "^8.17.0",
     "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
     "next": "^16.4.6",
