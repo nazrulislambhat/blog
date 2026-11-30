@@ -17,6 +17,8 @@ export default function Privacy() {
           <li><strong>Emails you send us.</strong> If you email us, we keep the message and your address to reply.</li>
           <li><strong>Preferences.</strong> Your light/dark theme choice is stored in your browser&apos;s local storage and never sent to us.</li>
         </ul>
+        <h2>Newsletter</h2>
+        <p>If you subscribe, your email address is stored by our email provider, Kit (kit.com), and used only to send the fossnoobs newsletter. We never sell or share it. Every email has a one-click unsubscribe link, and you can ask us to delete your address at any time by emailing us.</p>
         <h2>Cookies and advertising</h2>
         <p>We may show ads served by Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this and other websites. Google&apos;s use of advertising cookies enables it and its partners to serve ads based on your visits to this site and/or other sites on the internet.</p>
         <p>You can opt out of personalised advertising in <a href="https://adssettings.google.com">Google Ads Settings</a>, or opt out of some third-party vendors&apos; use of cookies at <a href="https://www.aboutads.info/choices/">aboutads.info</a>. See also <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>.</p>

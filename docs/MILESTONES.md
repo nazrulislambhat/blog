@@ -89,6 +89,8 @@ Legend: **Build** = what gets made · **How** = the technical steps · **Done wh
 
 ## M4: Newsletter (days 15–16)
 
+**Status:** built. `NewsletterSignup` (plain HTML form to Kit, no JS) at the end of every how-to and on the homepage, `/newsletter` and `/newsletter/thanks` pages, privacy policy section, footer link. Lead magnet: `brand/assets/08-lead-magnets/fossnoobs-linux-cheat-sheet.pdf` (2 pages, only tested commands; rebuild with `brand/tools/cheatsheet_pdf.py`). Kit's free plan has no sequences, so the welcome is the form's incentive email. Go-live: create the Kit form, put its id in `web/lib/site.ts` (`newsletter.formId`).
+
 **Build:** a Kit sign-up form site-wide plus a welcome email.
 
 **How:** a Kit form embed component (footer, end of post, tool results) and a `/newsletter` page. The welcome email attaches the cheat-sheet PDF, made from `desktop-4k-cheatsheet` as a printable A4.

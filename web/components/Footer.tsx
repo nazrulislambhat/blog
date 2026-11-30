@@ -13,6 +13,7 @@ export default function Footer() {
           <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
             <li><Link href="/about" className="text-muted hover:text-accent">About</Link></li>
             <li><Link href="/blog" className="text-muted hover:text-accent">All how-tos</Link></li>
+            <li><Link href="/newsletter" className="text-muted hover:text-accent">Newsletter</Link></li>
             <li><Link href="/search" className="text-muted hover:text-accent">Search</Link></li>
             <li><Link href="/advertise" className="text-muted hover:text-accent">Advertise</Link></li>
             <li><Link href="/contact" className="text-muted hover:text-accent">Contact</Link></li>
