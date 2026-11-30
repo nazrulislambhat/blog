@@ -45,22 +45,28 @@ Two grounds (Desk Grey for light, Night for dark), one ink, and **one brand gree
 
 **IBM Plex Sans** for reading, **IBM Plex Mono** for anything you could type: the logo, commands, file paths, eyebrows, chips. Both are open source (SIL OFL) and self-hosted.
 
-- Headlines: Plex Sans Bold with tight tracking (`display`, `h1`, `h2`).
-- Body: Plex Sans Regular at 17/28 (`body`).
-- Commands inline in a sentence: Plex Mono on `radius-sm` chips. Commands as steps: a terminal window (`terminal-bg`, `radius-md`, three window dots).
-- Eyebrows are lowercase mono, e.g. "linux how-to · 1/6", in `accent-text`.
+- UI headings (page titles, section titles, the home hero): Plex Mono **Regular**, UPPERCASE, letter-spacing 0.03–0.04em. No bold headlines.
+- Article titles and card titles stay sentence case in Plex Sans Medium, because long titles are hard to read in capitals.
+- Body: Plex Sans Regular at 17/30.
+- Labels (nav, dates, categories, buttons, "By fossnoobs", "Advertisement"): Plex Mono 11–12px, UPPERCASE, letter-spacing 0.16em, `muted` or `accent` (the `.label` class).
+- Commands inline in a sentence: Plex Mono on a square tinted chip. Commands as steps: a flat terminal window with a 1px border.
 
-## Shapes and pattern
+## Shapes and layout (flat, since Nov 2026)
 
-- **Keycaps:** a face, a 2px edge and a solid bottom lip (6px at UI size, about 10% of the key height in graphics). Corner radius about 18% of the key's height (`radius-key`).
-- **Pressed state:** the lip shrinks to 2px and the key moves down 4px. Use it on buttons for a tactile click.
-- **Pattern:** a grid of blank keycaps, very low contrast, fading towards the centre so text stays clear. Use it for wallpapers, headers and slide backgrounds; never behind body text.
+The site and post images are flat. Inspiration: a technical, grid-ruled look.
+
+- **No shadows, no 3D, no rounded corners.** Radius is 0 everywhere (focus rings excepted). No keycap lips, no pressed-key motion, no hover lifts or zooms.
+- **Hairlines:** 1px borders in `hairline`. Lists of articles are a grid of cells that share borders (`.grid-cells`); the header nav is a row of bordered cells.
+- **Buttons:** `.btn` is an outline (1px, uppercase mono label); `.btn-primary` is a solid Enter-green fill with `#0F172A` text. Hover changes colour only.
+- **Corner brackets** (`.corners`, or drawn into images) frame a hero image or panel; post thumbnails carry them built in.
+- **Background:** a faint 96px line grid (`.bg-grid`), masked away from text. It replaced the keycap pattern.
+- **Logo:** the keycap lockup is the one place the lip remains, as the brand mark. Flat images use the flat mark: a green square with a dark ↵ beside "FOSSNOOBS" in spaced mono capitals.
 - **No** blurred shadows, gradients as decoration, glassmorphism or emoji.
 
 ## Imagery
 
 - Real terminal output, captured by running the command. Example IPs use documentation ranges (192.0.2.x) and the hostname user@fossnoobs.
-- Diagrams use keycap shapes and the palette. No stock photos, no AI-generated people, and no third-party logos unless the post reviews that product.
+- Diagrams are flat: hairlines, square cells and the palette. No stock photos, no AI-generated people, and no third-party logos unless the post reviews that product.
 - Every image has alt text describing what it shows.
 
 ## Templates (in the asset pack)

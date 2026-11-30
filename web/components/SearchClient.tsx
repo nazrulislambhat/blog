@@ -17,7 +17,7 @@ export default function SearchClient({ posts }: { posts: PostMeta[] }) {
   return (
     <div className="container-site pt-10">
       <label htmlFor="q" className="sr-only">Search articles</label>
-      <div className="flex items-center gap-3 rounded-xl border-2 border-key-edge bg-surface px-4 focus-within:border-enter">
+      <div className="flex items-center gap-3 border border-key-edge bg-surface px-4 focus-within:border-enter">
         <span className="font-mono text-accent" aria-hidden="true">$</span>
         <input
           id="q"
@@ -32,7 +32,7 @@ export default function SearchClient({ posts }: { posts: PostMeta[] }) {
       <p className="mt-4 font-mono text-sm text-muted" role="status" aria-live="polite">
         {results.length} result{results.length === 1 ? "" : "s"}
       </p>
-      <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="mt-6 grid-cells sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {results.map((p) => <PostCard key={p.slug} post={p} headingLevel={2} />)}
       </div>
     </div>

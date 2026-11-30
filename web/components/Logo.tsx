@@ -4,7 +4,7 @@ import Link from "next/link";
 export default function Logo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   const h = { sm: "h-8", md: "h-9", lg: "h-14" }[size];
   return (
-    <Link href="/" className="inline-flex shrink-0 items-center rounded-lg" aria-label="fossnoobs home">
+    <Link href="/" className="inline-flex shrink-0 items-center " aria-label="fossnoobs home">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brand/fossnoobs-logo-light.svg" alt="" width={538} height={120} className={`${h} w-auto dark:hidden`} />
       {/* eslint-disable-next-line @next/next/no-img-element */}

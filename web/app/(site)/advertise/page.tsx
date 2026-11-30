@@ -29,11 +29,11 @@ export default function Advertise() {
       />
       <div className="container-site">
         <section aria-labelledby="offer-heading" className="pt-14">
-          <h2 id="offer-heading" className="text-2xl font-bold tracking-tight text-ink">What we offer</h2>
+          <h2 id="offer-heading" className="font-mono text-2xl font-normal uppercase tracking-[0.04em] text-ink">What we offer</h2>
           <div className="mt-6 grid gap-5 md:grid-cols-2">
             {offers.map((o) => (
-              <div key={o.title} className="rounded-2xl border border-hairline bg-surface p-6">
-                <h3 className="font-semibold text-ink">{o.title}</h3>
+              <div key={o.title} className=" border border-hairline bg-surface p-6">
+                <h3 className="font-mono text-sm font-medium uppercase tracking-[0.1em] text-ink">{o.title}</h3>
                 <p className="mt-2 text-muted">{o.body}</p>
               </div>
             ))}
@@ -42,7 +42,7 @@ export default function Advertise() {
 
         <section aria-labelledby="fit-heading" className="grid gap-10 pt-16 md:grid-cols-2">
           <div>
-            <h2 id="fit-heading" className="text-2xl font-bold tracking-tight text-ink">Great fits</h2>
+            <h2 id="fit-heading" className="font-mono text-2xl font-normal uppercase tracking-[0.04em] text-ink">Great fits</h2>
             <ul className="mt-5 space-y-2">
               {fits.map((f) => (
                 <li key={f} className="flex gap-3 text-ink"><span className="font-mono text-accent" aria-hidden="true">✓</span>{f}</li>
@@ -50,7 +50,7 @@ export default function Advertise() {
             </ul>
           </div>
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-ink">Our ground rules</h2>
+            <h2 className="font-mono text-2xl font-normal uppercase tracking-[0.04em] text-ink">Our ground rules</h2>
             <ul className="mt-5 space-y-3 text-muted">
               <li>Every paid placement is labelled. No hidden ads, ever.</li>
               <li>We only promote products we&apos;d be comfortable recommending to a beginner.</li>
@@ -60,13 +60,13 @@ export default function Advertise() {
           </div>
         </section>
 
-        <section className="mt-16 overflow-hidden rounded-3xl border border-enter/40 bg-terminal p-8 text-terminal-text md:p-12">
+        <section className="mt-16 overflow-hidden border border-enter/40 bg-terminal p-8 text-terminal-text md:p-12">
           <p className="font-mono text-sm text-[#4ADE80]">$ ./get-media-kit.sh</p>
-          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white">Let&apos;s talk</h2>
+          <h2 className="mt-3 text-3xl font-medium tracking-tight text-white">Let&apos;s talk</h2>
           <p className="mt-3 max-w-2xl text-terminal-text">
             Tell us about your product, your audience and your timeline. We&apos;ll reply with our media kit (current traffic and audience numbers), available slots and pricing.
           </p>
-          <a href={mail} className="key-enter mt-6">
+          <a href={mail} className="btn-primary mt-6">
             Email {site.partnersEmail}
           </a>
         </section>

@@ -9,14 +9,14 @@ export default function ShareLinks({ url, title }: { url: string; title: string 
   ];
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="font-mono text-xs uppercase tracking-wider text-muted">Share</span>
+      <span className="label">Share</span>
       {links.map((l) => (
         <a
           key={l.label}
           href={l.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-full border border-hairline px-3 py-1 text-xs font-medium text-ink hover:border-enter hover:text-accent"
+          className=" border border-hairline px-3 py-1 text-xs font-medium text-ink hover:border-enter hover:text-accent"
         >
           {l.label}<span className="sr-only"> (opens in a new tab)</span>
         </a>

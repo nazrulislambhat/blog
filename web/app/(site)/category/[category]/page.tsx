@@ -38,27 +38,27 @@ export default async function CategoryPage({ params }: Props) {
       <PageHeader eyebrow={`$ cd ~/${key}`} title={c.label} intro={c.intro} />
       <div className="container-site pt-12">
         {posts.length ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{posts.map((p) => <PostCard key={p.slug} post={p} headingLevel={2} />)}</div>
+          <div className="grid-cells sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{posts.map((p) => <PostCard key={p.slug} post={p} headingLevel={2} />)}</div>
         ) : (
-          <p className="card-key px-6 py-10 text-center font-mono text-muted">ls: no how-tos here yet. The first ones are being tested.</p>
+          <p className="card-flat px-6 py-10 text-center font-mono text-muted">ls: no how-tos here yet. The first ones are being tested.</p>
         )}
 
         <section aria-labelledby="asks" className="mt-16">
-          <h2 id="asks" className="font-mono text-sm font-semibold uppercase tracking-wider text-muted">Questions this section answers</h2>
+          <h2 id="asks" className="label">Questions this section answers</h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-3">
             {c.asks.map((q) => (
-              <li key={q} className="card-key px-4 py-3 font-mono text-sm text-ink">{q}</li>
+              <li key={q} className="card-flat px-4 py-3 font-mono text-sm text-ink">{q}</li>
             ))}
           </ul>
         </section>
 
         <nav aria-labelledby="more" className="mt-16">
-          <h2 id="more" className="font-mono text-sm font-semibold uppercase tracking-wider text-muted">More how-tos</h2>
+          <h2 id="more" className="label">More how-tos</h2>
           <ul className="mt-4 flex flex-wrap gap-3">
             {otherPillars.map((k) => (
-              <li key={k}><Link href={`/category/${k}`} className="key">{navLabel(k)}</Link></li>
+              <li key={k}><Link href={`/category/${k}`} className="btn">{navLabel(k)}</Link></li>
             ))}
-            <li><Link href="/topics" className="key">All topics</Link></li>
+            <li><Link href="/topics" className="btn">All topics</Link></li>
           </ul>
         </nav>
       </div>

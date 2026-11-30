@@ -34,7 +34,7 @@ export default function AdSlot({ slot, minHeight, format = "auto", className = "
   if (!site.adsense.client || !slot) return null;
   return (
     <aside aria-label="Advertisement" className={className}>
-      <p className="mb-1 font-mono text-[11px] uppercase tracking-wider text-muted">Advertisement</p>
+      <p className="mb-1 label">Advertisement</p>
       <ins
         key={pathname}
         className="adsbygoogle block"

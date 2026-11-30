@@ -17,8 +17,8 @@ export default function Contact() {
       <PageHeader eyebrow="~$ ping fossnoobs.com" title="Contact" intro="We read everything. Replies usually within a few days." />
       <div className="container-site grid gap-5 pt-12 md:grid-cols-3">
         {cards.map((c) => (
-          <div key={c.title} className="flex flex-col rounded-2xl border border-hairline bg-surface p-6">
-            <h2 className="font-semibold text-ink">{c.title}</h2>
+          <div key={c.title} className="flex flex-col border border-hairline bg-surface p-6">
+            <h2 className="font-mono text-sm font-medium uppercase tracking-[0.1em] text-ink">{c.title}</h2>
             <p className="mt-2 flex-1 text-muted">{c.body}</p>
             {c.href.startsWith("/") ? (
               <Link href={c.href} className="mt-4 font-medium text-accent underline underline-offset-4">{c.cta}</Link>

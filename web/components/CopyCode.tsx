@@ -8,14 +8,20 @@ export default function CopyCode({ selector = "#article-body" }: { selector?: st
     if (!root) return;
     const buttons: HTMLButtonElement[] = [];
     root.querySelectorAll("pre").forEach((pre) => {
-      const host = (pre.closest("figure") ?? pre.parentElement) as HTMLElement;
+      let host = pre.closest("figure") as HTMLElement | null;
+      if (!host) {
+        // plain <pre> without a figure: wrap it so the button sits on the block, not on the article
+        host = document.createElement("div");
+        pre.replaceWith(host);
+        host.appendChild(pre);
+      }
       host.style.position = "relative";
       const btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = "Copy";
       btn.setAttribute("aria-label", "Copy code to clipboard");
       btn.className =
-        "absolute right-2 top-2 rounded-md border border-[#334155] bg-terminal-bar px-2 py-1 font-mono text-xs text-terminal-text hover:border-enter hover:text-[#4ADE80]";
+        "absolute right-2 top-2 border border-[#334155] bg-terminal-bar px-2 py-1 font-mono text-xs text-terminal-text hover:border-enter hover:text-[#4ADE80]";
       btn.addEventListener("click", async () => {
         const text = pre.querySelector("code")?.innerText ?? pre.innerText;
         try {
