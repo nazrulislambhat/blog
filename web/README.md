@@ -1,23 +1,23 @@
 # fossnoobs.com
 
-The blog frontend: Next.js 16 (React 19) with Tailwind CSS 4. Posts are Markdown files in this repo, and Keystatic provides a free admin panel at `/keystatic` in local dev.
+The blog frontend: Next.js 16 (React 19) with Tailwind CSS 4. Posts are Markdown files in `content/posts`. With Sanity configured, they are written in the Studio (fossnoobs.sanity.studio) and synced into that folder before every build.
 
 ## Run locally
 
 ```bash
 npm install
 npm run dev          # http://localhost:3000
-                     # CMS: http://localhost:3000/keystatic
 ```
 
-In local mode, Keystatic writes straight to `content/posts/*.mdx` and `public/images/posts/`.
+To work on posts without Sanity, edit the `.mdx` files directly; the dev server reloads.
 
 ## How content works
 
 - One post is one file: `content/posts/<slug>.mdx` (frontmatter + Markdown).
 - Images go in `public/images/posts/<slug>/`.
-- Frontmatter fields: `title`, `description`, `date`, `author`, `category`, `tags`, `thumbnail`, `thumbnailAlt`, `draft`.
-- Categories are defined in `lib/site.ts`: `command-line`, `distros`, `apps`, `guides`, `news`.
+- Frontmatter fields: `title`, `description`, `date`, `author`, `testedOn`, `category`, `tags`, `thumbnail`, `thumbnailAlt`, `draft` (and `source: sanity` on files written by the sync).
+- Categories are defined in `lib/site.ts` (5 pillars + 7 topics). The Studio has the same list; `studio/scripts/check-categories.mjs` fails CI if they drift.
+- Files with `source: sanity` are overwritten on every build: edit those posts in the Studio, not here.
 - Posts with `draft: true` are hidden in production builds.
 
 Automated drafts arrive the same way: as a pull request that adds one `.mdx` file and its images. Review the PR and merge it to publish.
@@ -26,7 +26,7 @@ Automated drafts arrive the same way: as a pull request that adds one `.mdx` fil
 
 `npm run build` makes a static site in `out/`. GitHub Actions (`.github/workflows/deploy.yml`) builds it and uploads it to Cloudflare Pages on every push to `main`. First-time setup is in [`docs/SETUP-CLOUDFLARE.md`](../docs/SETUP-CLOUDFLARE.md).
 
-- Keystatic only runs in `npm run dev`. Its files are named `*.cms.tsx` / `*.cms.ts`, which `next.config.ts` leaves out of production builds, because a static site can't serve its API. Edit posts locally, commit, push. Sanity replaces it in M3.
+- `npm run build` first runs `scripts/sync-sanity.mjs`: with `SANITY_PROJECT_ID` set (a repo variable in CI), it writes every published Sanity post to `content/posts/`. Publishing in Sanity triggers a deploy through a webhook. Setup: [`docs/SETUP-SANITY.md`](../docs/SETUP-SANITY.md).
 - `public/_headers` sets security and cache headers. `public/_redirects` maps old WordPress URLs.
 - Post images are WebP files made by `brand/tools/post_assets.py` from `content/posts/<slug>.images.json`; there is no image server, so `next/image` runs unoptimised.
 

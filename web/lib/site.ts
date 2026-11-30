@@ -132,3 +132,6 @@ export const topicKeys = Object.entries(categories).filter(([, c]) => !c.pillar)
 export const navLabel = (k: CategoryKey) => ("nav" in categories[k] ? (categories[k] as Category).nav! : categories[k].label);
 
 export type CategoryKey = keyof typeof categories;
+
+/** Absolute URL for a site path or an already-absolute URL (e.g. a Sanity CDN image). */
+export const absUrl = (u: string) => (/^https?:\/\//.test(u) ? u : `${site.url}${u}`);

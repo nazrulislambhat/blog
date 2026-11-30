@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    paths: ["web/**"]
+    paths: ["web/**", "studio/**"]
 
 permissions:
   contents: read
@@ -23,4 +23,10 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npx tsc --noEmit
+      - name: Studio and site agree on categories
+        run: node ../studio/scripts/check-categories.mjs
+      - name: Article output matches tested transcripts
+        run: |
+          python3 ../tools/lab/verify.py content/posts/*.mdx | tee /tmp/verify.txt
+          grep -q "missing lines: 0" /tmp/verify.txt
       - run: npm run build

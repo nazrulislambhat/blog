@@ -1,0 +1,35 @@
+name: Deploy Sanity Studio
+
+# Redeploys https://fossnoobs.sanity.studio when the Studio's code changes.
+# Needs repo variable SANITY_PROJECT_ID and secret SANITY_DEPLOY_TOKEN (sanity.io/manage -> API -> Tokens -> Deploy Studio).
+on:
+  push:
+    branches: [main]
+    paths: ["studio/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: vars.SANITY_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - run: npm ci
+      - run: node scripts/check-categories.mjs
+      - run: npx sanity deploy --yes
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_DEPLOY_TOKEN }}
+          SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          SANITY_STUDIO_DATASET: ${{ vars.SANITY_DATASET || 'production' }}

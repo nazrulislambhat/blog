@@ -38,7 +38,12 @@ jobs:
           cache-dependency-path: web/package-lock.json
 
       - run: npm ci
-      - run: npm run build
+
+      - name: Build (pulls published posts from Sanity first, if configured)
+        run: npm run build
+        env:
+          SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          SANITY_DATASET: ${{ vars.SANITY_DATASET || 'production' }}
 
       - name: Check the export
         run: |
@@ -46,7 +51,7 @@ jobs:
           test -f out/404.html
           test -f out/sitemap.xml
           test -f out/rss.xml
-          test ! -e out/keystatic   # the CMS must never ship to production
+          test ! -e out/studio      # the CMS lives on sanity.studio, never on the public site
 
       - name: Create the Pages project (first run only)
         uses: cloudflare/wrangler-action@v4
