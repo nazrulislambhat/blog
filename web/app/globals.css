@@ -27,7 +27,7 @@
   --radius-key: 0px;
 }
 
-/* Brand tokens from brand/tokens.json. Light = Desk Grey, dark = Night. */
+/* Brand tokens. Dark (the default) = black, light = Desk Grey. */
 :root {
   --fn-ground: #e2e8f0; --fn-surface: #f8fafc; --fn-ink: #1e293b; --fn-muted: #475569;
   --fn-hairline: #cbd5e1; --fn-key-face: #f8fafc; --fn-key-edge: #94a3b8; --fn-key-shadow: #94a3b8;
@@ -36,10 +36,10 @@
   color-scheme: light;
 }
 .dark {
-  --fn-ground: #0f172a; --fn-surface: #1e293b; --fn-ink: #f8fafc; --fn-muted: #94a3b8;
-  --fn-hairline: #334155; --fn-key-face: #1e293b; --fn-key-edge: #334155; --fn-key-shadow: #0b1220;
+  --fn-ground: #000000; --fn-surface: #0b0f17; --fn-ink: #f8fafc; --fn-muted: #94a3b8;
+  --fn-hairline: #1e293b; --fn-key-face: #0b0f17; --fn-key-edge: #334155; --fn-key-shadow: #000000;
   --fn-accent: #4ade80; --fn-old-red: #f87171; --fn-warning: #fbbf24; --fn-info: #60a5fa;
-  --fn-terminal: #0b1220;
+  --fn-terminal: #0b0f17;
   color-scheme: dark;
 }
 
@@ -65,7 +65,7 @@
   .btn:hover { @apply border-accent text-accent; }
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 border border-enter bg-enter px-6 py-3 font-mono text-xs font-semibold
-      uppercase tracking-[0.16em] text-[#0F172A] transition-colors duration-150;
+      uppercase tracking-[0.16em] text-black transition-colors duration-150;
   }
   .btn-primary:hover { @apply border-[#4ADE80] bg-[#4ADE80]; }
 

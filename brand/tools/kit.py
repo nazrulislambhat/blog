@@ -5,16 +5,20 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.transformPen import TransformPen
 
 import os
-FONT_PATH = os.path.join(os.path.dirname(__file__), "..", "fonts", "IBMPlexMono-Bold.woff2")
-_font = TTFont(FONT_PATH)
-_gs = _font.getGlyphSet()
-_cmap = _font.getBestCmap()
-_upm = _font["head"].unitsPerEm
+_FONTS = {}
+
+
+def _load(weight="Bold"):
+    if weight not in _FONTS:
+        f = TTFont(os.path.join(os.path.dirname(__file__), "..", "fonts", f"IBMPlexMono-{weight}.woff2"))
+        _FONTS[weight] = (f.getGlyphSet(), f.getBestCmap(), f["head"].unitsPerEm)
+    return _FONTS[weight]
 
 C = {
     "ink": "#1E293B",        # Key Ink: primary text
-    "night": "#0F172A",      # dark backgrounds
-    "night2": "#162033",
+    "night": "#000000",      # dark backgrounds (black since the flat redesign)
+    "night2": "#0A0A0A",
+    "line": "#1E293B",       # hairlines on black
     "face": "#F8FAFC",       # Keycap White
     "edge": "#94A3B8",       # Keycap Edge
     "desk": "#E2E8F0",       # Desk Grey
@@ -29,8 +33,9 @@ C = {
 }
 
 
-def text_path(s, size, x, y_baseline, tracking=0.0):
+def text_path(s, size, x, y_baseline, tracking=0.0, weight="Bold"):
     """Outlined text. Returns (svg path d, advance width, (xmin, ymin, xmax, ymax) in output coords)."""
+    _gs, _cmap, _upm = _load(weight)
     scale = size / _upm
     pen = SVGPathPen(_gs)
     bpen = BoundsPen(_gs)
@@ -44,8 +49,8 @@ def text_path(s, size, x, y_baseline, tracking=0.0):
     return pen.getCommands(), cx - tracking, bpen.bounds
 
 
-def text_metrics(s, size, tracking=0.0):
-    _, w, b = text_path(s, size, 0, 0, tracking)
+def text_metrics(s, size, tracking=0.0, weight="Bold"):
+    _, w, b = text_path(s, size, 0, 0, tracking, weight)
     return w, b  # b: ymin (negative = above baseline), ymax
 
 
@@ -71,70 +76,80 @@ def enter_arrow(cx, cy, s, color, sw):
     )
 
 
-def centred_text(s, size, box_x, box_y, box_w, box_h, color, tracking=0.0):
-    w, (xmin, ymin, xmax, ymax) = text_metrics(s, size, tracking)
+def centred_text(s, size, box_x, box_y, box_w, box_h, color, tracking=0.0, weight="Bold"):
+    w, (xmin, ymin, xmax, ymax) = text_metrics(s, size, tracking, weight)
     tx = box_x + (box_w - w) / 2
     # centre the ink bounds vertically
     by = box_y + (box_h - (ymax - ymin)) / 2 - ymin
-    d, _, _ = text_path(s, size, tx, by, tracking)
+    d, _, _ = text_path(s, size, tx, by, tracking, weight)
     return f'<path d="{d}" fill="{color}"/>'
 
 
-def lockup(theme="light", unit=1.0):
-    """Primary logo: name keycap + green Enter key. Returns (inner svg, width, height)."""
-    h = 120 * unit
-    pad = 44 * unit
-    size = 60 * unit
-    tracking = -1 * unit
-    w_text, _ = text_metrics("fossnoobs", size, tracking)
-    kw = w_text + 2 * pad
-    gap = 14 * unit
-    ew = 120 * unit
-    if theme == "light":
-        face, edge, shadow, ink = C["face"], C["edge"], C["edge"], C["ink"]
-    else:
-        face, edge, shadow, ink = C["dface"], C["dedge"], C["dshadow"], C["face"]
-    r, b, lip = 22 * unit, 2 * unit, 12 * unit
-    parts = [keycap(0, 0, kw, h, face, edge, shadow, r, b, lip)]
-    parts.append(centred_text("fossnoobs", size, 0, b, kw, h - lip - b, ink, tracking))
-    ex = kw + gap
-    parts.append(keycap(ex, 0, ew, h, C["green"], C["green_d"], C["green_s"], r, b, lip))
-    parts.append(enter_arrow(ex + ew / 2, (h - lip) / 2 + b / 2, 52 * unit, "#FFFFFF", 9 * unit))
-    return "".join(parts), kw + gap + ew, h
+def flat_arrow(x, y, s, color, sw):
+    """Square-cornered return arrow inside an s x s box at (x, y)."""
+    x1, y1 = x + s * 0.70, y + s * 0.24
+    y2 = y + s * 0.60
+    x2 = x + s * 0.27
+    a = s * 0.16
+    st = f'fill="none" stroke="{color}" stroke-width="{sw:.1f}" stroke-linejoin="miter" stroke-miterlimit="10"'
+    return (f'<path d="M{x1:.1f} {y1:.1f}V{y2:.1f}H{x2 + sw * 0.6:.1f}" {st} stroke-linecap="butt"/>'
+            f'<path d="M{x2 + a:.1f} {y2 - a:.1f}L{x2:.1f} {y2:.1f}L{x2 + a:.1f} {y2 + a:.1f}" {st} stroke-linecap="square"/>')
 
 
-def icon_key(letter="f", unit=1.0, variant="green"):
-    """Square keycap icon. variant: green (white letter) | light | dark | enter."""
+def mark(unit=1.0, variant="green"):
+    """Flat brand mark: a square with the return arrow. variant: green | dark | light | outline."""
     s = 120 * unit
-    r, b, lip = 26 * unit, 2 * unit, 12 * unit
-    if variant == "green" or variant == "enter":
-        face, edge, sh, fg = C["green"], C["green_d"], C["green_s"], "#FFFFFF"
-    elif variant == "light":
-        face, edge, sh, fg = C["face"], C["edge"], C["edge"], C["ink"]
-    else:
-        face, edge, sh, fg = C["dface"], C["dedge"], C["dshadow"], C["green_l"]
-    parts = [keycap(0, 0, s, s, face, edge, sh, r, b, lip)]
-    if variant == "enter":
-        parts.append(enter_arrow(s / 2, (s - lip) / 2 + b / 2, 56 * unit, fg, 10 * unit))
-    else:
-        parts.append(centred_text(letter, 78 * unit, 0, b, s, s - lip - b, fg))
+    bg, fg, border = {"green": (C["green"], "#000000", None), "dark": ("#000000", C["green_l"], C["line"]),
+                      "light": ("#FFFFFF", C["green_d"], "#CBD5E1"), "outline": (None, C["green_l"], C["green_l"])}[variant]
+    parts = []
+    if bg:
+        parts.append(f'<rect width="{s:.1f}" height="{s:.1f}" fill="{bg}"/>')
+    if border:
+        bw = 3 * unit
+        parts.append(f'<rect x="{bw/2:.1f}" y="{bw/2:.1f}" width="{s-bw:.1f}" height="{s-bw:.1f}" fill="none" stroke="{border}" stroke-width="{bw:.1f}"/>')
+    parts.append(flat_arrow(0, 0, s, fg, 11 * unit))
     return "".join(parts), s, s
 
 
+NAME = "FOSSNOOBS"
+
+
+def _name(color, unit, x, h):
+    size = 52 * unit
+    tr = size * 0.24
+    w, (xmin, ymin, xmax, ymax) = text_metrics(NAME, size, tr, "Medium")
+    by = (h - (ymax - ymin)) / 2 - ymin
+    d, _, _ = text_path(NAME, size, x, by, tr, "Medium")
+    return f'<path d="{d}" fill="{color}"/>', w
+
+
+def lockup(theme="light", unit=1.0):
+    """Primary logo (flat): green mark + FOSSNOOBS in spaced Plex Mono capitals. Returns (inner svg, width, height)."""
+    m, s, _ = mark(unit, "green")
+    ink = C["ink"] if theme == "light" else "#F8FAFC"
+    name, w = _name(ink, unit * 1.3, s + 36 * unit, s)
+    return m + name, s + 36 * unit + w, s
+
+
+def icon_key(letter="f", unit=1.0, variant="green"):
+    """Square app icon, flat. variant: enter (arrow on green) | green (letter on green) | light | dark."""
+    if variant in ("enter",):
+        return mark(unit, "green")
+    s = 120 * unit
+    bg, fg = {"green": (C["green"], "#000000"), "light": ("#FFFFFF", C["ink"]), "dark": ("#000000", C["green_l"])}[variant]
+    return (f'<rect width="{s:.1f}" height="{s:.1f}" fill="{bg}"/>'
+            + centred_text(letter, 74 * unit, 0, 0, s, s, fg, 0, "Medium")), s, s
+
+
 def wordmark(color, unit=1.0, with_enter=True):
-    size = 60 * unit
-    tracking = -1 * unit
-    w, (xmin, ymin, xmax, ymax) = text_metrics("fossnoobs", size, tracking)
-    hgt = ymax - ymin
-    d, _, _ = text_path("fossnoobs", size, 0, -ymin, tracking)
-    parts = [f'<path d="{d}" fill="{color}"/>']
-    total = w
-    if with_enter:
-        g = 22 * unit
-        s = hgt
-        parts.append(enter_arrow(w + g + s * 0.5, hgt * 0.5 + hgt * 0.05, s * 0.9, C["green"], 7 * unit))
-        total = w + g + s
-    return "".join(parts), total, hgt
+    """FOSSNOOBS in spaced capitals, optional small square mark in front."""
+    h = 60 * unit
+    if not with_enter:
+        name, w = _name(color, unit, 0, h)
+        return name, w, h
+    m, s, _ = mark(unit * 0.5, "green")
+    name, w = _name(color, unit, s + 22 * unit, h)
+    return f'<g transform="translate(0 {(h-s)/2:.1f})">{m}</g>' + name, s + 22 * unit + w, h
 
 
 def svg_doc(inner, w, h, pad=0, bg=None, title="fossnoobs"):

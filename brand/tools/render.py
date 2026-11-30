@@ -1,6 +1,6 @@
 import sys, os, base64, pathlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kit import C, lockup, icon_key, wordmark, svg_doc, keycap, enter_arrow
+from kit import C, lockup, icon_key, wordmark, svg_doc, mark
 from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -24,12 +24,10 @@ def svg_inline(fn, *a, **k):
 
 
 def pattern(theme, cell=180, key=140, opacity=1.0):
-    if theme == "dark":
-        face, edge, sh = "#172238", "#1F2B42", "#0C1424"
-    else:
-        face, edge, sh = "#EDF1F6", "#D3DBE6", "#CBD5E1"
-    k = keycap((cell - key) / 2, (cell - key) / 2, key, key, face, edge, sh, 24, 2, 12)
-    svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{cell}" height="{cell}"><g opacity="{opacity}">{k}</g></svg>'
+    """Flat hairline grid (replaced the keycap pattern). `key` is ignored, kept for old callers."""
+    col = C["line"] if theme == "dark" else "#CBD5E1"
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{cell}" height="{cell}"><g opacity="{opacity}">'
+           f'<path d="M0 0.5H{cell}M0.5 0V{cell}" stroke="{col}" stroke-width="{max(1, cell // 90)}"/></g></svg>')
     return "url('data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode() + "')"
 
 
@@ -52,7 +50,7 @@ def job(path, w, h, body, bg):
 
 
 def fade(theme):
-    c = "15,23,42" if theme == "dark" else "226,232,240"
+    c = "0,0,0" if theme == "dark" else "226,232,240"
     return f'<div class="abs" style="inset:0;background:radial-gradient(ellipse at center, rgba({c},0.97) 0%, rgba({c},0.9) 38%, rgba({c},0.55) 70%, rgba({c},0.25) 100%)"></div>'
 
 
@@ -71,10 +69,10 @@ def wallpaper(path, w, h, theme, unit, tag_size):
     job(path, w, h, body, bg)
 
 
-wallpaper("04-wallpapers/desktop-4k-keycap-dark.png", 3840, 2160, "dark", 4, 64)
-wallpaper("04-wallpapers/desktop-4k-keycap-light.png", 3840, 2160, "light", 4, 64)
-wallpaper("04-wallpapers/mobile-4k-keycap-dark.png", 2160, 3840, "dark", 2.6, 52)
-wallpaper("04-wallpapers/mobile-4k-keycap-light.png", 2160, 3840, "light", 2.6, 52)
+wallpaper("04-wallpapers/desktop-4k-grid-dark.png", 3840, 2160, "dark", 4, 64)
+wallpaper("04-wallpapers/desktop-4k-grid-light.png", 3840, 2160, "light", 4, 64)
+wallpaper("04-wallpapers/mobile-4k-grid-dark.png", 2160, 3840, "dark", 2.6, 52)
+wallpaper("04-wallpapers/mobile-4k-grid-light.png", 2160, 3840, "light", 2.6, 52)
 
 
 def enter_wall(path, w, h, unit, wm_unit, pos):
@@ -98,11 +96,11 @@ cells = "".join(
     f'<div class="mono" style="font-size:66px;font-weight:600;color:#4ADE80">{b}</div>' for a, b in rows)
 logo_s = svg_inline(lockup, "dark", 1.6)
 job("04-wallpapers/desktop-4k-cheatsheet.png", 3840, 2160,
-    patt_layer("dark") + f'<div class="abs" style="inset:0;background:rgba(15,23,42,.9)"></div>'
+    patt_layer("dark") + f'<div class="abs" style="inset:0;background:rgba(0,0,0,.9)"></div>'
     f'<div class="abs" style="left:300px;top:230px;right:300px">'
     f'<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:110px">'
     f'<div><div class="mono" style="font-size:44px;font-weight:500;color:#4ADE80;margin-bottom:22px">~ old command &#8594; modern replacement</div>'
-    f'<div style="font-size:120px;font-weight:700;color:#F8FAFC;letter-spacing:-2px;line-height:1">Linux cheat sheet</div></div>{logo_s}</div>'
+    f'<div class="mono" style="font-size:110px;font-weight:400;color:#F8FAFC;letter-spacing:0.04em;text-transform:uppercase;line-height:1">Linux cheat sheet</div></div>{logo_s}</div>'
     f'<div style="display:grid;grid-template-columns:auto auto 1fr;column-gap:90px;row-gap:58px;align-items:center">{cells}</div></div>',
     C["night"])
 
@@ -134,58 +132,98 @@ job("06-headers/newsletter-header-2400x800.png", 2400, 800,
 small_dark = svg_inline(lockup, "dark", 1.5)
 small_light = svg_inline(lockup, "light", 1.5)
 job("07-social-templates/instagram-carousel-cover-2160x2700.png", 2160, 2700,
-    patt_layer("dark", 120, 94) + f'<div class="abs" style="inset:0;background:linear-gradient(180deg, rgba(15,23,42,.75), rgba(15,23,42,.97) 55%)"></div>'
+    patt_layer("dark", 120, 94) + f'<div class="abs" style="inset:0;background:linear-gradient(180deg, rgba(0,0,0,.75), rgba(0,0,0,.97) 55%)"></div>'
     f'<div class="abs" style="left:150px;right:150px;top:0;bottom:420px;display:flex;flex-direction:column;justify-content:center">'
     f'<div class="mono" style="font-size:64px;font-weight:600;color:#4ADE80;margin-bottom:70px">linux how-to · 1/6</div>'
-    f'<div style="font-size:250px;font-weight:700;line-height:1.0;letter-spacing:-6px;color:#F8FAFC">Stop typing <span class="mono" style="color:#F87171;text-decoration:line-through;text-decoration-thickness:12px;letter-spacing:-6px">ifconfig</span>.</div>'
+    f'<div class="mono" style="font-size:195px;font-weight:400;line-height:1.0;letter-spacing:0.04em;text-transform:uppercase;color:#F8FAFC">Stop typing <span class="mono" style="color:#F87171;text-decoration:line-through;text-decoration-thickness:12px;letter-spacing:-6px">ifconfig</span>.</div>'
     f'<div style="font-size:96px;font-weight:500;color:#CBD5E1;margin-top:90px;line-height:1.3">5 old Linux commands and what to type instead.</div></div>'
     f'<div class="abs" style="left:150px;right:150px;bottom:150px;display:flex;justify-content:space-between;align-items:center">{small_dark}'
     f'<div class="mono" style="font-size:52px;font-weight:600;color:#F8FAFC">swipe &#8594;</div></div>', C["night"])
 
-term = ('<div style="background:#0F172A;border-radius:44px;overflow:hidden;margin-top:90px">'
+term = ('<div style="background:#0B1220;border:4px solid #334155;overflow:hidden;margin-top:90px">'
         '<div style="height:96px;background:#1E293B;display:flex;align-items:center;gap:26px;padding:0 44px">'
-        '<span style="width:30px;height:30px;border-radius:50%;background:#EF4444"></span><span style="width:30px;height:30px;border-radius:50%;background:#F59E0B"></span><span style="width:30px;height:30px;border-radius:50%;background:#22C55E"></span></div>'
+        '<span style="width:30px;height:30px;background:#334155"></span><span style="width:30px;height:30px;background:#334155"></span><span style="width:30px;height:30px;background:#334155"></span></div>'
         '<div class="mono" style="padding:70px 72px;font-size:76px;line-height:1.55;color:#E2E8F0;white-space:pre">'
         '<span style="color:#4ADE80">$</span> ip -br addr\n<span style="color:#94A3B8">lo      UNKNOWN  127.0.0.1/8\neth0    UP       192.0.2.2/24</span></div></div>')
 job("07-social-templates/instagram-tip-slide-2160x2700.png", 2160, 2700,
     f'<div class="abs" style="left:150px;right:150px;top:0;bottom:380px;display:flex;flex-direction:column;justify-content:center">'
     f'<div style="display:flex;align-items:center;gap:50px">{svg_inline(icon_key, "2", 2, "green")}'
     f'<div class="mono" style="font-size:56px;font-weight:600;color:{C["green_d"]}">old &#8594; new</div></div>'
-    f'<div style="font-size:160px;font-weight:700;line-height:1.1;letter-spacing:-4px;color:{C["ink"]};margin-top:90px"><span class="mono" style="color:#B91C1C;text-decoration:line-through;text-decoration-thickness:9px">ifconfig</span> is now <span class="mono" style="color:{C["green_d"]};white-space:nowrap">ip addr</span></div>'
+    f'<div class="mono" style="font-size:124px;font-weight:400;line-height:1.1;letter-spacing:0.04em;text-transform:uppercase;color:{C["ink"]};margin-top:90px"><span class="mono" style="color:#B91C1C;text-decoration:line-through;text-decoration-thickness:9px">ifconfig</span> is now <span class="mono" style="color:{C["green_d"]};white-space:nowrap">ip addr</span></div>'
     f'{term}<div style="font-size:84px;line-height:1.4;color:{C["slate"]};margin-top:90px">Add <span class="mono" style="color:{C["ink"]};font-weight:600">-br</span> for a one-line-per-interface view.</div></div>'
     f'<div class="abs" style="left:150px;right:150px;bottom:140px;display:flex;justify-content:space-between;align-items:center">{small_light}'
     f'<div class="mono" style="font-size:52px;font-weight:600;color:{C["ink"]}">save this</div></div>', C["desk"])
 
 job("07-social-templates/shorts-reel-cover-2160x3840.png", 2160, 3840,
-    patt_layer("dark", 120, 94) + f'<div class="abs" style="inset:0;background:rgba(15,23,42,.88)"></div>'
+    patt_layer("dark", 120, 94) + f'<div class="abs" style="inset:0;background:rgba(0,0,0,.88)"></div>'
     f'<div class="abs center" style="inset:0;flex-direction:column;padding:0 170px;text-align:center">'
     f'<div class="mono" style="font-size:72px;font-weight:600;color:#4ADE80;margin-bottom:90px">30-second linux</div>'
-    f'<div style="font-size:230px;font-weight:700;line-height:1.0;letter-spacing:-6px;color:#F8FAFC">What&#39;s using port 80?</div>'
-    f'<div class="mono" style="font-size:96px;font-weight:600;color:#0F172A;background:#4ADE80;border-radius:30px;padding:36px 64px;margin-top:130px">sudo ss -tulpn</div></div>'
+    f'<div class="mono" style="font-size:179px;font-weight:400;line-height:1.0;letter-spacing:0.04em;text-transform:uppercase;color:#F8FAFC">What&#39;s using port 80?</div>'
+    f'<div class="mono" style="font-size:96px;font-weight:600;color:#0F172A;background:#4ADE80;padding:36px 64px;margin-top:130px">sudo ss -tulpn</div></div>'
     f'<div class="abs center" style="left:0;right:0;bottom:300px">{svg_inline(lockup, "dark", 2.2)}</div>', C["night"])
 
 
 def chip(txt, old):
     if old:
-        return f'<div class="mono" style="font-size:120px;font-weight:700;color:#B91C1C;background:#FEF2F2;border:6px solid #FCA5A5;border-bottom-width:30px;border-radius:50px;padding:40px 80px;text-decoration:line-through;text-decoration-thickness:10px">{txt}</div>'
-    return f'<div class="mono" style="font-size:120px;font-weight:700;color:#FFFFFF;background:{C["green"]};border:6px solid {C["green_d"]};border-bottom:30px solid {C["green_s"]};border-radius:50px;padding:40px 80px">{txt}</div>'
+        return f'<div class="mono" style="font-size:120px;font-weight:600;color:#B91C1C;background:#FEF2F2;border:6px solid #FCA5A5;padding:40px 80px;text-decoration:line-through;text-decoration-thickness:10px">{txt}</div>'
+    return f'<div class="mono" style="font-size:120px;font-weight:600;color:#000000;background:{C["green_l"]};padding:40px 80px">{txt}</div>'
 
 
 job("07-social-templates/x-post-image-3200x1800.png", 3200, 1800,
     patt_layer("light", 160, 124) + fade("light") +
     f'<div class="abs center" style="inset:0;flex-direction:column;gap:110px">'
-    f'<div style="font-size:120px;font-weight:700;color:{C["ink"]};letter-spacing:-2px">netstat is deprecated. Use this:</div>'
+    f'<div class="mono" style="font-size:96px;font-weight:400;color:{C["ink"]};letter-spacing:0.04em;text-transform:uppercase">netstat is deprecated. Use this:</div>'
     f'<div style="display:flex;align-items:center;gap:90px">{chip("netstat -tulpn", True)}<div class="mono" style="font-size:140px;color:#64748B">&#8594;</div>{chip("ss -tulpn", False)}</div></div>'
     f'<div class="abs" style="right:130px;bottom:110px">{svg_inline(lockup, "light", 1.6)}</div>', C["desk"])
 
 job("07-social-templates/blog-og-thumbnail-2400x1260.png", 2400, 1260,
-    patt_layer("dark", 120, 94) + f'<div class="abs" style="inset:0;background:linear-gradient(90deg, rgba(15,23,42,.98) 0%, rgba(15,23,42,.93) 60%, rgba(15,23,42,.6) 100%)"></div>'
+    patt_layer("dark", 120, 94) + f'<div class="abs" style="inset:0;background:linear-gradient(90deg, rgba(0,0,0,.98) 0%, rgba(0,0,0,.93) 60%, rgba(0,0,0,.6) 100%)"></div>'
     f'<div class="abs" style="left:150px;top:0;bottom:0;width:1650px;display:flex;flex-direction:column;justify-content:center"><div>{svg_inline(lockup, "dark", 1.6)}</div>'
-    f'<div style="font-size:140px;font-weight:700;line-height:1.05;letter-spacing:-3px;color:#F8FAFC;margin-top:100px">How to replace deprecated Linux commands</div>'
+    f'<div class="mono" style="font-size:109px;font-weight:400;line-height:1.05;letter-spacing:0.04em;text-transform:uppercase;color:#F8FAFC;margin-top:100px">How to replace deprecated Linux commands</div>'
     f'<div style="display:flex;gap:30px;margin-top:80px">'
-    f'<div class="mono" style="font-size:44px;font-weight:600;color:#0F172A;background:#4ADE80;border-radius:18px;padding:16px 30px"><svg width="36" height="36" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:12px"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>tested on Ubuntu 24.04</div>'
-    f'<div class="mono" style="font-size:44px;font-weight:500;color:#CBD5E1;border:3px solid #334155;border-radius:18px;padding:13px 30px">9 min read</div></div></div>'
+    f'<div class="mono" style="font-size:44px;font-weight:600;color:#0F172A;background:#4ADE80;padding:16px 30px"><svg width="36" height="36" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:12px"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>tested on Ubuntu 24.04</div>'
+    f'<div class="mono" style="font-size:44px;font-weight:500;color:#CBD5E1;border:3px solid #334155;padding:13px 30px">9 min read</div></div></div>'
     f'<div class="abs" style="right:150px;top:50%;transform:translateY(-50%)">{svg_inline(icon_key, "f", 4.2, "enter")}</div>', C["night"])
+
+
+# ---------- logo + icon files (SVG masters and PNGs) ----------
+SVGS = {}
+for th in ("dark", "light"):
+    inner, w, h = lockup(th, 1)
+    SVGS[f"01-logo/fossnoobs-logo-{th}.svg"] = svg_doc(inner, w, h)
+    SVGS[f"01-logo/fossnoobs-logo-{th}-on-bg.svg"] = svg_doc(inner, w, h, pad=60, bg=C["night"] if th == "dark" else C["desk"])
+for nm, col in (("ink", C["ink"]), ("white", "#F8FAFC")):
+    SVGS[f"01-logo/fossnoobs-wordmark-{nm}.svg"] = svg_doc(*wordmark(col, 1, True))
+for v, (fn, args) in {"enter": (mark, ("green",)), "green": (icon_key, ("f", 1, "green")), "dark": (mark, ("dark",)), "light": (mark, ("light",))}.items():
+    inner, w, h = fn(1, *args) if fn is mark else fn(*args)
+    SVGS[f"02-icons-favicons/fossnoobs-icon-{v}.svg"] = svg_doc(inner, w, h)
+_i, _w, _h = mark(1, "green")
+SVGS["02-icons-favicons/favicon.svg"] = svg_doc(_i, _w, _h)
+SVGS["02-icons-favicons/apple-touch-icon.svg"] = svg_doc(_i, _w, _h)
+_m, _s, _ = mark(0.8, "green")
+SVGS["02-icons-favicons/icon-maskable.svg"] = svg_doc(f'<rect width="150" height="150" fill="{C["green"]}"/><g transform="translate(27 27)">{_m}</g>', 150, 150)
+
+for path, doc in SVGS.items():
+    w = int(float(doc.split('width="')[1].split('"')[0])); h = int(float(doc.split('height="')[1].split('"')[0]))
+    big = 3840 if path.startswith("01-logo") else 4096
+    sc = big / max(w, h)
+    png = path.replace(".svg", f"-{big}.png") if "fossnoobs-" in path else None
+    if png:
+        JOBS.append((png, int(w * sc), int(h * sc), page(int(w * sc), int(h * sc), f'<div style="width:100%;height:100%">{doc.replace("<svg ", "<svg style=\"width:100%;height:100%;display:block\" ", 1)}</div>', "transparent")))
+JOBS.append(("02-icons-favicons/favicon-master-4096.png", 4096, 4096, page(4096, 4096, SVGS["02-icons-favicons/favicon.svg"].replace("<svg ", '<svg style="width:100%;height:100%;display:block" ', 1), "transparent")))
+JOBS.append(("02-icons-favicons/icon-maskable-master.png", 1024, 1024, page(1024, 1024, SVGS["02-icons-favicons/icon-maskable.svg"].replace("<svg ", '<svg style="width:100%;height:100%;display:block" ', 1), "transparent")))
+
+
+def finish_icons():
+    from PIL import Image
+    d = OUT / "02-icons-favicons"
+    m = Image.open(d / "favicon-master-4096.png").convert("RGBA")
+    for n, s in (("favicon-16.png", 16), ("favicon-32.png", 32), ("apple-touch-icon-180.png", 180), ("icon-192.png", 192), ("icon-512.png", 512)):
+        m.resize((s, s), Image.LANCZOS).save(d / n)
+    m.resize((48, 48), Image.LANCZOS).save(d / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    Image.open(d / "icon-maskable-master.png").convert("RGBA").resize((512, 512), Image.LANCZOS).save(d / "icon-maskable-512.png")
+    (d / "icon-maskable-master.png").unlink()
+
 
 if __name__ == "__main__":
     with sync_playwright() as p:
@@ -199,7 +237,11 @@ if __name__ == "__main__":
             pg.goto(tmp.as_uri())
             pg.evaluate("document.fonts.ready")
             pg.wait_for_timeout(250)
-            pg.screenshot(path=str(out))
+            pg.screenshot(path=str(out), omit_background=True)
             pg.close()
             print("ok", path)
         b.close()
+    for path, doc in SVGS.items():
+        (OUT / path).write_text(doc)
+        print("ok", path)
+    finish_icons()

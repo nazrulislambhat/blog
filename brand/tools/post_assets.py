@@ -11,25 +11,19 @@ Everything renders at 2x and is saved as WebP at the final size.
 import argparse, html, json, os, pathlib, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kit import C  # noqa: E402
+from kit import C, lockup, mark  # noqa: E402
 from render import page, patt_layer, svg_inline  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 from PIL import Image  # noqa: E402
 
 TERM_BG, TERM_BAR, TERM_TEXT = "#0B1220", "#1E293B", "#E2E8F0"
 CHECK = ('<svg width="36" height="36" viewBox="0 0 24 24" style="vertical-align:-5px;margin-right:12px">'
-         '<path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+         '<path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#000000" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 e = html.escape
 
 
 # ---------------------------------------------------------------- OG thumbnail (1200x630)
-FLAT_ENTER = ('<svg width="{s}" height="{s}" viewBox="0 0 24 24" style="display:block"><rect width="24" height="24" fill="#16A34A"/>'
-              '<path d="M17 6.5v5.5a2.5 2.5 0 0 1-2.5 2.5H7" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="square"/>'
-              '<path d="M10 11l-3.2 3.5L10 18" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="square"/></svg>')
-
-
-FLAT_BRAND = ('<div style="display:flex;align-items:center;gap:16px">' + FLAT_ENTER.format(s=52)
-              + '<span class="mono" style="font-size:30px;font-weight:500;letter-spacing:8px;text-transform:uppercase;color:#CBD5E1">fossnoobs</span></div>')
+FLAT_BRAND = svg_inline(lockup, "dark", 0.43)
 
 
 def _corners(inset, size, color="#334155", w=4):
@@ -47,14 +41,13 @@ def og_html(title, meta):
     chips = ""
     for i, m in enumerate(meta or []):
         if i == 0:
-            chips += f'<div class="mono" style="font-size:34px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:#0F172A;background:#4ADE80;padding:14px 26px">{CHECK}{e(m)}</div>'
+            chips += f'<div class="mono" style="font-size:34px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:#000000;background:#4ADE80;padding:14px 26px">{CHECK}{e(m)}</div>'
         else:
             chips += f'<div class="mono" style="font-size:34px;font-weight:500;letter-spacing:4px;text-transform:uppercase;color:#94A3B8;border:2px solid #334155;padding:12px 26px">{e(m)}</div>'
     grid = ('<div class="abs" style="inset:0;background-image:linear-gradient(to right,#1E293B 2px,transparent 2px),'
             'linear-gradient(to bottom,#1E293B 2px,transparent 2px);background-size:192px 192px;background-position:-2px -2px;'
             '-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 85%)"></div>')
-    brand = (f'<div style="display:flex;align-items:center;gap:22px">{FLAT_ENTER.format(s=64)}'
-             '<span class="mono" style="font-size:40px;font-weight:500;letter-spacing:10px;text-transform:uppercase;color:#CBD5E1">fossnoobs</span></div>')
+    brand = svg_inline(lockup, "dark", 0.55)
     body = (grid + _corners(60, 70)
             + f'<div class="abs" style="left:150px;top:0;bottom:0;width:2100px;display:flex;flex-direction:column;justify-content:center">{brand}'
             + f'<div class="mono" style="font-size:{size}px;font-weight:400;line-height:1.12;letter-spacing:4px;text-transform:uppercase;color:#F8FAFC;margin-top:90px;max-width:1900px">{e(title)}</div>'
@@ -86,7 +79,7 @@ def terminal_html(title, lines, width=1600):
             f'<div style="display:flex;align-items:center;gap:20px;background:{TERM_BAR};padding:22px 32px">'
             f'<div style="display:flex;gap:12px">' + "".join(f'<span style="width:22px;height:22px;background:{c};display:block"></span>' for c in ("#334155",) * 3)
             + f'</div><div class="mono" style="font-size:26px;color:#94A3B8;font-weight:500">{e(title)}</div>'
-            f'<div style="margin-left:auto">{FLAT_ENTER.format(s=44)}</div></div>'
+            f'<div style="margin-left:auto">{svg_inline(mark, 0.37, "green")}</div></div>'
             f'<pre class="mono" style="margin:0;padding:40px 44px 48px;font-size:30px;line-height:1.6;white-space:pre;color:{TERM_TEXT}">{rows}</pre></div></div>')
     return 2800, None, page(2800, 4000, body, C["night"]), None  # wide viewport; crop fits the window
 
@@ -107,7 +100,7 @@ def cheatsheet_html(title, subtitle, groups, width=2000, labels=("OLD", "USE INS
             rows += ('<div style="display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:24px;align-items:center;'
                      'background:#1E293B;border:2px solid #334155;padding:18px 28px;margin-bottom:14px">'
                      f'<div class="mono" style="font-size:30px;color:#F87171;text-decoration:line-through;text-decoration-thickness:3px">{e(old)}</div>'
-                     f'<div><span class="mono" style="font-size:30px;font-weight:600;color:#0F172A;background:#4ADE80;padding:4px 16px;display:inline-block">{e(new)}</span></div>'
+                     f'<div><span class="mono" style="font-size:30px;font-weight:600;color:#000000;background:#4ADE80;padding:4px 16px;display:inline-block">{e(new)}</span></div>'
                      f'<div style="font-size:30px;color:#E2E8F0">{e(what)}</div></div>')
     body = f'<div id="win" style="padding:90px 100px 100px;background:{C["night"]}">{head}{cols}{rows}</div>'
     return width, None, page(width, 6000, body, C["night"]), None
