@@ -6,7 +6,7 @@ import { rateCard, site, socialLinks } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Advertise: rates and formats",
   description:
-    "Sponsored how-tos, newsletter sponsorships, social bundles and reviews on fossnoobs. Public launch pricing, tested content, every placement labelled.",
+    "Sponsored how-tos, newsletter sponsorships, social bundles and reviews on FossNoobs. Public launch pricing, tested content, every placement labelled.",
   alternates: { canonical: "/advertise" },
 };
 
@@ -52,13 +52,13 @@ export default function Advertise() {
     <>
       <PageHeader
         eyebrow="~$ sudo apt install your-brand"
-        title="Work with fossnoobs"
+        title="Work with FossNoobs"
         intro="Reach people at the exact moment they're setting up Linux, learning the terminal or choosing a tool, with content that's actually tested."
       />
       <div className="container-site">
         <section className="grid gap-10 pt-14 lg:grid-cols-[1fr_1.3fr]" aria-labelledby="who">
           <div>
-            <h2 id="who" className={h2}>Who reads fossnoobs</h2>
+            <h2 id="who" className={h2}>Who reads FossNoobs</h2>
             <p className="mt-4 text-muted">
               Beginners and switchers who want something that works the first time, plus the experienced users who send them our links.
               Visitors arrive from search, Instagram, X and YouTube.
@@ -186,7 +186,7 @@ export default function Advertise() {
             and a plan.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a href={mailto("Partnership enquiry: fossnoobs")} className="btn-primary">Email {site.partnersEmail}</a>
+            <a href={mailto("Partnership enquiry: FossNoobs")} className="btn-primary">Email {site.partnersEmail}</a>
             <a href={mailto("Media kit request")} className="btn border-terminal-text/40 text-terminal-text">Request the media kit</a>
           </div>
           <p className="mt-6 text-sm text-brand-lblue">

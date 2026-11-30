@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: site.name,
     url: site.url,
-    images: [{ url: site.ogImage, width: 1200, height: 630, alt: "fossnoobs: tested Linux how-tos" }],
+    images: [{ url: site.ogImage, width: 1200, height: 630, alt: "FossNoobs: tested Linux how-tos" }],
   },
   twitter: { card: "summary_large_image", images: [site.ogImage] },
   icons: {
@@ -65,6 +65,7 @@ const orgJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: site.name,
+  alternateName: [site.nameInline, "fossnoobs"],
   url: site.url,
   logo: `${site.url}/icon-512.png`,
   email: site.email,

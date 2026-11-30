@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const tag = getAllTags().find((x) => x.slug === slug);
   if (!tag) return {};
   // Thin tag pages are kept out of the index until they have a few posts.
-  return { title: `#${tag.name}`, description: `Articles tagged ${tag.name} on fossnoobs.`, alternates: { canonical: `/tag/${slug}` }, robots: tag.count < 3 ? { index: false, follow: true } : undefined };
+  return { title: `#${tag.name}`, description: `Articles tagged ${tag.name} on FossNoobs.`, alternates: { canonical: `/tag/${slug}` }, robots: tag.count < 3 ? { index: false, follow: true } : undefined };
 }
 
 export default async function TagPage({ params }: Props) {

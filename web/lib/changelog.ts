@@ -9,10 +9,11 @@ export const changelog: Change[] = [
   {
     date: "2026-11-30",
     type: "design",
-    title: "A bigger footer, and fossnoobs as a StackNothing product",
+    title: "A bigger footer, and FossNoobs as a StackNothing product",
     items: [
       "New footer: a call to action, every section and page, the social channels and a full-width wordmark.",
-      "fossnoobs is now presented as a product of StackNothing, the studio that designs, builds and runs it.",
+      "FossNoobs is now presented as a product of StackNothing, the studio that designs, builds and runs it.",
+      "The name is written FOSSNOOBS on its own (logo, titles) and FossNoobs inside a sentence.",
     ],
   },
   {

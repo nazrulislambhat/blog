@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Newsletter",
-  description: "fossnoobs weekly: one email every Saturday with new tested Linux how-tos, one command worth knowing, and a free Linux cheat sheet PDF when you join.",
+  description: "FossNoobs weekly: one email every Saturday with new tested Linux how-tos, one command worth knowing, and a free Linux cheat sheet PDF when you join.",
   alternates: { canonical: "/newsletter" },
 };
 
@@ -34,7 +34,7 @@ export default function Newsletter() {
     <>
       <PageHeader
         eyebrow="$ subscribe"
-        title="fossnoobs weekly"
+        title="FossNoobs weekly"
         intro="One email every Saturday. New tested how-tos, one command worth knowing, and a free Linux cheat sheet the moment you join."
       />
       <div className="container-site">
@@ -52,7 +52,7 @@ export default function Newsletter() {
             </ul>
             <div className="mt-8 border border-hairline p-6">
               <p className="label text-accent">Free when you join</p>
-              <h3 className="mt-3 font-mono text-lg uppercase tracking-[0.06em] text-ink">The fossnoobs Linux cheat sheet</h3>
+              <h3 className="mt-3 font-mono text-lg uppercase tracking-[0.06em] text-ink">The FossNoobs Linux cheat sheet</h3>
               <p className="mt-2 text-muted">
                 A 2-page PDF: deprecated commands and what to type instead, everyday fixes (disk space, search, frozen programs,
                 permissions, apt) and a Windows-to-Linux table. Every line was run on Ubuntu 24.04.
@@ -82,7 +82,7 @@ export default function Newsletter() {
           <h2 id="sample" className={h2}>A typical issue</h2>
           <div className="mt-6 max-w-3xl border border-hairline">
             <div className="flex items-center justify-between border-b border-hairline px-5 py-3">
-              <span className="label">From: fossnoobs weekly</span>
+              <span className="label">From: FossNoobs weekly</span>
               <span className="label">Saturday</span>
             </div>
             <div className="space-y-5 p-6">
@@ -102,7 +102,7 @@ export default function Newsletter() {
                 <pre className="mt-2 overflow-x-auto bg-terminal p-4 font-mono text-sm text-terminal-text">$ ip -br addr</pre>
                 <p className="mt-2 text-sm text-muted">One line per network interface with its state and address: the quick way to answer &quot;am I connected?&quot;.</p>
               </div>
-              <p className="border-t border-hairline pt-4 text-sm text-muted">Unsubscribe in one click · fossnoobs, a StackNothing product</p>
+              <p className="border-t border-hairline pt-4 text-sm text-muted">Unsubscribe in one click · FossNoobs, a StackNothing product</p>
             </div>
           </div>
         </section>

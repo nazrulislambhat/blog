@@ -8,7 +8,7 @@ import { categories, navLabel, pillarKeys, site, socialLinks, topicKeys } from "
 export const metadata: Metadata = {
   title: "About",
   description:
-    "fossnoobs publishes tested Linux how-tos: every command run on a real system before it's published. A StackNothing product.",
+    "FossNoobs publishes tested Linux how-tos: every command run on a real system before it's published. A StackNothing product.",
   alternates: { canonical: "/about" },
 };
 
@@ -43,7 +43,7 @@ export default function About() {
     <>
       <PageHeader
         eyebrow="~$ cat README.md"
-        title="About fossnoobs"
+        title="About FossNoobs"
         intro="Tested Linux how-tos for people who are new to Linux, switching from Windows or macOS, or who forgot the flags again. Every command on this site was run on a real system before it was published."
       />
       <div className="container-site">
@@ -58,7 +58,7 @@ export default function About() {
 
         <section className="grid gap-10 pt-20 lg:grid-cols-[1fr_1.4fr]" aria-labelledby="why">
           <div>
-            <h2 id="why" className={h2}>Why fossnoobs exists</h2>
+            <h2 id="why" className={h2}>Why FossNoobs exists</h2>
           </div>
           <div className="space-y-5 text-lg leading-relaxed text-ink">
             <p>
@@ -66,7 +66,7 @@ export default function About() {
               it fails, and you can&apos;t tell whether the guide is wrong or you are.
             </p>
             <p>
-              fossnoobs fixes that with one rule: <strong>we only publish what we&apos;ve run.</strong> Each how-to shows the real output you
+              FossNoobs fixes that with one rule: <strong>we only publish what we&apos;ve run.</strong> Each how-to shows the real output you
               should see, the version it was tested on, and what to do when your screen looks different.
             </p>
             <p className="text-muted">
@@ -102,7 +102,7 @@ export default function About() {
           </ol>
           <p className="mt-6 text-muted">
             The full technical setup, from the test machine to the publishing pipeline, is on{" "}
-            <Link href="/stack" className="text-accent underline underline-offset-4">How fossnoobs is built</Link>. Corrections and
+            <Link href="/stack" className="text-accent underline underline-offset-4">How FossNoobs is built</Link>. Corrections and
             sponsorship rules are in the <Link href="/editorial-policy" className="text-accent underline underline-offset-4">editorial policy</Link>.
           </p>
         </section>
@@ -115,11 +115,11 @@ export default function About() {
               <span className="mt-1 block font-mono text-2xl font-bold uppercase tracking-[0.06em] text-ink group-hover:text-accent">[ StackNothing ]</span>
             </a>
             <p className="mt-5 text-ink">
-              fossnoobs is designed, built and run by {site.company.name}, an independent studio making fast, accessible web products.
+              FossNoobs is designed, built and run by {site.company.name}, an independent studio making fast, accessible web products.
               The site is independent: no investors, no media group, and no sponsor decides what gets written.
             </p>
             <p className="mt-4 text-muted">
-              Articles are bylined &quot;fossnoobs&quot; and reviewed by a person before they go live. We don&apos;t invent writers, headshots or
+              Articles are bylined &quot;FossNoobs&quot; and reviewed by a person before they go live. We don&apos;t invent writers, headshots or
               credentials.
             </p>
           </div>
