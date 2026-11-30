@@ -20,7 +20,7 @@ export default function TopicsPage() {
   return (
     <>
       <PageHeader eyebrow="$ ls ~/topics" title="All topics" intro="Every section is how-to first, and every command in it was tested before it was published." />
-      <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+      <div className="container-site pt-12">
         <h2 className="font-mono text-sm font-semibold uppercase tracking-wider text-muted">Start here</h2>
         <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {pillarKeys.map((k) => (

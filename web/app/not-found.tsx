@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <>
     <Header />
-    <main id="main" className="mx-auto max-w-2xl px-4 py-28 text-center sm:px-6">
+    <main id="main" className="container-site py-28 text-center">
       <p className="font-mono text-sm text-muted"><span className="text-accent">~$</span> cd /this-page</p>
       <h1 className="mt-4 font-mono text-3xl font-bold text-ink">bash: cd: No such file or directory</h1>
       <p className="mt-4 text-muted">The page you&apos;re looking for has moved or never existed.</p>

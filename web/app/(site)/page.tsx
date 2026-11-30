@@ -12,7 +12,7 @@ export default function Home() {
     <>
       <section className="relative overflow-hidden border-b-2 border-hairline">
         <div className="bg-keys absolute inset-0 hidden md:block [mask-image:linear-gradient(to_right,transparent_35%,black_90%)]" aria-hidden="true" />
-        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
+        <div className="container-site relative py-16 md:py-24">
           <p className="font-mono text-sm font-semibold uppercase tracking-wider text-accent">Tested Linux how-tos</p>
           <h1 className="mt-4 max-w-3xl font-mono text-4xl font-bold tracking-tight text-ink sm:text-5xl md:text-6xl">
             Type the command. <span className="text-accent">Hit Enter.</span> It works.
@@ -42,7 +42,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="container-site">
         {featured && (
           <section aria-labelledby="latest-heading" className="pt-14">
             <h2 id="latest-heading" className="mb-5 font-mono text-sm font-semibold uppercase tracking-wider text-muted">Latest</h2>
@@ -56,7 +56,7 @@ export default function Home() {
               <h2 id="more-heading" className="font-mono text-sm font-semibold uppercase tracking-wider text-muted">More articles</h2>
               <Link href="/blog" className="text-sm font-medium text-accent hover:underline">All articles →</Link>
             </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {rest.slice(0, 9).map((p) => <PostCard key={p.slug} post={p} />)}
             </div>
           </section>

@@ -27,7 +27,7 @@ export default function Advertise() {
         title="Work with fossnoobs"
         intro="Put your product in front of people actively learning Linux, open source and the command line, at the moment they're looking for the right tool."
       />
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="container-site">
         <section aria-labelledby="offer-heading" className="pt-14">
           <h2 id="offer-heading" className="text-2xl font-bold tracking-tight text-ink">What we offer</h2>
           <div className="mt-6 grid gap-5 md:grid-cols-2">

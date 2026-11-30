@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     url: site.url,
     images: [{ url: site.ogImage, width: 1200, height: 630, alt: "fossnoobs: tested Linux how-tos" }],
   },
-  twitter: { card: "summary_large_image", site: "@fossnoobs", images: [site.ogImage] },
+  twitter: { card: "summary_large_image", images: [site.ogImage] },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48" },
@@ -46,6 +46,8 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
   manifest: "/site.webmanifest",
+  // AdSense site verification (the same id as public/ads.txt)
+  other: { "google-adsense-account": site.adsense.client },
 };
 
 export const viewport: Viewport = {
@@ -63,6 +65,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Google AdSense: loads Auto ads (if enabled in AdSense) and powers the AdSlot units */}
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsense.client}`}
+          crossOrigin="anonymous"
+        />
       </head>
       <body>{children}</body>
     </html>

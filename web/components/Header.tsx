@@ -24,8 +24,8 @@ export default function Header() {
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-hairline bg-ground">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-40 border-b-2 border-hairline bg-ground">
+      <div className="container-site flex h-16 items-center justify-between gap-4">
         <Logo />
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-1">

@@ -36,9 +36,9 @@ export default async function CategoryPage({ params }: Props) {
   return (
     <>
       <PageHeader eyebrow={`$ cd ~/${key}`} title={c.label} intro={c.intro} />
-      <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+      <div className="container-site pt-12">
         {posts.length ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{posts.map((p) => <PostCard key={p.slug} post={p} headingLevel={2} />)}</div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{posts.map((p) => <PostCard key={p.slug} post={p} headingLevel={2} />)}</div>
         ) : (
           <p className="card-key px-6 py-10 text-center font-mono text-muted">ls: no how-tos here yet. The first ones are being tested.</p>
         )}

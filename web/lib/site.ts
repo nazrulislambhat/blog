@@ -10,6 +10,15 @@ export const site = {
   partnersEmail: "partners@fossnoobs.com",
   ogImage: "/og-default.png",
   themeColor: { light: "#E2E8F0", dark: "#0F172A" },
+  /**
+   * Google AdSense. `client` matches public/ads.txt. Ad units: create them in AdSense (Ads -> By ad unit ->
+   * Display ads), then paste each unit's data-ad-slot number here. An empty slot renders nothing, so nothing
+   * shows until it's filled in. Auto ads (enabled in the AdSense dashboard) work with just the client.
+   */
+  adsense: {
+    client: "ca-pub-1959520750256343",
+    slots: { articleRail: "", articleEnd: "", listing: "" },
+  },
   // Fill in once the accounts exist and you've confirmed the handles. Empty = hidden everywhere on the site.
   social: { x: "", instagram: "", youtube: "" } as Record<"x" | "instagram" | "youtube", string>,
 };

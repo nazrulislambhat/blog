@@ -79,6 +79,27 @@
   }
 }
 
+/* One width for the whole site: header, footer and every page sit in this 1440px container. */
+@utility container-site {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1440px;
+  padding-inline: 1rem;
+  @media (width >= 40rem) { padding-inline: 1.5rem; }
+  @media (width >= 64rem) { padding-inline: 2.5rem; }
+}
+
+/* ---------- page transitions (React <ViewTransition>, see components/PageTransition.tsx) ---------- */
+/* The header and footer stay put; only the page content fades and rises. */
+::view-transition-old(.page) { animation: 140ms ease-in both fn-fade-out; }
+::view-transition-new(.page) { animation: 260ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both fn-fade-in; }
+::view-transition-group(site-header), ::view-transition-group(site-footer) { animation: none; }
+@keyframes fn-fade-out { to { opacity: 0; translate: 0 -6px; } }
+@keyframes fn-fade-in { from { opacity: 0; translate: 0 10px; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
 /* Blank-keycap pattern for hero and page headers. Never behind body text. */
 .bg-keys {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Crect x='6' y='6' width='60' height='56' rx='11' fill='none' stroke='%2394A3B8' stroke-opacity='.16' stroke-width='2'/%3E%3Cpath d='M12 62h48' stroke='%2394A3B8' stroke-opacity='.16' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
