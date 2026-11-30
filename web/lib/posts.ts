@@ -1,3 +1,4 @@
+import { versioned } from "./asset";
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
@@ -61,7 +62,7 @@ function readPost(file: string): Post | null {
     category,
     categoryLabel: categories[category].label,
     tags: Array.isArray(data.tags) ? data.tags : [],
-    thumbnail: data.thumbnail ?? null,
+    thumbnail: versioned(data.thumbnail ?? null),
     thumbnailAlt: data.thumbnailAlt ?? data.title,
     readingMinutes: Math.max(1, Math.round(readingTime(content).minutes)),
     body: content,

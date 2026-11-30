@@ -8,13 +8,14 @@ import rehypePrettyCode from "rehype-pretty-code";
 import rehypeStringify from "rehype-stringify";
 import { visit } from "unist-util-visit";
 import type { Root, Element } from "hast";
+import { versioned } from "./asset";
 
 /** Lazy-load images, open external links safely, wrap tables for horizontal scroll. */
 function rehypeEnhance() {
   return (tree: Root) => {
     visit(tree, "element", (node: Element, index, parent) => {
       if (node.tagName === "img") {
-        node.properties = { ...node.properties, loading: "lazy", decoding: "async" };
+        node.properties = { ...node.properties, src: versioned(String(node.properties?.src ?? "")), loading: "lazy", decoding: "async" };
       }
       if (node.tagName === "a") {
         const href = String(node.properties?.href ?? "");
