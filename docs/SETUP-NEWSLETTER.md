@@ -8,8 +8,7 @@ change now and then; if a label below doesn't match, look for the closest one.
 1. Sign up at **kit.com** with the address you want replies to go to.
 2. Kit asks for a physical mailing address; it goes in every email footer (anti-spam law). A PO box works.
 3. **Settings → Email → Sending domain**: add `fossnoobs.com`. Kit shows a few DNS records. Add each one in
-   wherever your DNS is managed (Cloudflare DNS or Vercel → Domains) exactly as shown. On Cloudflare, set CNAMEs to
-   **DNS only**.
+   **Cloudflare → fossnoobs.com → DNS → Records** exactly as shown, with the **proxy off (DNS only)** for CNAMEs.
    Back in Kit, click verify. This stops your emails landing in spam.
 
 ## 2. Create the form
@@ -28,8 +27,8 @@ Open the form → **Publish / Embed → HTML**. The code contains
 `action="https://app.kit.com/forms/1234567/subscriptions"`. The number is the form ID. It isn't secret.
 
 ## 4. Switch the sign-up boxes on
-Vercel → fossnoobs → **Settings → Environment Variables** → add `NEXT_PUBLIC_KIT_FORM_ID` = the number (Production and
-Preview). Then **Deployments → latest → Redeploy**.
+github.com/nazrulislambhat/fossnoobs → **Settings → Secrets and variables → Actions → Variables → New repository
+variable**: `KIT_FORM_ID` = the number. Then **Actions → Deploy site → Run workflow**.
 
 The form appears at the end of every how-to, on the homepage and at fossnoobs.com/newsletter.
 

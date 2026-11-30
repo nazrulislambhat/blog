@@ -13,7 +13,7 @@ queue/ideas.yml ──pick──▶ out/<week>/brief.json
                            │
                         render ──▶ 5-6 carousel slides (1080×1350), X image (1600×900), Short (1080×1920)
                            │
-                       publish ──▶ web/public/social/<week>/<n>/  → deployed by Vercel with the site
+                       publish ──▶ web/public/social/<week>/<n>/  → deployed to fossnoobs.pages.dev
                            │
                         queue ──▶ Buffer (createPost, customScheduled, ≤10 per channel on Free)
                            │
@@ -56,5 +56,5 @@ processes. `publish` and `queue --live` refuse anything that wasn't tested in Do
 - `validate.py` blocks dangerous commands, `sudo` in steps, brand-voice words ("simply", "ultimate"…), hooks over
   60 characters, X posts over 280, more than 5 hashtags, and a capitalised "Fossnoobs".
 - Social links point to the tip's category, or to `/blog` while that category has no posts.
-- Media ships with the site on Vercel (`https://fossnoobs.com/social/...`). If Buffer can't fetch it, set the repo
-  variable `MEDIA_BASE_URL` to the project's `*.vercel.app` address.
+- Media is served from fossnoobs.pages.dev because Buffer's media fetcher can be blocked by the bot rules on
+  fossnoobs.com.

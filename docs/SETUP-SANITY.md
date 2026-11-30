@@ -6,8 +6,8 @@ fossnoobs.com within a few minutes.
 
 How it fits together: the Studio stores posts in Sanity. Before each site build, `web/scripts/sync-sanity.mjs` writes
 every *published* post to `web/content/posts/` as Markdown, so the site itself doesn't change. A Sanity webhook starts
-the deploy on Vercel when you publish. GitHub Actions deploys the Studio and imports the existing posts, so you
-don't need a terminal.
+the deploy when you publish. GitHub Actions deploys the Studio and imports the existing posts, so you don't need a
+terminal.
 
 Tokens go **only** into GitHub secrets or Sanity's own forms. Never paste one into a chat, an issue or a commit.
 
@@ -29,11 +29,8 @@ Copy each token straight into GitHub (next step); Sanity only shows it once.
 
 ## 3. Add them to GitHub
 github.com/nazrulislambhat/fossnoobs → **Settings → Secrets and variables → Actions**:
-- **Variables** tab → **New repository variable** → `SANITY_PROJECT_ID` = the project ID (used by the Studio workflow).
+- **Variables** tab → **New repository variable** → `SANITY_PROJECT_ID` = the project ID.
 - **Secrets** tab → **New repository secret** → `SANITY_DEPLOY_TOKEN`, then `SANITY_WRITE_TOKEN`.
-
-Also add `SANITY_PROJECT_ID` in **Vercel → fossnoobs → Settings → Environment Variables** (Production and Preview),
-so site builds pull the published posts.
 
 ## 4. Deploy the Studio and import the posts
 Repo → **Actions → Deploy Sanity Studio → Run workflow** → tick **Also import the repo's posts** → **Run workflow**.
@@ -46,21 +43,25 @@ Then delete the `github-import` token in Sanity and the `SANITY_WRITE_TOKEN` sec
 and isn't needed again. Later Studio code changes redeploy on their own.
 
 ## 5. Publish → deploy (webhook)
-1. Vercel → fossnoobs → **Settings → Git → Deploy Hooks** → name `sanity`, branch `main` → **Create Hook**. Copy the
-   URL. Treat it like a password: anyone with it can trigger deploys.
+1. GitHub → your avatar → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new
+   token**. Name `sanity-webhook`, expiry 1 year, **Only select repositories → fossnoobs**, permission
+   **Contents: Read and write**. Copy it.
 2. sanity.io/manage → **API → Webhooks → Create webhook**:
 
 | Field | Value |
 | --- | --- |
 | Name | `deploy fossnoobs.com` |
-| URL | the Vercel deploy hook URL |
+| URL | `https://api.github.com/repos/nazrulislambhat/fossnoobs/dispatches` |
 | Dataset | `production` |
 | Trigger on | Create, Update, Delete |
 | Filter | `_type == "post"` |
+| Projection | `{"event_type": "content-published"}` |
 | HTTP method | POST |
+| HTTP headers | `Authorization`: `Bearer <the GitHub token>` and `Accept`: `application/vnd.github+json` |
 | Drafts | off (only published changes deploy) |
 
-3. Open the Studio, change a word in any post, **Publish**, and watch a new deployment start in Vercel.
+3. Open the Studio, change a word in any post, **Publish**, and watch **Actions → Deploy site** start.
+   Put a reminder in your calendar to renew the GitHub token before it expires.
 
 ## Writing a how-to in the Studio
 - Paste terminal output exactly, in ` ```text ` blocks; commands go in ` ```bash ` blocks.

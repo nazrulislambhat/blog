@@ -35,7 +35,7 @@ Legend: **Build** = what gets made · **How** = the technical steps · **Done wh
 **Build:** `web/` in the Keycap brand, live on fossnoobs.com.
 
 **How:**
-**Status:** live at fossnoobs.com, hosted on Vercel since 30 Nov 2026 (was Cloudflare Pages; `docs/SETUP-VERCEL.md`). Flat design system and logo since 30 Nov 2026. Left: Search Console (`docs/SETUP-HARDENING.md`).
+**Status:** live at fossnoobs.com (Cloudflare Pages). Flat design system and logo since 30 Nov 2026. Left: Search Console (`docs/SETUP-HARDENING.md`).
 
 1. ✅ Map `brand/tokens.json` to Tailwind 4 `@theme` variables, swap the fonts to self-hosted IBM Plex Sans and Mono, and add light and dark themes from the token pairs.
 2. ✅ A new `<Logo>` component from the SVG masters, the favicon set from `brand/assets/02-icons-favicons/` in `public/`, plus the manifest and `<head>` snippet.
@@ -115,7 +115,7 @@ Legend: **Build** = what gets made · **How** = the technical steps · **Done wh
 
 ## M6: Hardening (days 29–30)
 
-**How:** Lighthouse CI in the deploy workflow, an axe check, a link checker, redirects in `web/vercel.json` for old WordPress URLs found in Search Console, and an uptime monitor (UptimeRobot free).
+**How:** Lighthouse CI in the deploy workflow, an axe check, a link checker, a `_redirects` file for old WordPress URLs found in Search Console, and an uptime monitor (UptimeRobot free).
 
 **Done when:** CI fails on an accessibility or performance regression, and there are no 404s in Search Console.
 
