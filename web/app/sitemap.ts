@@ -7,7 +7,7 @@ import { categories, site } from "@/lib/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getAllPosts();
   const latest = posts[0]?.date ?? new Date().toISOString().slice(0, 10);
-  const pages = ["", "/blog", "/topics", "/newsletter", "/about", "/advertise", "/contact", "/editorial-policy", "/privacy-policy", "/terms", "/disclaimer"];
+  const pages = ["", "/blog", "/topics", "/newsletter", "/about", "/advertise", "/contact", "/stack", "/changelog", "/editorial-policy", "/privacy-policy", "/terms", "/disclaimer"];
   return [
     ...pages.map((p) => ({ url: `${site.url}${p}`, lastModified: latest, priority: p === "" ? 1 : 0.5 })),
     ...Object.keys(categories)
