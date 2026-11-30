@@ -54,6 +54,8 @@
   html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
   body { @apply bg-ground font-sans text-ink antialiased; }
   ::selection { background: rgb(101 126 212 / 0.4); }
+  /* Tailwind 4 dropped the pointer cursor on buttons; bring it back for everything clickable */
+  a[href], button:not(:disabled), [role="button"], summary, label[for], select, input[type="checkbox"], input[type="radio"], input[type="submit"] { cursor: pointer; }
   :focus-visible { @apply rounded-sm outline-2 outline-offset-2 outline-enter; }
 }
 
@@ -98,6 +100,35 @@
     padding: 14px;
   }
   .group:hover .corners, .corners:hover { --cb: var(--fn-accent); }
+}
+
+/* ---------- menus: desktop mega panels and the full-screen mobile menu ---------- */
+.mega {
+  position: absolute; inset-inline: 0; top: 100%;
+  border-bottom: 1px solid var(--fn-hairline); background: var(--fn-ground);
+  clip-path: inset(0 0 100% 0); opacity: 0; visibility: hidden;
+  transition: clip-path 380ms cubic-bezier(.2,.7,.2,1), opacity 200ms ease, visibility 0s linear 380ms;
+}
+.mega[data-open="true"] {
+  clip-path: inset(0 0 0 0); opacity: 1; visibility: visible;
+  transition: clip-path 420ms cubic-bezier(.2,.7,.2,1), opacity 160ms ease, visibility 0s;
+}
+.mobile-menu {
+  position: fixed; inset: 4rem 0 0 0; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--fn-ground); border-top: 1px solid var(--fn-hairline);
+  clip-path: inset(0 0 100% 0); visibility: hidden;
+  transition: clip-path 420ms cubic-bezier(.2,.7,.2,1), visibility 0s linear 420ms;
+}
+.mobile-menu[data-open="true"] { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path 480ms cubic-bezier(.2,.7,.2,1), visibility 0s; }
+/* items slide up one after another as a panel opens */
+.mega-item { opacity: 0; transform: translateY(10px); transition: opacity 200ms ease, transform 200ms ease; }
+[data-open="true"] .mega-item {
+  opacity: 1; transform: none;
+  transition: opacity 360ms ease, transform 420ms cubic-bezier(.2,.7,.2,1);
+  transition-delay: calc(80ms + var(--i, 0) * 28ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mega, .mobile-menu, .mega-item { transition: none !important; transform: none !important; }
 }
 
 /* Thin technical grid for hero and page headers. Masked away from text. */

@@ -30,9 +30,62 @@ export const site = {
       listing: process.env.NEXT_PUBLIC_ADSENSE_SLOT_LISTING || "",
     },
   },
-  // Fill in once the accounts exist and you've confirmed the handles. Empty = hidden everywhere on the site.
-  social: { x: "", instagram: "", youtube: "" } as Record<"x" | "instagram" | "youtube", string>,
+  social: {
+    instagram: "https://www.instagram.com/fossnoobs/",
+    x: "https://x.com/fossnoobs",
+    youtube: "https://www.youtube.com/@fossnoobs",
+  } as Record<"x" | "instagram" | "youtube", string>,
+  /** The company that owns and runs fossnoobs. */
+  company: { name: "StackNothing LLC", short: "StackNothing", url: "https://stacknothing.com" },
 };
+
+export const socialLinks = [
+  { key: "instagram", label: "Instagram", handle: "@fossnoobs", url: site.social.instagram, what: "Daily tip carousels: one command, explained in 5–7 slides." },
+  { key: "x", label: "X", handle: "@fossnoobs", url: site.social.x, what: "One tip a day, plus a thread for every new how-to." },
+  { key: "youtube", label: "YouTube", handle: "@fossnoobs", url: site.social.youtube, what: "Shorts: 15–30 second terminal recordings of a single command." },
+] as const;
+
+/**
+ * Advertising rate card (USD, before any taxes). Launch pricing while the audience is new; the media kit sent on
+ * request has current numbers. Change prices here; the /advertise page reads this list.
+ */
+export const rateCard = [
+  {
+    name: "Sponsored how-to",
+    price: 450,
+    unit: "per article",
+    pitch: "A tested, step-by-step guide built around your product.",
+    includes: ["Installed and tested on a real system", "Labelled \"Sponsored\" with rel=\"sponsored\" links", "Stays on the site permanently", "1 X post + 1 Instagram carousel announcing it", "1 round of factual corrections"],
+  },
+  {
+    name: "Newsletter sponsorship",
+    price: 90,
+    unit: "per issue",
+    pitch: "The one sponsor slot in the weekly email.",
+    includes: ["Logo, 50–80 words and one link", "Top of the email, above the how-tos", "Clicks reported after send", "4 issues for the price of 3"],
+  },
+  {
+    name: "Social bundle",
+    price: 250,
+    unit: "per bundle",
+    pitch: "Your product in the daily-tip formats people save.",
+    includes: ["1 Instagram carousel (5–7 slides)", "1 YouTube Short (terminal recording)", "1 X post with image", "Disclosed as a paid partnership", "Shared to all three channels the same week"],
+  },
+  {
+    name: "Tool of the week",
+    price: 150,
+    unit: "per week",
+    pitch: "A featured spot for an app, CLI or service.",
+    includes: ["Card on the homepage for 7 days", "Mention in that week's newsletter", "1 X post", "Labelled as sponsored"],
+  },
+  {
+    name: "Honest review",
+    price: 400,
+    unit: "per review",
+    pitch: "We test it and publish what we find, good and bad.",
+    includes: ["Hands-on testing on Linux", "Verdict is ours; you get factual corrections only", "Disclosed as sponsored", "1 X post"],
+  },
+] as const;
 
 /**
  * Categories follow the master plan (docs/PLAN.md): five pillar clusters that every

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "./Logo";
+import SocialLinks from "./SocialLinks";
 import { categories, navLabel, pillarKeys, site, topicKeys } from "@/lib/site";
 
 export default function Footer() {
@@ -9,6 +10,7 @@ export default function Footer() {
         <div>
           <Logo />
           <p className="mt-3 max-w-sm text-sm text-muted">{site.description}</p>
+          <SocialLinks className="mt-5" />
           <h2 className="mt-8 label">More</h2>
           <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
             <li><Link href="/about" className="font-mono text-xs uppercase tracking-[0.12em] text-muted hover:text-accent">About</Link></li>
@@ -17,6 +19,8 @@ export default function Footer() {
             <li><Link href="/search" className="font-mono text-xs uppercase tracking-[0.12em] text-muted hover:text-accent">Search</Link></li>
             <li><Link href="/advertise" className="font-mono text-xs uppercase tracking-[0.12em] text-muted hover:text-accent">Advertise</Link></li>
             <li><Link href="/contact" className="font-mono text-xs uppercase tracking-[0.12em] text-muted hover:text-accent">Contact</Link></li>
+            <li><Link href="/stack" className="font-mono text-xs uppercase tracking-[0.12em] text-muted hover:text-accent">How it&apos;s built</Link></li>
+            <li><Link href="/changelog" className="font-mono text-xs uppercase tracking-[0.12em] text-muted hover:text-accent">Changelog</Link></li>
             <li><a href="/rss.xml" className="font-mono text-xs uppercase tracking-[0.12em] text-muted hover:text-accent">RSS feed</a></li>
           </ul>
         </div>
@@ -44,7 +48,9 @@ export default function Footer() {
             <Link key={h} href={h} className="hover:text-accent">{l}</Link>
           ))}
         </nav>
-        © {new Date().getFullYear()} {site.domain} · Free software, free knowledge.
+        © {new Date().getFullYear()} {site.company.name} · fossnoobs is a brand of{" "}
+        <a href={site.company.url} className="text-ink underline underline-offset-4 hover:text-accent">{site.company.short}</a>
+        {" "}· Free software, free knowledge.
       </div>
     </footer>
   );
