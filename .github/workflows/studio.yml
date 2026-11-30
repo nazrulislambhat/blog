@@ -14,6 +14,10 @@ on:
         description: "Also import the repo's posts into Sanity (needs secret SANITY_WRITE_TOKEN)"
         type: boolean
         default: false
+      refresh_thumbnails:
+        description: "Replace post thumbnails in Sanity with the repo's current images (keeps Studio text edits)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,7 +38,7 @@ jobs:
           PROJECT_ID: ${{ vars.SANITY_PROJECT_ID || secrets.SANITY_PROJECT_ID }}
           HAS_DEPLOY: ${{ secrets.SANITY_DEPLOY_TOKEN != '' }}
           HAS_WRITE: ${{ secrets.SANITY_WRITE_TOKEN != '' }}
-          WANTS_IMPORT: ${{ inputs.import_posts == true }}
+          WANTS_IMPORT: ${{ inputs.import_posts == true || inputs.refresh_thumbnails == true }}
         run: |
           ok=1
           if [ -z "$PROJECT_ID" ]; then
@@ -65,6 +69,13 @@ jobs:
       - name: Import repo posts into Sanity
         if: inputs.import_posts
         run: npm run import-posts
+        env:
+          SANITY_WRITE_TOKEN: ${{ secrets.SANITY_WRITE_TOKEN }}
+          SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID || secrets.SANITY_PROJECT_ID }}
+          SANITY_STUDIO_DATASET: ${{ vars.SANITY_DATASET || 'production' }}
+      - name: Refresh thumbnails in Sanity
+        if: inputs.refresh_thumbnails && !inputs.import_posts
+        run: npm run import-posts -- --thumbnails-only
         env:
           SANITY_WRITE_TOKEN: ${{ secrets.SANITY_WRITE_TOKEN }}
           SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID || secrets.SANITY_PROJECT_ID }}
