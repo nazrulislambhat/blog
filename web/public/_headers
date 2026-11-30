@@ -12,7 +12,7 @@
   Cache-Control: public, max-age=2592000
 
 /brand/*
-  Cache-Control: public, max-age=2592000
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /rss.xml
   Content-Type: application/rss+xml; charset=utf-8
