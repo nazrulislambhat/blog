@@ -35,12 +35,12 @@ The rules the pipeline follows:
 
 ## Brand
 
-fossnoobs is a keyboard: the name sits on a keycap next to a green Enter key that says "run it, it works". The full brand book is [`brand/BRAND.md`](../brand/BRAND.md), the tokens are in [`brand/tokens.json`](../brand/tokens.json), and the assets are in `brand/assets/`.
+fossnoobs is the Enter key: an orange square with a black return arrow that says "run it, it works". Flat design, black ground, blue hairlines. The full brand book is [`brand/BRAND.md`](../brand/BRAND.md), the tokens are in [`brand/tokens.json`](../brand/tokens.json), and the assets are in `brand/assets/`.
 
 - **Name:** always lowercase "fossnoobs"; handle @fossnoobs.
 - **Positioning:** the tested Linux how-to site. Every how-to is run on a real system, shows real output, says which version it was tested on, and covers what to do when it breaks.
 - **Tagline:** "Linux how-tos, tested for humans."
-- **Colours:** Desk Grey #E2E8F0, Night #0F172A, Key Ink #1E293B, Keycap White #F8FAFC, Keycap Edge #94A3B8, Enter Green #16A34A (brand), Enter Shadow #166534, green on dark #4ADE80, old red #B91C1C / #F87171.
+- **Colours (only these five):** Blue #3626A7, Black #0D0106, Light blue #657ED4, Orange #FF331F (brand), White #FBFBFF.
 - **Type:** IBM Plex Mono (logo, commands) + IBM Plex Sans (text).
 
 ## Tech architecture
@@ -167,4 +167,4 @@ Gates: **Day 30**: followers and saves grow week on week in at least 3 of 4 week
 | Pro usage limits | Weekly batching; pause and resume |
 | Buffer or Kit changes its free plan | Each is one small module |
 
-Decided: byline "By fossnoobs · Reviewed by [owner]"; alerts on Telegram and email; the 30-day test runs automatically through Buffer; logo = Keycap.
+Decided: byline "By fossnoobs · Reviewed by [owner]"; alerts on Telegram and email; the 30-day test runs automatically through Buffer; logo = flat orange Enter mark + FOSSNOOBS in spaced mono capitals.

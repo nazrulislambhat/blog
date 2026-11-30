@@ -24,8 +24,8 @@ sys.path.insert(0, str(config.BRAND_TOOLS))
 from kit import C, icon_key, lockup  # noqa: E402
 from render import page, patt_layer, svg_inline  # noqa: E402
 
-GREEN_L, RED_L, AMBER_L = "#4ADE80", "#F87171", "#FBBF24"
-CHECK = ('<svg width="44" height="44" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#0F172A" '
+GREEN_L, RED_L, AMBER_L = "#FF331F", "#657ED4", "#FF331F"
+CHECK = ('<svg width="44" height="44" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#0D0106" '
          'stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 W, H = 2160, 2700            # carousel at 2x
 SW, SH = 2160, 3840          # Short at 2x (rendered at 0.5 device scale -> 1080x1920)
@@ -68,30 +68,30 @@ def terminal(tip, steps, width, max_font, highlight_error=True, visible=None, wr
             break
         cmd = s["cmd"]
         typed = cmd if not visible or i < visible[0] else cmd[: visible[1]]
-        caret = '<span style="background:#4ADE80;color:#0F172A">&nbsp;</span>' if visible and i == visible[0] and not visible[2] else ""
-        lines.append(f'<span style="color:{GREEN_L}">$</span> <span style="color:#F8FAFC">{html.escape(typed)}</span>{caret}')
+        caret = '<span style="background:#FF331F;color:#0D0106">&nbsp;</span>' if visible and i == visible[0] and not visible[2] else ""
+        lines.append(f'<span style="color:{GREEN_L}">$</span> <span style="color:#FBFBFF">{html.escape(typed)}</span>{caret}')
         if visible and i == visible[0] and not visible[2]:
             break
         for ln in (s.get("output") or "").splitlines():
-            color = RED_L if highlight_error and tip.get("error") and tip["error"] in ln else "#CBD5E1"
+            color = RED_L if highlight_error and tip.get("error") and tip["error"] in ln else "#FBFBFF"
             lines.append(f'<span style="color:{color}">{html.escape(ln) or "&nbsp;"}</span>')
         if i < len(steps) - 1:
             lines.append("&nbsp;")
     longest = max([len(s["cmd"]) + 2 for s in steps] + [len(l) for s in steps for l in (s.get("output") or "").splitlines()] + [10])
     size = fit(min(longest, wrap_cols), width - 140, max_font)   # past wrap_cols lines wrap instead of shrinking
     title = f'fossnoobs@{tip["image"].replace(":", "-")}'
-    dots = "".join('<span style="width:24px;height:24px;border-radius:50%;background:#334155;display:block"></span>' for _ in range(3))
-    return (f'<div style="width:{width}px;border-radius:44px;border:6px solid #334155;border-bottom:22px solid #334155;background:#0B1220;overflow:hidden">'
-            f'<div style="display:flex;align-items:center;gap:30px;background:#1E293B;padding:30px 44px">'
+    dots = "".join('<span style="width:24px;height:24px;background:#3626A7;display:block"></span>' for _ in range(3))
+    return (f'<div style="width:{width}px;border:6px solid #3626A7;background:#0D0106;overflow:hidden">'
+            f'<div style="display:flex;align-items:center;gap:30px;background:#3626A7;padding:30px 44px">'
             f'<div style="display:flex;gap:16px">{dots}</div>'
-            f'<div class="mono" style="font-size:38px;color:#94A3B8;font-weight:500">{html.escape(title)}</div></div>'
+            f'<div class="mono" style="font-size:38px;color:#657ED4;font-weight:500">{html.escape(title)}</div></div>'
             f'<div class="mono" style="padding:52px 64px 60px;font-size:{size}px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere">{"<br>".join(lines)}</div></div>')
 
 
 # ------------------------------------------------------------------ shared slide chrome
 def chrome(n, total, theme):
     logo = svg_inline(lockup, "dark" if theme == "dark" else "light", 1.5)
-    color = "#F8FAFC" if theme == "dark" else C["ink"]
+    color = "#FBFBFF" if theme == "dark" else C["ink"]
     return (f'<div class="abs" style="left:150px;right:150px;bottom:140px;display:flex;justify-content:space-between;align-items:center">'
             f'{logo}<div class="mono" style="font-size:52px;font-weight:600;color:{color}">{n}/{total}</div></div>')
 
@@ -109,12 +109,12 @@ def content(inner, top=0, bottom=380):
 
 
 def old_new_chips(old, new, size=110):
-    old_chip = (f'<span class="mono" style="font-size:{size}px;font-weight:700;color:#FCA5A5;background:#450A0A;border:5px solid #7F1D1D;'
-                f'border-bottom-width:22px;border-radius:40px;padding:26px 54px;text-decoration:line-through;text-decoration-thickness:8px;display:inline-block">{html.escape(old)}</span>')
-    new_chip = (f'<span class="mono" style="font-size:{size}px;font-weight:700;color:#FFFFFF;background:{C["green"]};border:5px solid {C["green_d"]};'
-                f'border-bottom:22px solid {C["green_s"]};border-radius:40px;padding:26px 54px;display:inline-block">{html.escape(new)}</span>')
+    old_chip = (f'<span class="mono" style="font-size:{size}px;font-weight:700;color:#657ED4;background:#0D0106;border:5px solid #3626A7;'
+                f'padding:26px 54px;text-decoration:line-through;text-decoration-thickness:8px;display:inline-block">{html.escape(old)}</span>')
+    new_chip = (f'<span class="mono" style="font-size:{size}px;font-weight:700;color:#0D0106;background:{C["green"]};border:5px solid {C["green_d"]};'
+                f'"green_s"]};padding:26px 54px;display:inline-block">{html.escape(new)}</span>')
     return (f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:50px;margin-top:110px">{old_chip}'
-            f'<span class="mono" style="font-size:{size}px;color:#64748B">&#8594;</span>{new_chip}</div>')
+            f'<span class="mono" style="font-size:{size}px;color:#657ED4">&#8594;</span>{new_chip}</div>')
 
 
 # ------------------------------------------------------------------ carousel slides
@@ -125,10 +125,10 @@ def slide_cover(tip, n, total):
         title = headline(tip["hook"])
     extra = old_new_chips(tip["old"]["cmd"], tip["steps"][0]["cmd"].split(" |")[0][:22], 96) if tip["format"] == "old-vs-new" else ""
     body = (patt_layer("dark", 120, 94)
-            + '<div class="abs" style="inset:0;background:linear-gradient(180deg, rgba(15,23,42,.72), rgba(15,23,42,.97) 55%)"></div>'
+            + '<div class="abs" style="inset:0;background:linear-gradient(180deg, rgba(13,1,6,.72), rgba(13,1,6,.97) 55%)"></div>'
             + content(f'{label(tip, GREEN_L)}<div style="font-size:{hook_size(tip["hook"], 250)}px;font-weight:700;line-height:1.02;'
-                      f'letter-spacing:-5px;color:#F8FAFC;margin-top:80px">{title}</div>{extra}'
-                      f'<div class="mono" style="font-size:56px;font-weight:600;color:#94A3B8;margin-top:110px">swipe &#8594;</div>')
+                      f'letter-spacing:-5px;color:#FBFBFF;margin-top:80px">{title}</div>{extra}'
+                      f'<div class="mono" style="font-size:56px;font-weight:600;color:#657ED4;margin-top:110px">swipe &#8594;</div>')
             + chrome(n, total, "dark"))
     return page(W, H, body, C["night"])
 
@@ -136,19 +136,19 @@ def slide_cover(tip, n, total):
 def slide_terminal(tip, steps, heading, n, total, note=None):
     note_html = f'<div style="font-size:72px;line-height:1.4;color:{C["slate"]};margin-top:80px">{md(note, C["ink"])}</div>' if note else ""
     body = content(f'{label(tip, C["green_s"])}'
-                   f'<div style="font-size:120px;font-weight:700;line-height:1.08;letter-spacing:-3px;color:{C["ink"]};margin:60px 0 80px">{md(heading, C["green_s"])}</div>'
+                   f'<div style="font-family:'Plex Mono',monospace;font-size:120px;font-weight:400;line-height:1.08;letter-spacing:0.03em;text-transform:uppercase;color:{C["ink"]};margin:60px 0 80px">{md(heading, C["green_s"])}</div>'
                    f'{terminal(tip, steps, W - 300, 70)}{note_html}') + chrome(n, total, "light")
     return page(W, H, body, C["desk"])
 
 
 def slide_quiz_options(tip, n, total):
     opts = "".join(
-        f'<div style="display:flex;align-items:center;gap:50px;background:#F8FAFC;border:5px solid #94A3B8;border-bottom-width:20px;'
-        f'border-radius:44px;padding:44px 56px;margin-top:44px"><span class="mono" style="font-size:80px;font-weight:700;color:{C["ink"]};'
-        f'background:#E2E8F0;border-radius:24px;padding:6px 34px">{"ABC"[i]}</span>'
+        f'<div style="display:flex;align-items:center;gap:50px;background:#FBFBFF;border:5px solid #657ED4;'
+        f'padding:44px 56px;margin-top:44px"><span class="mono" style="font-size:80px;font-weight:700;color:{C["ink"]};'
+        f'background:#FBFBFF;padding:6px 34px">{"ABC"[i]}</span>'
         f'<span style="font-size:72px;line-height:1.25;color:{C["ink"]}">{md(o, C["green_s"])}</span></div>'
         for i, o in enumerate(tip["quiz"]["options"]))
-    body = content(f'{label(tip, C["green_s"])}<div style="font-size:120px;font-weight:700;line-height:1.08;letter-spacing:-3px;color:{C["ink"]};margin:60px 0 40px">'
+    body = content(f'{label(tip, C["green_s"])}<div style="font-family:'Plex Mono',monospace;font-size:120px;font-weight:400;line-height:1.08;letter-spacing:0.03em;text-transform:uppercase;color:{C["ink"]};margin:60px 0 40px">'
                    f'{md(tip["quiz"]["question"], C["green_s"])}</div>{opts}'
                    f'<div class="mono" style="font-size:56px;font-weight:600;color:{C["slate"]};margin-top:80px">pick one, then swipe &#8594;</div>') + chrome(n, total, "light")
     return page(W, H, body, C["desk"])
@@ -163,27 +163,27 @@ def slide_explain(tip, n, total, heading="What's going on"):
         f'<div style="flex:none;margin-top:12px">{svg_inline(icon_key, str(i + 1), 0.9, "green")}</div>'
         f'<div style="font-size:76px;line-height:1.38;color:{C["ink"]}">{md(e, C["green_s"])}</div></div>'
         for i, e in enumerate(items[:4]))
-    body = content(f'{label(tip, C["green_s"])}<div style="font-size:130px;font-weight:700;letter-spacing:-3px;color:{C["ink"]};margin-top:60px">{heading}</div>{bullets}') + chrome(n, total, "light")
+    body = content(f'{label(tip, C["green_s"])}<div style="font-family:'Plex Mono',monospace;font-size:130px;font-weight:400;letter-spacing:0.03em;text-transform:uppercase;color:{C["ink"]};margin-top:60px">{heading}</div>{bullets}') + chrome(n, total, "light")
     return page(W, H, body, C["desk"])
 
 
 def slide_bonus(tip, n, total, date_str):
-    tested = (f'<div class="mono" style="display:inline-flex;align-items:center;gap:22px;font-size:54px;font-weight:600;color:#0F172A;background:{GREEN_L};'
-              f'border-radius:26px;padding:22px 40px;margin-top:110px">{CHECK}tested on {html.escape(tip["image"].replace(":", " "))} · {date_str}</div>')
+    tested = (f'<div class="mono" style="display:inline-flex;align-items:center;gap:22px;font-size:54px;font-weight:600;color:#0D0106;background:{GREEN_L};'
+              f'padding:22px 40px;margin-top:110px">{CHECK}tested on {html.escape(tip["image"].replace(":", " "))} · {date_str}</div>')
     body = content(f'{label(tip, C["green_s"])}<div style="display:flex;align-items:center;gap:44px;margin-top:60px">{svg_inline(icon_key, "+", 1.6, "enter")}'
-                   f'<div style="font-size:130px;font-weight:700;letter-spacing:-3px;color:{C["ink"]}">Bonus</div></div>'
+                   f'<div style="font-family:'Plex Mono',monospace;font-size:130px;font-weight:400;letter-spacing:0.03em;text-transform:uppercase;color:{C["ink"]}">Bonus</div></div>'
                    f'<div style="font-size:96px;line-height:1.32;color:{C["ink"]};margin-top:80px">{md(tip["bonus"], C["green_s"])}</div><div>{tested}</div>') + chrome(n, total, "light")
     return page(W, H, body, C["desk"])
 
 
 def slide_cta(tip, n, total):
     body = (patt_layer("dark", 120, 94)
-            + '<div class="abs" style="inset:0;background:rgba(15,23,42,.9)"></div>'
+            + '<div class="abs" style="inset:0;background:rgba(13,1,6,.9)"></div>'
             + f'<div class="abs center" style="inset:0;bottom:380px;flex-direction:column;text-align:center;padding:0 160px">'
               f'{svg_inline(icon_key, "f", 3.4, "enter")}'
-              f'<div style="font-size:150px;font-weight:700;line-height:1.05;letter-spacing:-4px;color:#F8FAFC;margin-top:120px">Save this for later.</div>'
-              f'<div style="font-size:80px;line-height:1.35;color:#CBD5E1;margin-top:70px">A tested Linux tip every day.<br>Follow <span class="mono" style="color:{GREEN_L};font-weight:600">@fossnoobs</span></div>'
-              f'<div class="mono" style="font-size:56px;color:#94A3B8;margin-top:90px">more: {html.escape(more_path(tip))}</div></div>'
+              f'<div style="font-family:'Plex Mono',monospace;font-size:150px;font-weight:400;line-height:1.05;letter-spacing:0.03em;text-transform:uppercase;color:#FBFBFF;margin-top:120px">Save this for later.</div>'
+              f'<div style="font-size:80px;line-height:1.35;color:#FBFBFF;margin-top:70px">A tested Linux tip every day.<br>Follow <span class="mono" style="color:{GREEN_L};font-weight:600">@fossnoobs</span></div>'
+              f'<div class="mono" style="font-size:56px;color:#657ED4;margin-top:90px">more: {html.escape(more_path(tip))}</div></div>'
             + chrome(n, total, "dark"))
     return page(W, H, body, C["night"])
 
@@ -233,7 +233,7 @@ def x_image(tip):
     head = (old_new_chips(tip["old"]["cmd"], tip["steps"][0]["cmd"].split(" |")[0][:22], 56) if tip["format"] == "old-vs-new" else "")
     body = (f'<div class="abs" style="left:140px;top:120px;right:140px;bottom:120px;display:flex;gap:110px;align-items:center">'
             f'<div style="flex:1 1 0">{label(tip, C["green_s"])}'
-            f'<div style="font-size:{hook_size(tip["hook"], 150)}px;font-weight:700;line-height:1.04;letter-spacing:-4px;color:{C["ink"]};margin-top:60px">{headline(tip["hook"])}</div>'
+            f'<div style="font-family:'Plex Mono',monospace;font-size:{hook_size(tip["hook"], 150)}px;font-weight:400;line-height:1.04;letter-spacing:0.03em;text-transform:uppercase;color:{C["ink"]};margin-top:60px">{headline(tip["hook"])}</div>'
             f'{head}<div style="margin-top:110px">{svg_inline(lockup, "light", 1.5)}</div></div>'
             f'<div style="flex:none">{terminal(tip, trimmed, 1560, 60)}</div></div>')
     return page(3200, 1800, body, C["desk"])
@@ -243,25 +243,25 @@ def x_image(tip):
 def short_frame(tip, kind, visible=None):
     if kind == "title":
         inner = (f'<div class="mono" style="font-size:78px;font-weight:600;color:{GREEN_L};margin-bottom:100px">{html.escape(config.FORMAT_LABEL[tip["format"]])}</div>'
-                 f'<div style="font-size:{hook_size(tip["hook"], 210)}px;font-weight:700;line-height:1.02;letter-spacing:-6px;color:#F8FAFC">{headline(tip["hook"])}</div>')
+                 f'<div style="font-family:'Plex Mono',monospace;font-size:{hook_size(tip["hook"], 210)}px;font-weight:400;line-height:1.02;letter-spacing:0.03em;text-transform:uppercase;color:#FBFBFF">{headline(tip["hook"])}</div>')
         if tip["format"] == "old-vs-new":
             inner += f'<div style="display:flex;justify-content:center">{old_new_chips(tip["old"]["cmd"], tip["steps"][0]["cmd"].split(" |")[0][:18], 96)}</div>'
-        body = (patt_layer("dark", 120, 94) + '<div class="abs" style="inset:0;background:rgba(15,23,42,.88)"></div>'
+        body = (patt_layer("dark", 120, 94) + '<div class="abs" style="inset:0;background:rgba(13,1,6,.88)"></div>'
                 + f'<div class="abs center" style="inset:0;bottom:500px;flex-direction:column;padding:0 170px;text-align:center">{inner}</div>')
     elif kind == "term":
         steps = tip["steps"]
         say = steps[visible[0]].get("say") or ""
         body = (f'<div class="abs" style="left:90px;right:90px;top:180px;bottom:620px;display:flex;flex-direction:column;justify-content:center">{label(tip, GREEN_L)}'
-                f'<div style="font-size:130px;font-weight:700;line-height:1.08;letter-spacing:-4px;color:#F8FAFC;margin:60px 0 90px">{md(say, GREEN_L)}</div>'
+                f'<div style="font-family:'Plex Mono',monospace;font-size:130px;font-weight:400;line-height:1.08;letter-spacing:0.03em;text-transform:uppercase;color:#FBFBFF;margin:60px 0 90px">{md(say, GREEN_L)}</div>'
                 f'{terminal(tip, steps, SW - 180, 100, visible=visible, wrap_cols=34)}</div>')
     elif kind == "explain":
-        bullets = "".join(f'<div style="font-size:92px;line-height:1.35;color:#E2E8F0;margin-top:80px">{md(e, GREEN_L)}</div>' for e in tip["explain"][:3])
+        bullets = "".join(f'<div style="font-size:92px;line-height:1.35;color:#FBFBFF;margin-top:80px">{md(e, GREEN_L)}</div>' for e in tip["explain"][:3])
         body = (f'<div class="abs" style="left:150px;right:150px;top:0;bottom:500px;display:flex;flex-direction:column;justify-content:center">'
-                f'<div style="font-size:140px;font-weight:700;color:#F8FAFC;letter-spacing:-4px">What&#39;s going on</div>{bullets}</div>')
+                f'<div style="font-size:140px;font-weight:700;color:#FBFBFF;letter-spacing:-4px">What&#39;s going on</div>{bullets}</div>')
     else:  # cta
-        body = (patt_layer("dark", 120, 94) + '<div class="abs" style="inset:0;background:rgba(15,23,42,.9)"></div>'
+        body = (patt_layer("dark", 120, 94) + '<div class="abs" style="inset:0;background:rgba(13,1,6,.9)"></div>'
                 + f'<div class="abs center" style="inset:0;flex-direction:column;text-align:center;padding:0 160px">{svg_inline(icon_key, "f", 4, "enter")}'
-                  f'<div style="font-size:170px;font-weight:700;line-height:1.05;letter-spacing:-5px;color:#F8FAFC;margin-top:140px">Follow for a tested tip every day.</div>'
+                  f'<div style="font-family:'Plex Mono',monospace;font-size:170px;font-weight:400;line-height:1.05;letter-spacing:0.03em;text-transform:uppercase;color:#FBFBFF;margin-top:140px">Follow for a tested tip every day.</div>'
                   f'<div class="mono" style="font-size:80px;color:{GREEN_L};margin-top:90px;font-weight:600">@fossnoobs</div></div>')
     body += f'<div class="abs center" style="left:0;right:0;bottom:300px">{svg_inline(lockup, "dark", 2.0)}</div>'
     return page(SW, SH, body, C["night"])

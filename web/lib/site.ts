@@ -9,7 +9,7 @@ export const site = {
   email: "hello@fossnoobs.com",
   partnersEmail: "partners@fossnoobs.com",
   ogImage: "/og-default.png",
-  themeColor: { light: "#E2E8F0", dark: "#000000" },
+  themeColor: { light: "#FBFBFF", dark: "#0D0106" },
   /**
    * Google AdSense. `client` matches public/ads.txt. Ad units: create them in AdSense (Ads -> By ad unit ->
    * Display ads), then set each unit's data-ad-slot number as a GitHub repo variable

@@ -14,39 +14,46 @@
   --color-key-face: var(--fn-key-face);
   --color-key-edge: var(--fn-key-edge);
   --color-key-shadow: var(--fn-key-shadow);
-  --color-enter: #16a34a;
-  --color-enter-deep: #15803d;
-  --color-enter-shadow: #166534;
+  /* "enter" = the brand action colour (orange since Dec 2026); names kept so class names stay stable */
+  --color-enter: #ff331f;
+  --color-enter-deep: #ff331f;
+  --color-enter-shadow: #ff331f;
   --color-accent: var(--fn-accent);
   --color-old-red: var(--fn-old-red);
   --color-warning: var(--fn-warning);
   --color-info: var(--fn-info);
   --color-terminal: var(--fn-terminal);
-  --color-terminal-bar: #1e293b;
-  --color-terminal-text: #e2e8f0;
+  --color-terminal-bar: #3626a7;
+  --color-terminal-text: #fbfbff;
+  --color-black: #0d0106;
+  --color-white: #fbfbff;
+  --color-brand-blue: #3626a7;
+  --color-brand-lblue: #657ed4;
   --radius-key: 0px;
 }
 
-/* Brand tokens. Dark (the default) = black, light = Desk Grey. */
+/* Brand palette (only these five): blue #3626A7, black #0D0106, light blue #657ED4, orange #FF331F, white #FBFBFF.
+   Dark (the default) = black ground; light = white ground. Contrast: white/black 19.9, light blue/black 5.4,
+   orange/black 5.6, blue/white 10.2. Orange is never text on white (3.5:1); it is a fill with black text. */
 :root {
-  --fn-ground: #e2e8f0; --fn-surface: #f8fafc; --fn-ink: #1e293b; --fn-muted: #475569;
-  --fn-hairline: #cbd5e1; --fn-key-face: #f8fafc; --fn-key-edge: #94a3b8; --fn-key-shadow: #94a3b8;
-  --fn-accent: #166534; --fn-old-red: #b91c1c; --fn-warning: #b45309; --fn-info: #1d4ed8;
-  --fn-terminal: #0f172a;
+  --fn-ground: #fbfbff; --fn-surface: color-mix(in srgb, #657ed4 8%, #fbfbff); --fn-ink: #0d0106; --fn-muted: #3626a7;
+  --fn-hairline: color-mix(in srgb, #657ed4 45%, #fbfbff); --fn-key-face: #fbfbff; --fn-key-edge: #657ed4; --fn-key-shadow: #657ed4;
+  --fn-accent: #3626a7; --fn-old-red: #3626a7; --fn-warning: #3626a7; --fn-info: #3626a7;
+  --fn-terminal: #0d0106;
   color-scheme: light;
 }
 .dark {
-  --fn-ground: #000000; --fn-surface: #0b0f17; --fn-ink: #f8fafc; --fn-muted: #94a3b8;
-  --fn-hairline: #1e293b; --fn-key-face: #0b0f17; --fn-key-edge: #334155; --fn-key-shadow: #000000;
-  --fn-accent: #4ade80; --fn-old-red: #f87171; --fn-warning: #fbbf24; --fn-info: #60a5fa;
-  --fn-terminal: #0b0f17;
+  --fn-ground: #0d0106; --fn-surface: color-mix(in srgb, #3626a7 14%, #0d0106); --fn-ink: #fbfbff; --fn-muted: #657ed4;
+  --fn-hairline: color-mix(in srgb, #3626a7 70%, #0d0106); --fn-key-face: #0d0106; --fn-key-edge: #3626a7; --fn-key-shadow: #0d0106;
+  --fn-accent: #ff331f; --fn-old-red: #657ed4; --fn-warning: #ff331f; --fn-info: #657ed4;
+  --fn-terminal: #0d0106;
   color-scheme: dark;
 }
 
 @layer base {
   html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
   body { @apply bg-ground font-sans text-ink antialiased; }
-  ::selection { background: rgb(22 163 74 / 0.3); }
+  ::selection { background: rgb(101 126 212 / 0.4); }
   :focus-visible { @apply rounded-sm outline-2 outline-offset-2 outline-enter; }
 }
 
@@ -67,7 +74,7 @@
     @apply inline-flex items-center justify-center gap-2 border border-enter bg-enter px-6 py-3 font-mono text-xs font-semibold
       uppercase tracking-[0.16em] text-black transition-colors duration-150;
   }
-  .btn-primary:hover { @apply border-[#4ADE80] bg-[#4ADE80]; }
+  .btn-primary:hover { @apply border-ink bg-ink text-ground; }
 
   /* bordered panel; no radius, no shadow */
   .card-flat { @apply border border-hairline bg-surface/40; }
@@ -169,5 +176,4 @@
 }
 .prose-fn h2, .prose-fn h3 { font-family: var(--font-plex-mono), ui-monospace, monospace; font-weight: 500; letter-spacing: -0.01em; }
 
-/* github-dark-dimmed's comment grey (#768390) is 3.9:1 on its background; lift it to 4.9:1 (WCAG AA) */
-.prose-fn pre [style*="#768390"] { color: #8b949e !important; }
+

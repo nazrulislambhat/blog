@@ -61,7 +61,7 @@ export default function Advertise() {
         </section>
 
         <section className="mt-16 overflow-hidden border border-enter/40 bg-terminal p-8 text-terminal-text md:p-12">
-          <p className="font-mono text-sm text-[#4ADE80]">$ ./get-media-kit.sh</p>
+          <p className="font-mono text-sm text-enter">$ ./get-media-kit.sh</p>
           <h2 className="mt-3 text-3xl font-medium tracking-tight text-white">Let&apos;s talk</h2>
           <p className="mt-3 max-w-2xl text-terminal-text">
             Tell us about your product, your audience and your timeline. We&apos;ll reply with our media kit (current traffic and audience numbers), available slots and pricing.

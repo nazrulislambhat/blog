@@ -1,0 +1,59 @@
+{
+  "name": "fossnoobs",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#0D0106",
+    "editor.foreground": "#FBFBFF"
+  },
+  "tokenColors": [
+    {
+      "scope": [
+        "comment",
+        "punctuation.definition.comment"
+      ],
+      "settings": {
+        "foreground": "#657ED4",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": [
+        "keyword",
+        "storage",
+        "keyword.operator.logical",
+        "support.function.builtin",
+        "entity.name.function",
+        "support.function",
+        "entity.name.command"
+      ],
+      "settings": {
+        "foreground": "#FF331F"
+      }
+    },
+    {
+      "scope": [
+        "string",
+        "string.quoted",
+        "constant.other.option",
+        "variable.parameter",
+        "constant.numeric",
+        "constant.language"
+      ],
+      "settings": {
+        "foreground": "#657ED4"
+      }
+    },
+    {
+      "scope": [
+        "variable",
+        "variable.other",
+        "punctuation",
+        "meta.embedded",
+        "source"
+      ],
+      "settings": {
+        "foreground": "#FBFBFF"
+      }
+    }
+  ]
+}

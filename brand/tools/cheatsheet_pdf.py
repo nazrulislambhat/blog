@@ -81,15 +81,15 @@ section {{ margin-bottom: 4.5mm; break-inside: avoid; }}
 h2 {{ font-family: 'Plex Mono'; font-size: 12.5pt; margin: 0 0 2.5mm; }}
 table {{ width: 100%; border-collapse: separate; border-spacing: 0 1.2mm; }}
 td {{ font-size: 10pt; vertical-align: middle; }}
-td.cmd {{ font-family: 'Plex Mono'; font-weight: 600; background: #0F172A; color: #E2E8F0; border-radius: 4px; padding: 1.3mm 3mm; width: 58%; }}
-td.cmd::before {{ content: "$ "; color: #4ADE80; }}
-td:not(.cmd) {{ padding-left: 4mm; color: #334155; }}
-td.old {{ font-family: 'Plex Mono'; color: #B91C1C; text-decoration: line-through; width: 30%; padding-left: 0; }}
-.more {{ font-family: 'Plex Mono'; font-size: 8pt; color: #64748B; margin: 1mm 0 0; }}
+td.cmd {{ font-family: 'Plex Mono'; font-weight: 600; background: #0D0106; color: #FBFBFF; padding: 1.3mm 3mm; width: 58%; }}
+td.cmd::before {{ content: "$ "; color: #FF331F; }}
+td:not(.cmd) {{ padding-left: 4mm; color: #3626A7; }}
+td.old {{ font-family: 'Plex Mono'; color: #3626A7; text-decoration: line-through; width: 30%; padding-left: 0; }}
+.more {{ font-family: 'Plex Mono'; font-size: 8pt; color: #657ED4; margin: 1mm 0 0; }}
 .win h2 {{ margin-top: 2mm; }}
 .win td.cmd {{ width: auto; }}
 .cols {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }}
-footer {{ position: absolute; left: 14mm; right: 14mm; bottom: 9mm; font-family: 'Plex Mono'; font-size: 8pt; color: #64748B; border-top: 2px solid {C['desk']}; padding-top: 3mm; }}
+footer {{ position: absolute; left: 14mm; right: 14mm; bottom: 9mm; font-family: 'Plex Mono'; font-size: 8pt; color: #657ED4; border-top: 2px solid {C['desk']}; padding-top: 3mm; }}
 </style></head><body>
 <div class="page">{head}{page1}{foot}</div>
 <div class="page">{head}{page2}<section class="win"><h2>Coming from Windows?</h2>{win}

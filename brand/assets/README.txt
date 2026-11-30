@@ -11,7 +11,7 @@ Full guidelines: the "fossnoobs" design system artifact.
 07-social-templates/  Instagram carousel cover + tip slide 2160x2700, Shorts/Reels cover 2160x3840, X post image 3200x1800, blog OG 2400x1260.
                       These hold sample text; the pipeline renders new ones from the same layout.
 
-Colours: Desk Grey #E2E8F0 · Night #000000 (black) · Key Ink #1E293B · Keycap White #F8FAFC · Keycap Edge #94A3B8
+Colours (only these five): Blue #3626A7 · Black #0D0106 · Light blue #657ED4 · Orange #FF331F · White #FBFBFF
          Enter Green #16A34A · Enter Deep #15803D · Green on dark #4ADE80 · Old red #B91C1C / #F87171
 Fonts:   IBM Plex Mono (logo, commands) + IBM Plex Sans (text). Both SIL Open Font License.
 

@@ -1,6 +1,6 @@
 # fossnoobs
 
-**Linux how-tos, tested for humans.** fossnoobs teaches Linux one tested command at a time. The brand is the Enter key: a green square with a return arrow that says "run it, it works". The look is flat and technical: black ground, hairline grids, uppercase monospace labels, no shadows or 3D, and one green that means "go".
+**Linux how-tos, tested for humans.** fossnoobs teaches Linux one tested command at a time. The brand is the Enter key: an orange square with a black return arrow that says "run it, it works". The look is flat and technical: black ground, blue hairline grids, uppercase monospace labels, no shadows or 3D, and one orange that means "go".
 
 ![fossnoobs logo](assets/01-logo/fossnoobs-logo-light.svg)
 
@@ -15,31 +15,41 @@
 
 ## Logo
 
-The primary logo is flat: a **green square with a black return arrow (↵)**, then **FOSSNOOBS** in IBM Plex Mono Medium capitals with wide letter-spacing (0.24em). No `$`, no keycap, no lip, no rounded corners. Built by `brand/tools/kit.py` (`mark`, `lockup`, `wordmark`); rerun `python brand/tools/render.py` to regenerate the whole pack.
+The primary logo is flat: an **orange square with a black return arrow (↵)**, then **FOSSNOOBS** in IBM Plex Mono Medium capitals with wide letter-spacing (0.24em). No `$`, no keycap, no lip, no rounded corners. Built by `brand/tools/kit.py` (`mark`, `lockup`, `wordmark`); rerun `python brand/tools/render.py` to regenerate the whole pack.
 
 | Asset | Use |
 | --- | --- |
 | `fossnoobs-logo-dark.svg` | Default. White name, for the black site and any dark background |
-| `fossnoobs-logo-light.svg` | Ink name, for Desk Grey, white or any light background |
+| `fossnoobs-logo-light.svg` | Ink name, for White, white or any light background |
 | `fossnoobs-wordmark-ink.svg` / `-white.svg` | Small mark + name at a smaller size: email footers, bylines, watermarks |
-| `fossnoobs-icon-enter.svg` | App icon, social avatar, favicon: the green square with the arrow |
-| `fossnoobs-icon-green.svg` | Alternate icon: black "f" on the green square |
-| `fossnoobs-icon-dark.svg` / `-light.svg` | Outlined square on black or white, for places where solid green is too loud |
+| `fossnoobs-icon-enter.svg` | App icon, social avatar, favicon: the orange square with the arrow |
+| `fossnoobs-icon-green.svg` | Alternate icon: black "f" on the orange square |
+| `fossnoobs-icon-dark.svg` / `-light.svg` | Outlined square on black or white, for places where solid orange is too loud |
 
 **Clear space:** keep empty space equal to half the square's height on every side.
 
 **Minimum size:** the lockup is at least 120px wide (the name gets unreadable below that); below it use the square alone, which works down to 16px.
 
-**Don't:** add a `$` or prompt, round the square, recolour it (always `enter-green` with a black arrow), add shadows, glows or a 3D lip, change the letter-spacing, or retype the name. The SVGs have the text converted to shapes; always use the files.
+**Don't:** add a `$` or prompt, round the square, recolour it (always orange `#FF331F` with a black `#0D0106` arrow), add shadows, glows or a 3D lip, change the letter-spacing, or retype the name. The SVGs have the text converted to shapes; always use the files.
 
 ## Colour
 
-Two grounds (**black `#000000` for dark, the default**, and Desk Grey for light), one ink, and **one brand green**. Green means "go, this works": the Enter key, primary buttons, prompts and new commands. Red with a strikethrough means "old or wrong". Every other colour is a quiet neutral.
+**Only five colours, everywhere** (site, logos, icons, thumbnails, social, PDFs). No greys, greens or reds; tints are
+these five mixed with each other, never a new hue.
 
-- **Proportions:** about 70% ground and surface, 20% ink and muted text, 10% green. Green never fills a whole page except the app icon and the Enter wallpaper.
-- **Text contrast:** `ink`, `muted`, `accent-text`, `old-red`, `warning` and `info` all pass 4.5:1 on `ground` and `surface` in both themes. White text on `enter-green` is 3.3:1, so use it only at 24px+ or bold 19px+ (button labels at 19px bold, icon letters).
-- **Green text on Desk Grey** uses `accent-text` (`#166534`, 5.8:1). `#15803D` is 4.1:1 there, so keep it for borders, hovers and text on white.
-- **Old vs new:** never rely on red vs green alone. The old command always has a strikethrough, and the new one sits on or next to the green key.
+| Name | Hex | Role |
+| --- | --- | --- |
+| Black | `#0D0106` | Dark ground (the default), text on light, text on orange |
+| White | `#FBFBFF` | Light ground, text on dark and on blue |
+| Orange | `#FF331F` | The brand action colour: the logo mark, primary buttons, "Tested on" badges, new commands, accent text on dark |
+| Blue | `#3626A7` | Hairlines and borders on dark, terminal title bars, accent and muted text on light |
+| Light blue | `#657ED4` | Muted text on dark, old (struck-through) commands, comments and strings in code, grid lines on light |
+
+- **Proportions:** about 75% black or white ground, 15% text, 10% orange. Orange fills a whole surface only in the app icon.
+- **Contrast (WCAG):** white on black 19.9:1 · orange on black 5.6:1 · light blue on black 5.4:1 · blue on white 10.2:1 · white on blue 10.2:1.
+  **Never:** orange text on white (3.5:1), white text on orange at small sizes (3.5:1: use black), light blue text on white (3.7:1), blue text on black (2.0:1).
+- **Old vs new:** never colour alone. The old command is light blue with a strikethrough; the new one is black on an orange chip.
+- **Code blocks:** black background; commands and keywords orange, comments and strings light blue, everything else white (`web/lib/code-theme.json`).
 
 ## Type
 
@@ -57,7 +67,7 @@ The site and post images are flat. Inspiration: a technical, grid-ruled look.
 
 - **No shadows, no 3D, no rounded corners.** Radius is 0 everywhere (focus rings excepted). No keycap lips, no pressed-key motion, no hover lifts or zooms.
 - **Hairlines:** 1px borders in `hairline`. Lists of articles are a grid of cells that share borders (`.grid-cells`); the header nav is a row of bordered cells.
-- **Buttons:** `.btn` is an outline (1px, uppercase mono label); `.btn-primary` is a solid Enter-green fill with `#0F172A` text. Hover changes colour only.
+- **Buttons:** `.btn` is an outline (1px, uppercase mono label); `.btn-primary` is a solid orange fill with black text. Hover changes colour only.
 - **Corner brackets** (`.corners`, or drawn into images) frame a hero image or panel; post thumbnails carry them built in.
 - **Background:** a faint 96px line grid (`.bg-grid`), masked away from text. It replaced the keycap pattern.
 - **No** blurred shadows, gradients as decoration, glassmorphism or emoji.
@@ -72,15 +82,15 @@ The site and post images are flat. Inspiration: a technical, grid-ruled look.
 
 | Template | Size | Layout |
 | --- | --- | --- |
-| Instagram carousel cover | 2160×2700 (2× of 1080×1350) | Night ground + pattern, eyebrow, huge hook with the old command struck through, a one-line promise, logo bottom-left, "swipe →" |
-| Instagram tip slide | 2160×2700 | Desk Grey, a green number key, headline "old is now new", terminal window, one-line tip, logo, "save this" |
-| Shorts / Reels cover | 2160×3840 | Night, "30-second linux" eyebrow, question headline, command on a green chip, logo near the bottom |
-| X post image | 3200×1800 | Desk Grey + pattern, headline, old-command chip → green new-command key, logo bottom-right |
-| Blog thumbnail (OG) | 2400×1260 | Night, logo, title, "tested on" chip and read time, big Enter key on the right |
-| X header | 4500×1500 | Night + pattern, centred lockup, tagline with the URL in green |
+| Instagram carousel cover | 2160×2700 (2× of 1080×1350) | Black ground + pattern, eyebrow, huge hook with the old command struck through, a one-line promise, logo bottom-left, "swipe →" |
+| Instagram tip slide | 2160×2700 | White, an orange number chip, headline "old is now new", terminal window, one-line tip, logo, "save this" |
+| Shorts / Reels cover | 2160×3840 | Black, "30-second linux" eyebrow, question headline, command on an orange chip, logo near the bottom |
+| X post image | 3200×1800 | White + grid, headline, struck-through old command → orange new-command chip, logo bottom-right |
+| Blog thumbnail (OG) | 2400×1260 | Black, logo, title, "tested on" chip and read time, big Enter key on the right |
+| X header | 4500×1500 | Black + grid, centred lockup, tagline with the URL in orange |
 | YouTube banner | 3840×2160 | Same, with all content inside the centre safe area (about 2320×640 at this size) |
 | LinkedIn banner | 4096×1024 | Same, compact |
-| Newsletter header | 2400×800 | Desk Grey + pattern, light lockup, "fossnoobs weekly · issue #N" |
+| Newsletter header | 2400×800 | White + pattern, light lockup, "fossnoobs weekly · issue #N" |
 | Wallpapers | 3840×2160 and 2160×3840 | Grid dark, grid light, Enter, and a desktop command cheat sheet |
 
 ## Accessibility

@@ -24,8 +24,8 @@
       "type": "image/svg+xml"
     }
   ],
-  "theme_color": "#000000",
-  "background_color": "#000000",
+  "theme_color": "#0D0106",
+  "background_color": "#0D0106",
   "display": "standalone",
   "description": "Tested Linux how-tos.",
   "start_url": "/"

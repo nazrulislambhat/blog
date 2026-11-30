@@ -16,9 +16,9 @@ from render import page, patt_layer, svg_inline  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 from PIL import Image  # noqa: E402
 
-TERM_BG, TERM_BAR, TERM_TEXT = "#0B1220", "#1E293B", "#E2E8F0"
+TERM_BG, TERM_BAR, TERM_TEXT = "#0D0106", "#3626A7", "#FBFBFF"
 CHECK = ('<svg width="36" height="36" viewBox="0 0 24 24" style="vertical-align:-5px;margin-right:12px">'
-         '<path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#000000" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+         '<path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#0D0106" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 e = html.escape
 
 
@@ -26,7 +26,7 @@ e = html.escape
 FLAT_BRAND = svg_inline(lockup, "dark", 0.43)
 
 
-def _corners(inset, size, color="#334155", w=4):
+def _corners(inset, size, color="#3626A7", w=4):
     out = ""
     for v in ("top", "bottom"):
         for h in ("left", "right"):
@@ -41,16 +41,16 @@ def og_html(title, meta):
     chips = ""
     for i, m in enumerate(meta or []):
         if i == 0:
-            chips += f'<div class="mono" style="font-size:34px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:#000000;background:#4ADE80;padding:14px 26px">{CHECK}{e(m)}</div>'
+            chips += f'<div class="mono" style="font-size:34px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:#0D0106;background:#FF331F;padding:14px 26px">{CHECK}{e(m)}</div>'
         else:
-            chips += f'<div class="mono" style="font-size:34px;font-weight:500;letter-spacing:4px;text-transform:uppercase;color:#94A3B8;border:2px solid #334155;padding:12px 26px">{e(m)}</div>'
-    grid = ('<div class="abs" style="inset:0;background-image:linear-gradient(to right,#1E293B 2px,transparent 2px),'
-            'linear-gradient(to bottom,#1E293B 2px,transparent 2px);background-size:192px 192px;background-position:-2px -2px;'
+            chips += f'<div class="mono" style="font-size:34px;font-weight:500;letter-spacing:4px;text-transform:uppercase;color:#657ED4;border:2px solid #3626A7;padding:12px 26px">{e(m)}</div>'
+    grid = ('<div class="abs" style="inset:0;background-image:linear-gradient(to right,#3626A7 2px,transparent 2px),'
+            'linear-gradient(to bottom,#3626A7 2px,transparent 2px);background-size:192px 192px;background-position:-2px -2px;'
             '-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 85%)"></div>')
     brand = svg_inline(lockup, "dark", 0.55)
     body = (grid + _corners(60, 70)
             + f'<div class="abs" style="left:150px;top:0;bottom:0;width:2100px;display:flex;flex-direction:column;justify-content:center">{brand}'
-            + f'<div class="mono" style="font-size:{size}px;font-weight:400;line-height:1.12;letter-spacing:4px;text-transform:uppercase;color:#F8FAFC;margin-top:90px;max-width:1900px">{e(title)}</div>'
+            + f'<div class="mono" style="font-size:{size}px;font-weight:400;line-height:1.12;letter-spacing:4px;text-transform:uppercase;color:#FBFBFF;margin-top:90px;max-width:1900px">{e(title)}</div>'
             + f'<div style="display:flex;gap:26px;margin-top:80px">{chips}</div></div>')
     return 2400, 1260, page(2400, 1260, body, C["night"]), (1200, 630)
 
@@ -59,26 +59,26 @@ def og_html(title, meta):
 def _term_line(line):
     """'$ cmd' = prompt, '# ...' = comment, '! ...' = warning, '+ ...' = success, '~ ...' = path, else output."""
     if line.startswith("$ "):
-        return f'<span style="color:#4ADE80">$</span> <span style="color:#F8FAFC">{e(line[2:])}</span>'
+        return f'<span style="color:#FF331F">$</span> <span style="color:#FBFBFF">{e(line[2:])}</span>'
     if line.startswith("# "):
-        return f'<span style="color:#64748B">{e(line)}</span>'
+        return f'<span style="color:#657ED4">{e(line)}</span>'
     if line.startswith("! "):
-        return f'<span style="color:#FBBF24">{e(line[2:])}</span>'
+        return f'<span style="color:#FF331F">{e(line[2:])}</span>'
     if line.startswith("+ "):
-        return f'<span style="color:#4ADE80">{e(line[2:])}</span>'
+        return f'<span style="color:#FF331F">{e(line[2:])}</span>'
     if line.startswith("~ "):
         m = re.match(r"(\S+)(.*)", line[2:])
-        return f'<span style="color:#60A5FA">{e(m.group(1))}</span><span style="color:#CBD5E1">{e(m.group(2))}</span>'
-    return f'<span style="color:#CBD5E1">{e(line)}</span>'
+        return f'<span style="color:#657ED4">{e(m.group(1))}</span><span style="color:#FBFBFF">{e(m.group(2))}</span>'
+    return f'<span style="color:#FBFBFF">{e(line)}</span>'
 
 
 def terminal_html(title, lines, width=1600):
     rows = "\n".join(_term_line(l) for l in lines)
     body = (f'<div style="display:inline-block;min-width:{width}px;padding:48px;background:{C["night"]}">'
-            f'<div id="win" style="border:3px solid #334155;background:{TERM_BG};overflow:hidden">'
+            f'<div id="win" style="border:3px solid #3626A7;background:{TERM_BG};overflow:hidden">'
             f'<div style="display:flex;align-items:center;gap:20px;background:{TERM_BAR};padding:22px 32px">'
-            f'<div style="display:flex;gap:12px">' + "".join(f'<span style="width:22px;height:22px;background:{c};display:block"></span>' for c in ("#334155",) * 3)
-            + f'</div><div class="mono" style="font-size:26px;color:#94A3B8;font-weight:500">{e(title)}</div>'
+            f'<div style="display:flex;gap:12px">' + "".join(f'<span style="width:22px;height:22px;background:{c};display:block"></span>' for c in ("#657ED4",) * 3)
+            + f'</div><div class="mono" style="font-size:26px;color:#FBFBFF;font-weight:500">{e(title)}</div>'
             f'<div style="margin-left:auto">{svg_inline(mark, 0.37, "green")}</div></div>'
             f'<pre class="mono" style="margin:0;padding:40px 44px 48px;font-size:30px;line-height:1.6;white-space:pre;color:{TERM_TEXT}">{rows}</pre></div></div>')
     return 2800, None, page(2800, 4000, body, C["night"]), None  # wide viewport; crop fits the window
@@ -87,21 +87,21 @@ def terminal_html(title, lines, width=1600):
 # ---------------------------------------------------------------- old -> new cheat sheet
 def cheatsheet_html(title, subtitle, groups, width=2000, labels=("OLD", "USE INSTEAD", "WHAT IT DOES")):
     head = (f'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:40px">'
-            f'<div><div class="mono" style="font-size:60px;font-weight:400;letter-spacing:3px;text-transform:uppercase;color:#F8FAFC">{e(title)}</div>'
-            f'<div style="font-size:32px;color:#94A3B8;margin-top:14px">{e(subtitle)}</div></div>'
+            f'<div><div class="mono" style="font-size:60px;font-weight:400;letter-spacing:3px;text-transform:uppercase;color:#FBFBFF">{e(title)}</div>'
+            f'<div style="font-size:32px;color:#657ED4;margin-top:14px">{e(subtitle)}</div></div>'
             f'{FLAT_BRAND}</div>')
     cols = ('<div class="mono" style="display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:24px;font-size:24px;font-weight:600;'
-            'letter-spacing:2px;color:#94A3B8;margin:60px 0 10px;padding:0 28px">'
+            'letter-spacing:2px;color:#657ED4;margin:60px 0 10px;padding:0 28px">'
             + "".join(f'<div>{e(l)}</div>' for l in labels) + '</div>')
     rows = ""
     for g in groups:
-        rows += f'<div class="mono" style="font-size:26px;font-weight:600;letter-spacing:2px;color:#4ADE80;margin:44px 0 16px">{e(g["name"].upper())}</div>'
+        rows += f'<div class="mono" style="font-size:26px;font-weight:600;letter-spacing:2px;color:#FF331F;margin:44px 0 16px">{e(g["name"].upper())}</div>'
         for old, new, what in g["rows"]:
             rows += ('<div style="display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:24px;align-items:center;'
-                     'background:#1E293B;border:2px solid #334155;padding:18px 28px;margin-bottom:14px">'
-                     f'<div class="mono" style="font-size:30px;color:#F87171;text-decoration:line-through;text-decoration-thickness:3px">{e(old)}</div>'
-                     f'<div><span class="mono" style="font-size:30px;font-weight:600;color:#000000;background:#4ADE80;padding:4px 16px;display:inline-block">{e(new)}</span></div>'
-                     f'<div style="font-size:30px;color:#E2E8F0">{e(what)}</div></div>')
+                     'background:#0D0106;border:2px solid #3626A7;padding:18px 28px;margin-bottom:14px">'
+                     f'<div class="mono" style="font-size:30px;color:#657ED4;text-decoration:line-through;text-decoration-thickness:3px">{e(old)}</div>'
+                     f'<div><span class="mono" style="font-size:30px;font-weight:600;color:#0D0106;background:#FF331F;padding:4px 16px;display:inline-block">{e(new)}</span></div>'
+                     f'<div style="font-size:30px;color:#FBFBFF">{e(what)}</div></div>')
     body = f'<div id="win" style="padding:90px 100px 100px;background:{C["night"]}">{head}{cols}{rows}</div>'
     return width, None, page(width, 6000, body, C["night"]), None
 
