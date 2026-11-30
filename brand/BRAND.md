@@ -15,26 +15,26 @@
 
 ## Logo
 
-The primary logo is the **name keycap + Enter key** lockup. There is no `$` and no other symbol in it.
+The primary logo is flat: a **green square with a black return arrow (↵)**, then **FOSSNOOBS** in IBM Plex Mono Medium capitals with wide letter-spacing (0.24em). No `$`, no keycap, no lip, no rounded corners. Built by `brand/tools/kit.py` (`mark`, `lockup`, `wordmark`); rerun `python brand/tools/render.py` to regenerate the whole pack.
 
 | Asset | Use |
 | --- | --- |
-| `fossnoobs-logo-light.svg` | Default. On `ground` (Desk Grey), white or any light background |
-| `fossnoobs-logo-dark.svg` | On `ground` (Night) or any dark background, photos excluded |
-| `fossnoobs-wordmark-ink.svg` / `-white.svg` | Tight spaces where the keys would be too small: email footers, bylines, watermarks |
-| `fossnoobs-icon-green.svg` | App icon, social avatar, favicon source: a green key with a white "f" |
-| `fossnoobs-icon-enter.svg` | Secondary icon: the Enter key alone. Shorts end cards, "next" buttons, stickers |
-| `favicon.svg` | Flat version for 16–48px, no lip (the lip turns to mush at tiny sizes) |
+| `fossnoobs-logo-dark.svg` | Default. White name, for the black site and any dark background |
+| `fossnoobs-logo-light.svg` | Ink name, for Desk Grey, white or any light background |
+| `fossnoobs-wordmark-ink.svg` / `-white.svg` | Small mark + name at a smaller size: email footers, bylines, watermarks |
+| `fossnoobs-icon-enter.svg` | App icon, social avatar, favicon: the green square with the arrow |
+| `fossnoobs-icon-green.svg` | Alternate icon: black "f" on the green square |
+| `fossnoobs-icon-dark.svg` / `-light.svg` | Outlined square on black or white, for places where solid green is too loud |
 
-**Clear space:** keep empty space equal to half the key height on every side. At the master size that's 60px, or `space-16` at full size.
+**Clear space:** keep empty space equal to half the square's height on every side.
 
-**Minimum size:** the lockup is at least 140px wide on screen. Below that, use the wordmark or the green icon. The icon is at least 24px; below 24px use `favicon.svg`.
+**Minimum size:** the lockup is at least 120px wide (the name gets unreadable below that); below it use the square alone, which works down to 16px.
 
-**Don't:** add a `$` or a prompt, recolour the Enter key (it's always `enter-green`), separate the two keys further apart or stack them, add drop shadows or glows, outline the logo, set it on busy photos, or retype the name in another font. The SVGs have the text converted to shapes; always use the files.
+**Don't:** add a `$` or prompt, round the square, recolour it (always `enter-green` with a black arrow), add shadows, glows or a 3D lip, change the letter-spacing, or retype the name. The SVGs have the text converted to shapes; always use the files.
 
 ## Colour
 
-Two grounds (Desk Grey for light, Night for dark), one ink, and **one brand green**. Green means "go, this works": the Enter key, primary buttons, prompts and new commands. Red with a strikethrough means "old or wrong". Every other colour is a quiet neutral.
+Two grounds (**black `#000000` for dark, the default**, and Desk Grey for light), one ink, and **one brand green**. Green means "go, this works": the Enter key, primary buttons, prompts and new commands. Red with a strikethrough means "old or wrong". Every other colour is a quiet neutral.
 
 - **Proportions:** about 70% ground and surface, 20% ink and muted text, 10% green. Green never fills a whole page except the app icon and the Enter wallpaper.
 - **Text contrast:** `ink`, `muted`, `accent-text`, `old-red`, `warning` and `info` all pass 4.5:1 on `ground` and `surface` in both themes. White text on `enter-green` is 3.3:1, so use it only at 24px+ or bold 19px+ (button labels at 19px bold, icon letters).

@@ -101,7 +101,7 @@ export default async function PostPage({ params }: Props) {
               {post.testedOn && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1.5 bg-enter px-2 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0F172A]">
+                  <span className="inline-flex items-center gap-1.5 bg-enter px-2 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-black">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
                     Tested on {post.testedOn}
                   </span>
