@@ -15,6 +15,11 @@ export const site = {
    * Display ads), then paste each unit's data-ad-slot number here. An empty slot renders nothing, so nothing
    * shows until it's filled in. Auto ads (enabled in the AdSense dashboard) work with just the client.
    */
+  /**
+   * Kit (kit.com) newsletter. formId is the number in your Kit form's embed code
+   * (action="https://app.kit.com/forms/<formId>/subscriptions"). Empty = sign-up boxes are hidden.
+   */
+  newsletter: { formId: "" },
   adsense: {
     client: "ca-pub-1959520750256343",
     slots: { articleRail: "", articleEnd: "", listing: "" },

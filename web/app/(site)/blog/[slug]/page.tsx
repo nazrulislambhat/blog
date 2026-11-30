@@ -7,6 +7,7 @@ import PostCard from "@/components/PostCard";
 import ShareLinks from "@/components/ShareLinks";
 import Toc from "@/components/Toc";
 import AdSlot from "@/components/AdSlot";
+import NewsletterSignup from "@/components/NewsletterSignup";
 import { renderMarkdown } from "@/lib/markdown";
 import { formatDate, getAllPosts, getPost, getRelated, tagSlug, toMeta } from "@/lib/posts";
 import { absUrl, site } from "@/lib/site";
@@ -127,6 +128,7 @@ export default async function PostPage({ params }: Props) {
               </ul>
             )}
             <ShareLinks url={url} title={post.title} />
+            <NewsletterSignup heading="Liked this? Get the cheat sheet" />
             <p className="rounded-xl border border-hairline bg-surface p-5 text-sm text-muted">
               Spotted an error or an outdated command? <Link href="/contact" className="font-medium text-accent underline underline-offset-4">Tell us</Link> and we&apos;ll fix it. Read how we research and test articles in our <Link href="/editorial-policy" className="font-medium text-accent underline underline-offset-4">editorial policy</Link>.
             </p>

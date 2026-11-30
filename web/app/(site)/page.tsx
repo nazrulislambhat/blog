@@ -2,6 +2,7 @@ import Link from "next/link";
 import PostCard from "@/components/PostCard";
 import { getAllPosts, getAllTags, toMeta } from "@/lib/posts";
 import { navLabel, pillarKeys, site } from "@/lib/site";
+import NewsletterSignup from "@/components/NewsletterSignup";
 
 export default function Home() {
   const posts = getAllPosts().map(toMeta);
@@ -78,6 +79,9 @@ export default function Home() {
             </ul>
           </section>
         )}
+      </div>
+      <div className="container-site mt-16">
+        <NewsletterSignup />
       </div>
     </>
   );
