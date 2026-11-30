@@ -112,7 +112,7 @@ export default async function PostPage({ params }: Props) {
             </p>
             {post.thumbnail && (
               <div className="relative mt-8 aspect-[1200/630] overflow-hidden rounded-2xl border border-hairline bg-terminal">
-                <Image src={post.thumbnail} alt={post.thumbnailAlt} fill priority sizes="(min-width: 1024px) 780px, 100vw" className="object-cover" />
+                <Image src={post.thumbnail} alt={post.thumbnailAlt} fill loading="eager" fetchPriority="high" sizes="(min-width: 1024px) 780px, 100vw" className="object-cover" />
               </div>
             )}
           </header>
