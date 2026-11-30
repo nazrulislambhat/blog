@@ -31,7 +31,7 @@ export default function Newsletter() {
           {site.newsletter.formId ? (
             <NewsletterSignup />
           ) : (
-            <p className="card-key p-6 text-muted">The newsletter opens soon. Check back in a few days.</p>
+            <p className="card-flat p-6 text-muted">The newsletter opens soon. Check back in a few days.</p>
           )}
         </div>
       </div>

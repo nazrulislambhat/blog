@@ -17,20 +17,20 @@ export default function Header() {
   useEffect(() => setOpen(false), [pathname]);
 
   const linkCls = (href: string) =>
-    `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+    `flex h-full items-center px-4 font-mono text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
       pathname.startsWith(href)
         ? "text-accent"
         : "text-muted hover:text-ink"
     }`;
 
   return (
-    <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-40 border-b-2 border-hairline bg-ground">
-      <div className="container-site flex h-16 items-center justify-between gap-4">
-        <Logo />
+    <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-40 border-b border-hairline bg-ground">
+      <div className="container-site flex h-16 items-stretch justify-between gap-4">
+        <div className="flex items-center"><Logo /></div>
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
+          <ul className="flex h-full items-stretch border-l border-hairline">
             {nav.map((n) => (
-              <li key={n.href}>
+              <li key={n.href} className="border-r border-hairline">
                 <Link href={n.href} className={linkCls(n.href)} aria-current={pathname.startsWith(n.href) ? "page" : undefined}>
                   {n.label}
                 </Link>
@@ -38,10 +38,10 @@ export default function Header() {
             ))}
           </ul>
         </nav>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0">
           <Link
             href="/search"
-            className="grid h-10 w-10 place-items-center rounded-lg text-muted hover:bg-hairline/60 hover:text-ink"
+            className="grid h-10 w-10 place-items-center text-muted hover:text-accent hover:text-ink"
             aria-label="Search articles"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -49,7 +49,7 @@ export default function Header() {
           <ThemeToggle />
           <button
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-lg text-muted hover:bg-hairline/60 lg:hidden"
+            className="grid h-10 w-10 place-items-center text-muted hover:text-accent lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -62,11 +62,11 @@ export default function Header() {
         </div>
       </div>
       {open && (
-        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-hairline px-4 pb-4 pt-2 lg:hidden">
-          <ul className="grid gap-1">
+        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-hairline px-4 pb-4 lg:hidden">
+          <ul className="grid border-t border-hairline">
             {nav.map((n) => (
               <li key={n.href}>
-                <Link href={n.href} className={`block ${linkCls(n.href)}`}>{n.label}</Link>
+                <Link href={n.href} className={`h-12 border-b border-hairline ${linkCls(n.href)}`}>{n.label}</Link>
               </li>
             ))}
           </ul>

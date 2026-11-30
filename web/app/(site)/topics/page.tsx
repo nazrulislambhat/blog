@@ -21,13 +21,13 @@ export default function TopicsPage() {
     <>
       <PageHeader eyebrow="$ ls ~/topics" title="All topics" intro="Every section is how-to first, and every command in it was tested before it was published." />
       <div className="container-site pt-12">
-        <h2 className="font-mono text-sm font-semibold uppercase tracking-wider text-muted">Start here</h2>
+        <h2 className="label">Start here</h2>
         <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {pillarKeys.map((k) => (
             <li key={k}>
-              <Link href={`/category/${k}`} className="card-key group block h-full p-6 transition-[transform,border-color] duration-100 hover:-translate-y-0.5 hover:border-enter-deep motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">~/{k}</span>
-                <span className="mt-2 block font-mono text-xl font-bold text-ink">{categories[k].label}</span>
+              <Link href={`/category/${k}`} className="card-flat group block h-full p-6 transition-[transform,border-color] duration-100 hover:-translate-y-0.5 hover:border-enter-deep motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                <span className="label text-accent">~/{k}</span>
+                <span className="mt-2 block font-mono text-xl font-semibold text-ink">{categories[k].label}</span>
                 <span className="mt-2 block text-sm text-muted">{categories[k].blurb}</span>
                 <span className="mt-4 block font-mono text-xs text-muted">{count(k, all)}</span>
               </Link>
@@ -35,12 +35,12 @@ export default function TopicsPage() {
           ))}
         </ul>
 
-        <h2 className="mt-16 font-mono text-sm font-semibold uppercase tracking-wider text-muted">More topics</h2>
+        <h2 className="mt-16 label">More topics</h2>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {topicKeys.map((k) => (
             <li key={k}>
-              <Link href={`/category/${k}`} className="card-key block h-full p-5 hover:border-enter-deep">
-                <span className="block font-mono font-bold text-ink">{categories[k].label}</span>
+              <Link href={`/category/${k}`} className="card-flat block h-full p-5 hover:border-enter-deep">
+                <span className="block font-mono font-semibold text-ink">{categories[k].label}</span>
                 <span className="mt-1 block text-sm text-muted">{categories[k].blurb}</span>
                 <span className="mt-3 block font-mono text-xs text-muted">{count(k, all)}</span>
               </Link>

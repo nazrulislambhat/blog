@@ -24,7 +24,7 @@
   --color-terminal: var(--fn-terminal);
   --color-terminal-bar: #1e293b;
   --color-terminal-text: #e2e8f0;
-  --radius-key: 18px;
+  --radius-key: 0px;
 }
 
 /* Brand tokens from brand/tokens.json. Light = Desk Grey, dark = Night. */
@@ -53,30 +53,53 @@
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
-/* ---------- keycaps (brand: solid lip, no blur, pressed = lip 2px + down 4px) ---------- */
+/* ---------- flat UI: hairline borders, square corners, uppercase mono labels, no shadows ---------- */
 @layer components {
-  .key {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-key-edge bg-key-face px-4 py-2
-      font-mono text-sm font-semibold text-ink transition-[transform,box-shadow] duration-75;
-    box-shadow: 0 4px 0 var(--fn-key-shadow);
+  /* small uppercase label: nav, dates, categories, section titles */
+  .label { @apply font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted; }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 border border-key-edge px-5 py-2.5 font-mono text-xs font-medium
+      uppercase tracking-[0.16em] text-ink transition-colors duration-150;
   }
-  .key:hover { @apply border-enter-deep text-accent; }
-  .key:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--fn-key-shadow); }
-  .key-enter {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-enter-deep bg-enter px-6 py-3
-      text-[1.1875rem] font-bold leading-tight text-white transition-[transform,box-shadow,background-color] duration-75;
-    box-shadow: 0 6px 0 var(--color-enter-shadow);
+  .btn:hover { @apply border-accent text-accent; }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 border border-enter bg-enter px-6 py-3 font-mono text-xs font-semibold
+      uppercase tracking-[0.16em] text-[#0F172A] transition-colors duration-150;
   }
-  .key-enter:hover { @apply bg-enter-deep; }
-  .key-enter:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--color-enter-shadow); }
-  .card-key {
-    @apply rounded-[var(--radius-key)] border-2 border-key-edge bg-surface;
-    box-shadow: 0 6px 0 var(--fn-key-shadow);
+  .btn-primary:hover { @apply border-[#4ADE80] bg-[#4ADE80]; }
+
+  /* bordered panel; no radius, no shadow */
+  .card-flat { @apply border border-hairline bg-surface/40; }
+
+  /* cells that share 1px borders, like a table: wrap children in a grid with this class */
+  .grid-cells { @apply grid border-t border-l border-hairline; }
+  .grid-cells > * { @apply border-r border-b border-hairline; }
+
+  /* corner brackets framing an image or panel */
+  .corners {
+    --cb: var(--fn-key-edge);
+    background:
+      linear-gradient(var(--cb), var(--cb)) left top / 16px 1px no-repeat,
+      linear-gradient(var(--cb), var(--cb)) left top / 1px 16px no-repeat,
+      linear-gradient(var(--cb), var(--cb)) right top / 16px 1px no-repeat,
+      linear-gradient(var(--cb), var(--cb)) right top / 1px 16px no-repeat,
+      linear-gradient(var(--cb), var(--cb)) left bottom / 16px 1px no-repeat,
+      linear-gradient(var(--cb), var(--cb)) left bottom / 1px 16px no-repeat,
+      linear-gradient(var(--cb), var(--cb)) right bottom / 16px 1px no-repeat,
+      linear-gradient(var(--cb), var(--cb)) right bottom / 1px 16px no-repeat;
+    padding: 14px;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .key, .key-enter { transition: none; }
-    .key:active, .key-enter:active { transform: none; }
-  }
+  .group:hover .corners, .corners:hover { --cb: var(--fn-accent); }
+}
+
+/* Thin technical grid for hero and page headers. Masked away from text. */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, var(--fn-hairline) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--fn-hairline) 1px, transparent 1px);
+  background-size: 96px 96px;
+  opacity: 0.55;
 }
 
 /* One width for the whole site: header, footer and every page sit in this 1440px container. */
@@ -100,20 +123,14 @@
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
-/* Blank-keycap pattern for hero and page headers. Never behind body text. */
-.bg-keys {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Crect x='6' y='6' width='60' height='56' rx='11' fill='none' stroke='%2394A3B8' stroke-opacity='.16' stroke-width='2'/%3E%3Cpath d='M12 62h48' stroke='%2394A3B8' stroke-opacity='.16' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-size: 72px 72px;
-}
-
 /* ---------- article prose ---------- */
 .prose-fn {
   @apply prose prose-slate max-w-none dark:prose-invert
-    prose-headings:font-bold prose-headings:tracking-tight prose-headings:scroll-mt-24
-    prose-h2:text-2xl prose-h2:mt-14 prose-h3:text-xl
+    prose-headings:font-medium prose-headings:tracking-tight prose-headings:scroll-mt-24
+    prose-h2:text-2xl prose-h2:uppercase prose-h2:tracking-[0.04em] prose-h2:mt-14 prose-h3:text-xl
     prose-a:text-accent prose-a:underline-offset-4
-    prose-img:rounded-xl prose-img:border prose-img:border-hairline
-    prose-blockquote:not-italic prose-blockquote:font-normal prose-blockquote:rounded-r-lg
+    prose-img:border prose-img:border-hairline
+    prose-blockquote:not-italic prose-blockquote:font-normal
     prose-blockquote:border-enter prose-blockquote:bg-surface prose-blockquote:py-1 prose-blockquote:px-5
     prose-blockquote:text-ink
     prose-hr:border-hairline
@@ -123,17 +140,17 @@
 }
 .prose-fn blockquote p::before, .prose-fn blockquote p::after { content: none; }
 .prose-fn :where(code):not(pre code) {
-  @apply rounded-md bg-hairline/70 px-1.5 py-0.5 font-mono text-[0.85em] font-medium text-ink;
+  @apply bg-hairline/70 px-1.5 py-0.5 font-mono text-[0.85em] font-medium text-ink;
 }
 .prose-fn :where(code):not(pre code)::before, .prose-fn :where(code):not(pre code)::after { content: none; }
 .prose-fn figure[data-rehype-pretty-code-figure] { @apply relative my-7; }
 .prose-fn pre {
-  @apply rounded-xl border-2 border-terminal-bar px-0 py-4 text-[0.9rem] leading-relaxed;
+  @apply border border-terminal-bar px-0 py-4 text-[0.9rem] leading-relaxed;
   overflow-x: auto;
 }
 .prose-fn pre code { @apply grid font-mono; }
 .prose-fn pre [data-line] { @apply px-5; }
-.prose-fn .table-wrap { @apply my-7 overflow-x-auto rounded-xl border border-hairline bg-surface; }
+.prose-fn .table-wrap { @apply my-7 overflow-x-auto border border-hairline bg-surface; }
 .prose-fn .table-wrap table { @apply my-0; }
 .prose-fn .table-wrap th, .prose-fn .table-wrap td { @apply px-4 py-2.5; }
 .prose-fn .table-wrap thead { @apply bg-ground; }
@@ -150,7 +167,7 @@
   --tw-prose-invert-body: var(--fn-ink); --tw-prose-invert-headings: var(--fn-ink); --tw-prose-invert-links: var(--fn-accent);
   --tw-prose-invert-bold: var(--fn-ink); --tw-prose-invert-hr: var(--fn-hairline); --tw-prose-invert-quotes: var(--fn-ink);
 }
-.prose-fn h2, .prose-fn h3 { font-family: var(--font-plex-mono), ui-monospace, monospace; letter-spacing: -0.01em; }
+.prose-fn h2, .prose-fn h3 { font-family: var(--font-plex-mono), ui-monospace, monospace; font-weight: 500; letter-spacing: -0.01em; }
 
 /* github-dark-dimmed's comment grey (#768390) is 3.9:1 on its background; lift it to 4.9:1 (WCAG AA) */
 .prose-fn pre [style*="#768390"] { color: #8b949e !important; }

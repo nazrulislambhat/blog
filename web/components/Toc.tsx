@@ -21,7 +21,7 @@ export default function Toc({ headings }: { headings: Heading[] }) {
   if (!headings.length) return null;
   return (
     <nav aria-labelledby="toc-heading" className="text-sm">
-      <h2 id="toc-heading" className="font-mono text-xs font-semibold uppercase tracking-wider text-muted">On this page</h2>
+      <h2 id="toc-heading" className="label">On this page</h2>
       <ol className="mt-3 space-y-1 border-l border-hairline">
         {headings.map((h) => (
           <li key={h.id}>
@@ -29,10 +29,10 @@ export default function Toc({ headings }: { headings: Heading[] }) {
               href={`#${h.id}`}
               aria-current={active === h.id ? "location" : undefined}
               className={`-ml-px block border-l-2 py-1 leading-snug transition-colors ${h.depth === 3 ? "pl-7" : "pl-4"} ${
-                active === h.id
-                  ? "border-enter font-medium text-accent"
-                  : "border-transparent text-muted hover:text-ink"
-              }`}
+ active === h.id
+ ? "border-enter font-medium text-accent"
+ : "border-transparent text-muted hover:text-ink"
+ }`}
             >
               {h.text}
             </a>

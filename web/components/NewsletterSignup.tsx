@@ -14,7 +14,7 @@ export default function NewsletterSignup({ variant = "card", heading = "Get the 
   const inputId = `nl-email-${variant}`;
   return (
     <section aria-labelledby={`${inputId}-h`} className={variant === "card" ? `card-key p-6 sm:p-8 ${className}` : className}>
-      <h2 id={`${inputId}-h`} className="font-mono text-xl font-bold text-ink">{heading}</h2>
+      <h2 id={`${inputId}-h`} className="font-mono text-2xl font-normal uppercase tracking-[0.04em] text-ink">{heading}</h2>
       <p className="mt-2 max-w-xl text-muted">
         A free 2-page PDF of the commands people use most, every one tested. Then one email a week with new tested how-tos.
         Unsubscribe any time.
@@ -28,9 +28,9 @@ export default function NewsletterSignup({ variant = "card", heading = "Get the 
           required
           autoComplete="email"
           placeholder="you@example.com"
-          className="min-w-0 flex-1 rounded-xl border-2 border-key-edge bg-surface px-4 py-3 text-ink placeholder:text-muted"
+          className="min-w-0 flex-1 border border-key-edge bg-surface px-4 py-3 text-ink placeholder:text-muted"
         />
-        <button type="submit" className="key-enter shrink-0">Send it</button>
+        <button type="submit" className="btn-primary shrink-0">Send it</button>
       </form>
       <p className="mt-3 text-xs text-muted">
         We use Kit to send emails. See our <Link href="/privacy-policy" className="underline underline-offset-4">privacy policy</Link>.

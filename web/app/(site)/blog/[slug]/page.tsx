@@ -85,23 +85,23 @@ export default async function PostPage({ params }: Props) {
         </aside>
         <div className="mx-auto w-full min-w-0 max-w-[780px]">
           <header>
-            <nav aria-label="Breadcrumb" className="font-mono text-xs text-muted">
+            <nav aria-label="Breadcrumb" className="label">
               <ol className="flex flex-wrap items-center gap-1.5">
                 <li><Link href="/" className="hover:text-accent">home</Link></li>
                 <li aria-hidden="true">/</li>
                 <li><Link href={`/category/${post.category}`} className="hover:text-accent">{post.category}</Link></li>
               </ol>
             </nav>
-            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl md:text-5xl md:leading-[1.1]">{post.title}</h1>
+            <h1 className="mt-4 text-3xl font-medium tracking-tight text-ink sm:text-4xl md:text-5xl md:leading-[1.1]">{post.title}</h1>
             <p className="mt-4 text-lg text-muted">{post.description}</p>
-            <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm text-muted">
+            <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-hairline py-3 label">
               <span>By <Link href="/about" className="text-ink underline-offset-4 hover:underline">{post.author}</Link></span>
               <span aria-hidden="true">·</span>
               <time dateTime={post.date}>{formatDate(post.date)}</time>
               {post.testedOn && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1.5 rounded-md bg-enter px-2 py-0.5 font-mono text-xs font-semibold text-[#0F172A]">
+                  <span className="inline-flex items-center gap-1.5 bg-enter px-2 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0F172A]">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
                     Tested on {post.testedOn}
                   </span>
@@ -111,7 +111,7 @@ export default async function PostPage({ params }: Props) {
               <span>{post.readingMinutes} min read</span>
             </p>
             {post.thumbnail && (
-              <div className="relative mt-8 aspect-[1200/630] overflow-hidden rounded-2xl border border-hairline bg-terminal">
+              <div className="relative mt-8 aspect-[1200/630] overflow-hidden border border-hairline bg-terminal">
                 <Image src={post.thumbnail} alt={post.thumbnailAlt} fill loading="eager" fetchPriority="high" sizes="(min-width: 1024px) 780px, 100vw" className="object-cover" />
               </div>
             )}
@@ -123,13 +123,13 @@ export default async function PostPage({ params }: Props) {
             {post.tags.length > 0 && (
               <ul className="flex flex-wrap gap-2" aria-label="Tags">
                 {post.tags.map((t) => (
-                  <li key={t}><Link href={`/tag/${tagSlug(t)}`} className="inline-block rounded-md bg-hairline/70 px-3 py-1 font-mono text-sm text-ink hover:text-accent">#{t}</Link></li>
+                  <li key={t}><Link href={`/tag/${tagSlug(t)}`} className="inline-block border border-hairline px-3 py-1.5 font-mono text-xs uppercase tracking-[0.1em] text-ink hover:border-accent hover:text-accent">#{t}</Link></li>
                 ))}
               </ul>
             )}
             <ShareLinks url={url} title={post.title} />
             <NewsletterSignup heading="Liked this? Get the cheat sheet" />
-            <p className="rounded-xl border border-hairline bg-surface p-5 text-sm text-muted">
+            <p className="border border-hairline bg-surface p-5 text-sm text-muted">
               Spotted an error or an outdated command? <Link href="/contact" className="font-medium text-accent underline underline-offset-4">Tell us</Link> and we&apos;ll fix it. Read how we research and test articles in our <Link href="/editorial-policy" className="font-medium text-accent underline underline-offset-4">editorial policy</Link>.
             </p>
           </footer>
@@ -145,8 +145,8 @@ export default async function PostPage({ params }: Props) {
 
       {related.length > 0 && (
         <section aria-labelledby="related-heading" className="container-site mt-20">
-          <h2 id="related-heading" className="mb-5 font-mono text-sm font-semibold uppercase tracking-wider text-muted">Keep reading</h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{related.map((p) => <PostCard key={p.slug} post={p} />)}</div>
+          <h2 id="related-heading" className="mb-5 label">Keep reading</h2>
+          <div className="grid-cells sm:grid-cols-2 lg:grid-cols-3">{related.map((p) => <PostCard key={p.slug} post={p} />)}</div>
         </section>
       )}
     </article>
