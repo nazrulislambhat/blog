@@ -21,7 +21,7 @@ permissions:
 jobs:
   deploy:
     # On pushes, skip quietly until Sanity is set up. Run by hand, it always runs and says what's missing.
-    if: github.event_name == 'workflow_dispatch' || vars.SANITY_PROJECT_ID != '' || secrets.SANITY_PROJECT_ID != ''
+    if: github.event_name == 'workflow_dispatch' || vars.SANITY_PROJECT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -38,7 +38,7 @@ jobs:
         run: |
           ok=1
           if [ -z "$PROJECT_ID" ]; then
-            echo "::error::Repository VARIABLE SANITY_PROJECT_ID is missing. Add it under Settings > Secrets and variables > Actions > Variables tab (not Secrets, not an Environment)."; ok=0
+            echo "::error::SANITY_PROJECT_ID is missing. Add it under Settings > Secrets and variables > Actions, Variables tab (preferred) or Secrets tab, at repository level (not an Environment)."; ok=0
           elif ! echo "$PROJECT_ID" | grep -Eq '^[a-z0-9]{8}$'; then
             echo "::error::SANITY_PROJECT_ID should be the 8-character project ID (lowercase letters and digits), got ${#PROJECT_ID} characters. Check for spaces or a pasted URL."; ok=0
           else
