@@ -135,7 +135,7 @@ export default function Contact() {
         </section>
 
         <p className="mt-12 text-sm text-muted">
-          fossnoobs is a brand of <a href={site.company.url} className="text-accent underline underline-offset-4">{site.company.name}</a>.
+          fossnoobs is a <a href={site.company.url} className="text-accent underline underline-offset-4">StackNothing</a> product, operated by {site.company.name}.
         </p>
       </div>
     </>

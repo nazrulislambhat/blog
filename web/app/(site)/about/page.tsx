@@ -8,7 +8,7 @@ import { categories, navLabel, pillarKeys, site, socialLinks, topicKeys } from "
 export const metadata: Metadata = {
   title: "About",
   description:
-    "fossnoobs publishes tested Linux how-tos: every command run on a real system before it's published. A brand of StackNothing LLC.",
+    "fossnoobs publishes tested Linux how-tos: every command run on a real system before it's published. A StackNothing product.",
   alternates: { canonical: "/about" },
 };
 
@@ -110,9 +110,13 @@ export default function About() {
         <section className="grid gap-10 pt-20 lg:grid-cols-2" aria-labelledby="who">
           <div className="border border-hairline p-8">
             <h2 id="who" className={h2}>Who&apos;s behind it</h2>
+            <a href={site.company.url} target="_blank" rel="noopener" className="group mt-5 inline-block border border-hairline px-5 py-4 transition-colors hover:border-accent">
+              <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-muted">A product of</span>
+              <span className="mt-1 block font-mono text-2xl font-bold uppercase tracking-[0.06em] text-ink group-hover:text-accent">[ StackNothing ]</span>
+            </a>
             <p className="mt-5 text-ink">
-              fossnoobs is a brand of <a href={site.company.url} className="text-accent underline underline-offset-4">{site.company.name}</a>,
-              a small software company. The site is independent: no investors, no media group, and no sponsor decides what gets written.
+              fossnoobs is designed, built and run by {site.company.name}, an independent studio making fast, accessible web products.
+              The site is independent: no investors, no media group, and no sponsor decides what gets written.
             </p>
             <p className="mt-4 text-muted">
               Articles are bylined &quot;fossnoobs&quot; and reviewed by a person before they go live. We don&apos;t invent writers, headshots or

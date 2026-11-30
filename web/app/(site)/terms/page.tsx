@@ -10,7 +10,7 @@ export default function Terms() {
     <>
       <PageHeader eyebrow="~$ cat LICENSE" title="Terms of use" intro="Last updated: 25 November 2026" />
       <Prose>
-        <p>{site.domain} (&quot;fossnoobs&quot;) is a brand of <a href={site.company.url}>{site.company.name}</a>, which operates this website. By using {site.domain} you agree to these terms.</p>
+        <p>{site.domain} (&quot;fossnoobs&quot;) is a product and trade name of <a href={site.company.url}>{site.company.name}</a>, which operates this website. By using {site.domain} you agree to these terms.</p>
         <h2>Content</h2>
         <p>Articles, images and graphics on this site are owned by {site.company.name} unless stated otherwise. You may quote short excerpts with a link back. Code snippets in articles are free to use in your own projects.</p>
         <h2>No warranty</h2>

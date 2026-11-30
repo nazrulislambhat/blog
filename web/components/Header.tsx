@@ -217,10 +217,10 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
             <div className="mega-item" style={stagger(4)}>
               <p className="label">Follow @fossnoobs</p>
               <SocialLinks className="mt-4" />
-              <p className="mt-6 text-sm text-muted">
-                fossnoobs is a brand of{" "}
-                <a href={site.company.url} className="text-accent underline underline-offset-4">{site.company.name}</a>.
-              </p>
+              <a href={site.company.url} target="_blank" rel="noopener" className="group mt-6 block border border-hairline p-4 transition-colors hover:border-accent">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-muted">A product of</span>
+                <span className="mt-1 block font-mono text-lg font-bold uppercase tracking-[0.06em] text-ink group-hover:text-accent">[ StackNothing ]</span>
+              </a>
               <a href={`mailto:${site.email}`} className="label mt-4 block hover:text-accent">{site.email}</a>
             </div>
           </div>
@@ -279,7 +279,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
           <div className="mega-item mt-8 flex flex-wrap items-center justify-between gap-4" style={stagger(20)}>
             <SocialLinks />
             <p className="text-sm text-muted">
-              A brand of <a href={site.company.url} className="text-accent underline underline-offset-4">{site.company.short}</a>
+              A product of <a href={site.company.url} className="font-mono font-bold uppercase tracking-[0.06em] text-ink">[ StackNothing ]</a>
             </p>
           </div>
         </nav>
