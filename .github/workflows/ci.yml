@@ -1,5 +1,7 @@
 name: CI
 
+# Runs on pull requests. Fails on type errors, category drift, untested article output, broken internal links,
+# any accessibility issue, SEO below 95 or performance below 80 (Lighthouse, mobile).
 on:
   pull_request:
     paths: ["web/**", "studio/**"]
@@ -10,7 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: web
@@ -30,3 +32,14 @@ jobs:
           python3 ../tools/lab/verify.py content/posts/*.mdx | tee /tmp/verify.txt
           grep -q "missing lines: 0" /tmp/verify.txt
       - run: npm run build
+      - name: No broken internal links
+        run: node scripts/check-links.mjs
+      - name: Lighthouse (accessibility, SEO, performance)
+        run: npx -y @lhci/cli@0.15 autorun
+      - name: Keep the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: web/.lighthouseci
+          retention-days: 7
