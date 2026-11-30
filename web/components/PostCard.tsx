@@ -19,7 +19,8 @@ export default function PostCard({ post, featured = false, headingLevel = 3 }: {
             fill
             sizes={featured ? "(min-width: 768px) 640px, 100vw" : "(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"}
             className="object-cover transition duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
-            priority={featured}
+            loading={featured ? "eager" : "lazy"}
+            fetchPriority={featured ? "high" : "auto"}
           />
         </div>
       )}
