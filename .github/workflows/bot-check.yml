@@ -28,7 +28,10 @@ jobs:
         run: |
           me=$(curl -sf "https://api.telegram.org/bot$TG/getMe") || { echo "::error::Telegram rejected the token (revoked or mistyped?)"; exit 1; }
           echo "Bot: @$(echo "$me" | jq -r .result.username)" | tee -a "$GITHUB_STEP_SUMMARY"
+          wh=$(curl -sf "https://api.telegram.org/bot$TG/getWebhookInfo" | jq -r '.result.url')
+          [ -n "$wh" ] && echo "::warning::A webhook is set on this bot, so messages go there instead of being queued."
           ups=$(curl -sf "https://api.telegram.org/bot$TG/getUpdates")
+          echo "Queued updates: $(echo "$ups" | jq '.result | length') ($(echo "$ups" | jq -c '[.result[] | keys[1]] | unique'))" | tee -a "$GITHUB_STEP_SUMMARY"
           chats=$(echo "$ups" | jq '[.result[] | (.message // .edited_message) | select(.chat.type=="private") | .chat.id] | unique')
           n=$(echo "$chats" | jq length)
           echo "Private chats that messaged the bot: $n" | tee -a "$GITHUB_STEP_SUMMARY"
