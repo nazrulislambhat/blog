@@ -2,9 +2,9 @@
 
 ## Phase 02 // Knowledge sharing
 
-Editorial and technical blog for StackNothing: deep-dive architectural case studies, frontend performance audits, and advanced caching mechanics for WordPress, Drupal and Next.js.
+Editorial and technical blog for StackNothing, focused on **languages and frameworks**: JavaScript, TypeScript, React, Next.js, Node.js and modern CSS. WordPress, WooCommerce and Drupal are out of scope (only the odd mention where a framework comparison needs it).
 
-**Audience:** developers, tech leads and site owners on content-heavy and e-commerce sites; prospective StackNothing clients.
+**Audience:** frontend and full-stack developers and tech leads; prospective StackNothing clients.
 
 **Goal:** show how StackNothing works, with real numbers, so the blog doubles as proof for client work.
 
@@ -12,14 +12,14 @@ Editorial and technical blog for StackNothing: deep-dive architectural case stud
 
 | Format | What it is |
 | --- | --- |
+| Deep dive | One language or framework feature taken apart: what it does, how it's implemented, where it bites |
 | Case study | A real build: constraints → options → decision → measured result |
-| Performance audit | A slow page traced to its cause and fixed, with before/after metrics |
-| Caching deep-dive | One cache layer (page, object, CDN, browser) explained through a real failure |
+| Performance | A slow page or heavy bundle traced to its cause and fixed, with before/after metrics |
 
 ## First series
 
 - ⏳ MDX-powered documentation pipelines
-- ⏳ WooCommerce & Drupal cache diagnostic breakdowns
+- ⏳ Framework rendering & caching, explained (React, Next.js)
 - ⏳ Frontend architecture scalability writeups
 
 ## Rules

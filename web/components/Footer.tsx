@@ -60,7 +60,7 @@ export default function Footer() {
         <div className="container-site grid grid-cols-2 gap-x-6 gap-y-12 py-16 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1.2fr]">
           <div className="col-span-2 lg:col-span-1">
             <p className="max-w-xs text-lg leading-snug text-ink">
-              Case studies, performance audits and caching deep-dives for WordPress, Drupal and Next.js.
+              Deep dives into JavaScript, TypeScript, React, Next.js and modern CSS.
             </p>
             <p className="mt-5 max-w-xs text-sm text-muted">
               Written at {site.company.short}, from work on real production sites.
@@ -77,7 +77,7 @@ export default function Footer() {
           </nav>
 
           <nav aria-labelledby="f-topics">
-            <h2 id="f-topics" className={col}>Stacks</h2>
+            <h2 id="f-topics" className={col}>Languages &amp; frameworks</h2>
             <ul className="mt-5 space-y-1.5">
               {topicKeys.map((k) => (
                 <li key={k}><Link href={`/category/${k}`} className={link}>{navLabel(k)}{arrow}</Link></li>

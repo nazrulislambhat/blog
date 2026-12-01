@@ -22,7 +22,7 @@ const reasons = [
   },
   {
     title: "Work with StackNothing",
-    body: "Performance audits, cache diagnostics, rebuilds and frontend architecture for WordPress, WooCommerce, Drupal and Next.js sites.",
+    body: "Performance audits, accessibility audits, rebuilds and frontend architecture for React and Next.js products.",
     cta: "Start a project",
   },
 ];

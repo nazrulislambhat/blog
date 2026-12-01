@@ -7,3 +7,7 @@
 /newsletter      /               301
 /advertise       /contact        301
 /stack           /about          301
+# Retired topics (Dec 2026 refocus on languages & frameworks)
+/category/wordpress  /topics  301
+/category/drupal     /topics  301
+/category/caching    /category/performance  301

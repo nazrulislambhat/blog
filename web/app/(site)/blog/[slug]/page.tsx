@@ -129,7 +129,7 @@ export default async function PostPage({ params }: Props) {
             <div className="flex flex-col gap-4 border border-hairline bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-ink">
                 <span className="label block">Working on something similar?</span>
-                <span className="mt-2 block">StackNothing audits, rebuilds and speeds up WordPress, Drupal and Next.js sites.</span>
+                <span className="mt-2 block">StackNothing builds, audits and speeds up React and Next.js products.</span>
               </p>
               <a href={site.company.url} className="btn-primary shrink-0">Talk to StackNothing ↗</a>
             </div>

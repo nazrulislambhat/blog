@@ -9,8 +9,8 @@ const roadmap = [
     body: "How we write, version and ship technical docs as MDX next to the code: components, code highlighting and checks in CI.",
   },
   {
-    title: "WooCommerce & Drupal cache diagnostics",
-    body: "Breakdowns of real cache misses: page cache, object cache, CDN and the cookies and headers that quietly bypass them.",
+    title: "Framework rendering & caching, explained",
+    body: "How React and Next.js decide what to render where and what to cache, and how to prove what actually happened.",
   },
   {
     title: "Frontend architecture at scale",
@@ -30,7 +30,7 @@ export default function Home() {
         <div className="container-site relative py-16 md:py-24">
           <p className="label text-accent">Phase 02 // Knowledge sharing</p>
           <h1 className="mt-5 max-w-5xl font-mono text-4xl font-bold uppercase leading-[1.05] tracking-[0.01em] text-ink sm:text-5xl md:text-7xl">
-            How fast sites <span className="text-accent">actually</span> get built.
+            How the modern frontend <span className="text-accent">actually</span> works.
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-muted">{site.description}</p>
           <div className="mt-8 flex flex-wrap items-center gap-4">

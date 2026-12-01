@@ -22,7 +22,7 @@ export type PostMeta = {
   thumbnail: string | null;
   thumbnailAlt: string;
   readingMinutes: number;
-  /** Where the numbers were measured, e.g. "WordPress 6.8 · Redis 7 · PHP 8.3". Shown as a badge; omit if none. */
+  /** Where the numbers were measured, e.g. "Next.js 16.4 · Node 22 · Chrome 131". Shown as a badge; omit if none. */
   testedOn: string | null;
 };
 
@@ -52,7 +52,7 @@ function readPost(file: string): Post | null {
   const { data, content } = matter(raw);
   if (data.draft && process.env.NODE_ENV === "production") return null;
   const slug = file.replace(/\.(mdx?|mdoc)$/, "");
-  const category = (data.category in categories ? data.category : "case-studies") as CategoryKey;
+  const category = (data.category in categories ? data.category : "deep-dives") as CategoryKey;
   return {
     slug,
     title: data.title,

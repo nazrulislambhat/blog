@@ -6,7 +6,7 @@ import { categories, pillarKeys, topicKeys, type CategoryKey } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: "All topics",
-  description: "Every topic on the StackNothing blog: case studies, performance, caching, WordPress, Drupal, Next.js and frontend architecture.",
+  description: "Every topic on the StackNothing blog: JavaScript, TypeScript, React, Next.js, Node.js, CSS, architecture, accessibility and performance.",
   alternates: { canonical: "/topics" },
 };
 
@@ -19,7 +19,7 @@ export default function TopicsPage() {
   const all = getAllPosts();
   return (
     <>
-      <PageHeader eyebrow="// Topics" title="All topics" intro="Three kinds of writing, across the stacks we work in every day." />
+      <PageHeader eyebrow="// Topics" title="All topics" intro="Three kinds of writing, across the languages and frameworks we use every day." />
       <div className="container-site pt-12">
         <h2 className="label">Start here</h2>
         <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
