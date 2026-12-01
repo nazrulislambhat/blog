@@ -19,16 +19,10 @@ jobs:
   draft:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env:
-      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
-          token: ${{ secrets.BOT_GITHUB_TOKEN }}
+          persist-credentials: false   # no token left in .git/config for the Claude step
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -36,18 +30,36 @@ jobs:
           cache-dependency-path: web/package-lock.json
 
       - name: Desk URL
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
         run: desk/env.sh
 
       - name: Read inbox
         id: inbox
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
         run: |
-          (cd desk && npm install --no-audit --no-fund --silent)
+          (cd desk && npm install --no-audit --no-fund --silent --no-package-lock)
           r=$(node desk/inbox.mjs)
           echo "$r"
           [ "$r" = "paused" ] && echo "paused=1" >> "$GITHUB_OUTPUT" || true
 
       - name: Install site dependencies
         if: steps.inbox.outputs.paused != '1'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
         run: cd web && npm ci --no-audit --no-fund
 
       - name: Draft with Claude
@@ -59,13 +71,19 @@ jobs:
           npx -y @anthropic-ai/claude-code -p "$(cat .desk/prompt.md)" \
             --max-turns 80 \
             --permission-mode acceptEdits \
-            --allowedTools "Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash(cd:*),Bash(npm run build:*),Bash(node scripts/check-links.mjs:*),Bash(ls:*)" \
+            --allowedTools "Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash(cd:*),Bash(npm run build:*),Bash(node scripts/check-links.mjs:*),Bash(ls:*),Bash(node:*),Bash(mkdir:*)" \
             > .desk/claude.log 2>&1 || { tail -40 .desk/claude.log; exit 1; }
           tail -15 .desk/claude.log
 
       - name: Collect draft
         if: steps.inbox.outputs.paused != '1'
         id: d
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
         run: |
           if [ -f .desk/skip.txt ]; then
             node desk/say.mjs "📭 No draft this time: $(cat .desk/skip.txt)"
@@ -82,6 +100,12 @@ jobs:
 
       - name: Thumbnail
         if: steps.d.outputs.slug
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
         run: |
           (cd desk && npx playwright install --with-deps chromium >/dev/null)
           node desk/thumbnail.mjs "${{ steps.d.outputs.slug }}"
@@ -89,13 +113,19 @@ jobs:
       - name: Branch, pull request and preview
         if: steps.d.outputs.slug
         id: pr
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
         run: |
           slug="${{ steps.d.outputs.slug }}"; branch="draft/$slug"
           git config user.name "StackNothing Desk"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
           git add "web/content/posts/$slug.mdx" "web/public/images/posts/$slug.png" "desk/drafts/$slug.json" desk/topics.md
           git commit -qm "Draft: $(jq -r .title desk/drafts/$slug.json)"
-          git push -q origin "$branch"
+          git remote set-url origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"; git push -q origin "$branch"
           pr=$(gh pr create --base main --head "$branch" --title "Draft: $(jq -r .title desk/drafts/$slug.json)" \
             --body "Drafted by StackNothing Desk. Approve or change it from Telegram. Source: $(jq -r .source desk/drafts/$slug.json)" | grep -oE '[0-9]+$')
           url=$(desk/preview.sh "draft-$pr" | tail -1)
@@ -104,11 +134,23 @@ jobs:
 
       - name: Ask for approval
         if: steps.pr.outputs.pr
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
         run: |
           node desk/notify.mjs "${{ steps.d.outputs.slug }}" "${{ steps.pr.outputs.pr }}" "${{ steps.pr.outputs.url }}"
           node desk/inbox.mjs consume $(jq -r '.used_notes[]?' "desk/drafts/${{ steps.d.outputs.slug }}.json")
 
       - name: Tell the owner if it failed
         if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
         run: |
           node desk/say.mjs "⚠️ Drafting failed. Details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" || true
