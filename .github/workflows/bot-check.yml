@@ -55,3 +55,16 @@ jobs:
           out=$(npx -y @anthropic-ai/claude-code -p "Reply with exactly: OK" 2>&1) || true
           if echo "$out" | grep -q "OK"; then echo "Claude: OK" | tee -a "$GITHUB_STEP_SUMMARY"
           else echo "::error::Claude did not answer. Output: $(echo "$out" | head -c 300)"; exit 1; fi
+
+      - name: Buffer channels (read-only, posts nothing)
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          [ -n "$BUFFER_API_KEY" ] || { echo "Buffer: not set" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          q() { curl -s https://api.buffer.com -H "Authorization: Bearer $BUFFER_API_KEY" -H 'content-type: application/json' --data "$1"; }
+          orgs=$(q '{"query":"query { account { organizations { id name } } }"}')
+          echo "$orgs" | jq -e '.data' >/dev/null || { echo "::error::Buffer rejected the key: $(echo "$orgs" | head -c 300)"; exit 1; }
+          for id in $(echo "$orgs" | jq -r '.data.account.organizations[].id'); do
+            q "{\"query\":\"query { channels(input: { organizationId: \\\"$id\\\" }) { name displayName service isQueuePaused } }\"}" \
+              | jq -r '.data.channels[] | "Buffer channel: \(.service) · \(.displayName // .name)\(if .isQueuePaused then " (paused)" else "" end)"' | tee -a "$GITHUB_STEP_SUMMARY"
+          done
