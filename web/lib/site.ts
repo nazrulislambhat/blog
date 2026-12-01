@@ -1,7 +1,7 @@
 /**
  * blog.stacknothing.com: the StackNothing engineering blog.
- * Deep-dive case studies, frontend performance audits and caching mechanics for WordPress, WooCommerce,
- * Drupal and Next.js. Posts are MDX files in content/posts.
+ * Deep dives into languages and frameworks (JavaScript, TypeScript, React, Next.js, Node.js, CSS),
+ * case studies and performance audits. Posts are MDX files in content/posts.
  */
 export const site = {
   name: "StackNothing Blog",
@@ -12,7 +12,7 @@ export const site = {
   url: "https://blog.stacknothing.com",
   tagline: "Engineering notes from StackNothing.",
   description:
-    "Architecture case studies, frontend performance audits and caching deep dives for WordPress, WooCommerce, Drupal and Next.js, written at StackNothing.",
+    "Deep dives into JavaScript, TypeScript, React, Next.js and the rest of the modern frontend stack: how things work, case studies and performance audits, written at StackNothing.",
   author: "StackNothing",
   ogImage: "/og-default.png",
   themeColor: { light: "#FFFFFF", dark: "#0A0A0A" },
@@ -42,50 +42,67 @@ type Category = {
 };
 
 /**
- * Three pillars carry the blog (the "Phase 02 // Knowledge sharing" plan); topics group posts by platform.
+ * Three pillars carry the blog (the "Phase 02 // Knowledge sharing" plan); topics group posts by language or framework.
  * A post has one category; use tags for everything else.
  */
 export const categories = {
   // ---- pillars ----
+  "deep-dives": {
+    label: "Deep Dives",
+    pillar: true,
+    blurb: "How languages and frameworks really work: the runtime, the compiler and the rendering model underneath.",
+    intro: "One feature or mechanism per article, taken apart until it makes sense: what it does, how it's implemented, and where it bites in real code.",
+  },
   "case-studies": {
     label: "Case Studies",
     pillar: true,
-    blurb: "Architecture deep dives from real builds: the problem, the decisions and the numbers.",
+    blurb: "Architecture write-ups from real builds: the problem, the decisions and the numbers.",
     intro: "How a project was actually built: constraints, the options considered, what we chose and why, and what the result measured.",
   },
   performance: {
-    label: "Performance Audits",
-    nav: "Performance",
+    label: "Performance",
     pillar: true,
-    blurb: "Frontend performance audits: Core Web Vitals, what was slow, and the fixes that moved the numbers.",
-    intro: "Each audit shows the starting measurements, how the bottlenecks were found, the fixes in order of impact, and the before-and-after numbers.",
+    blurb: "Core Web Vitals, rendering, bundles and caching: what was slow, why, and the fix that moved the numbers.",
+    intro: "Each article shows the starting measurements, how the bottleneck was found, the fix, and the before-and-after numbers.",
   },
-  caching: {
-    label: "Caching Mechanics",
-    nav: "Caching",
-    pillar: true,
-    blurb: "How caching really works in WordPress, WooCommerce, Drupal and Next.js, and how to diagnose it.",
-    intro: "Page, object, edge and data caches: what each layer stores, why a page is or isn't cached, and how to prove it with headers and logs.",
+  // ---- languages & frameworks ----
+  javascript: {
+    label: "JavaScript",
+    pillar: false,
+    blurb: "The language and the runtime: event loop, modules, closures, async and new ECMAScript features.",
+    intro: "Core JavaScript explained properly, from the event loop to the latest ECMAScript proposals that actually shipped.",
   },
-  // ---- topics ----
+  typescript: {
+    label: "TypeScript",
+    pillar: false,
+    blurb: "Type system patterns, generics, inference and keeping large codebases type-safe.",
+    intro: "Practical TypeScript: the type-level tricks worth knowing, the ones to avoid, and config that scales.",
+  },
+  react: {
+    label: "React",
+    pillar: false,
+    blurb: "Rendering, hooks, Server Components, Suspense and state: how React works under the hood.",
+    intro: "React from the inside: reconciliation, hooks, Server Components and the patterns that keep components fast.",
+  },
   nextjs: {
     label: "Next.js",
     pillar: false,
-    blurb: "App Router architecture, rendering strategies, data caching and migrations to Next.js 16.",
-    intro: "Rendering modes, the data cache, static export, and moving older stacks onto modern Next.js.",
+    blurb: "App Router architecture, rendering strategies, the data cache and migrations to Next.js 16.",
+    intro: "Rendering modes, caching, static export, and moving older apps onto modern Next.js.",
   },
-  wordpress: {
-    label: "WordPress & WooCommerce",
-    nav: "WordPress",
+  nodejs: {
+    label: "Node.js",
+    nav: "Node.js",
     pillar: false,
-    blurb: "Headless and classic WordPress, WooCommerce checkout speed and cache diagnostics.",
-    intro: "Object cache, page cache and CDN rules for WordPress and WooCommerce, including the cart and checkout pages that must never be cached.",
+    blurb: "Node.js and server-side JavaScript: streams, workers, APIs and tooling.",
+    intro: "Server-side JavaScript: the Node.js runtime, APIs and the tooling the frontend depends on.",
   },
-  drupal: {
-    label: "Drupal",
+  css: {
+    label: "CSS & Tailwind",
+    nav: "CSS",
     pillar: false,
-    blurb: "Drupal render cache, cache tags and contexts, BigPipe and headless Drupal.",
-    intro: "Cache tags, contexts and max-age, Internal Page Cache versus Dynamic Page Cache, and front ends on decoupled Drupal.",
+    blurb: "Modern CSS, layout, container queries, cascade layers and Tailwind at scale.",
+    intro: "Modern CSS features and how to use Tailwind in large projects without losing control of the cascade.",
   },
   architecture: {
     label: "Frontend Architecture",
@@ -104,8 +121,8 @@ export const categories = {
     label: "Docs & Tooling",
     nav: "Tooling",
     pillar: false,
-    blurb: "MDX documentation pipelines, CI quality gates and developer tooling.",
-    intro: "The tooling behind shipping well: MDX docs, Lighthouse in CI, link checks and release automation.",
+    blurb: "MDX documentation pipelines, build tools, CI quality gates and developer tooling.",
+    intro: "The tooling behind shipping well: MDX docs, bundlers, Lighthouse in CI, link checks and release automation.",
   },
 } as const satisfies Record<string, Category>;
 

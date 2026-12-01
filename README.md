@@ -1,6 +1,6 @@
 # blog.stacknothing.com
 
-**Engineering notes from StackNothing.** Architecture case studies, frontend performance audits and caching deep-dives for WordPress, WooCommerce, Drupal and Next.js.
+**Engineering notes from StackNothing.** Deep dives into JavaScript, TypeScript, React, Next.js, Node.js and modern CSS, plus case studies and performance write-ups.
 
 Phase 02 of [StackNothing](https://stacknothing.com) // Knowledge sharing.
 
@@ -25,12 +25,12 @@ Create `web/content/posts/<slug>.mdx`:
 
 ```mdx
 ---
-title: "Why WooCommerce carts skip the page cache"
+title: "What actually happens when a React component re-renders"
 description: "One or two sentences for search results and cards."
 date: 2026-12-15
-category: caching          # case-studies | performance | caching | nextjs | wordpress | drupal | architecture | accessibility | tooling
-tags: [woocommerce, redis]
-testedOn: "WordPress 6.8 · PHP 8.3 · Redis 7"   # optional: where the numbers were measured
+category: deep-dives       # deep-dives | case-studies | performance | javascript | typescript | react | nextjs | nodejs | css | architecture | accessibility | tooling
+tags: [react, rendering]
+testedOn: "React 19.3 · Chrome 131"   # optional: where the numbers were measured
 thumbnail: /images/posts/<slug>.png              # optional, 1200×630
 draft: true                                      # optional: hidden in production builds
 ---

@@ -1,14 +1,14 @@
 ---
 title: "Welcome to the StackNothing blog"
-description: "What this blog covers, who it's for, and how each article is put together: case studies, performance audits and caching deep-dives for WordPress, Drupal and Next.js."
+description: "What this blog covers, who it's for, and how each article is put together: deep dives into languages and frameworks, case studies and performance write-ups."
 date: 2026-12-01
 category: tooling
-tags: [mdx, nextjs, wordpress, drupal, performance]
+tags: [mdx, nextjs, react, typescript, performance]
 thumbnail: /images/posts/welcome-to-the-stacknothing-blog.png
 thumbnailAlt: "[ STACKNOTHING ] /blog wordmark on a blue background"
 ---
 
-StackNothing builds and fixes websites on WordPress, WooCommerce, Drupal and Next.js. Most of that work ends with a slower site made faster or a fragile frontend made easier to change, and most of what we learn along the way never leaves the project.
+StackNothing builds and fixes frontends with JavaScript, TypeScript, React and Next.js. Most of that work ends with a slow app made faster or a fragile codebase made easier to change, and most of what we learn along the way never leaves the project.
 
 This blog is **Phase 02** for StackNothing: writing those lessons up properly, so other developers can use them.
 
@@ -16,16 +16,16 @@ This blog is **Phase 02** for StackNothing: writing those lessons up properly, s
 
 There are three kinds of article.
 
+- **Deep dives.** One language or framework feature taken apart: the event loop, React reconciliation, TypeScript inference, the Next.js cache. What it does, how it's implemented, and where it bites in real code.
 - **Case studies.** A real build from start to finish: the constraints, the architecture we picked, the options we turned down, and what the result measured.
-- **Performance audits.** A slow page taken apart: how the problem was traced, what was actually causing it, and the change that moved the numbers.
-- **Caching deep-dives.** Page cache, object cache, CDN and browser cache across WordPress, WooCommerce, Drupal and Next.js, and the cookies, headers and settings that quietly break them.
+- **Performance.** A slow page or a heavy bundle taken apart: how the problem was traced, what was actually causing it, and the change that moved the numbers.
 
 ## What's coming first
 
 These are the first three series we're working on.
 
 1. **MDX-powered documentation pipelines.** How to keep technical docs as MDX next to the code, with real components, highlighted code and checks in CI. This blog is the first example.
-2. **WooCommerce and Drupal cache diagnostics.** Step-by-step breakdowns of cache misses: how to tell whether a page was served from cache, and why it wasn't.
+2. **Framework rendering and caching, explained.** How React and Next.js decide what renders on the server, what renders in the browser, and what gets cached, and how to check what really happened.
 3. **Frontend architecture at scale.** Component systems, rendering strategies and build setups that keep a large frontend fast as more people work on it.
 
 <Callout tone="note" title="House rule">
@@ -59,7 +59,7 @@ and the same component renders it the same way in every article, so results are 
 
 ## Who it's for
 
-Developers and tech leads working on content-heavy or e-commerce sites, and site owners who want to understand why their site is slow rather than install another plugin and hope. Some articles go deep into server and cache configuration; each one says what it assumes you already know.
+Frontend and full-stack developers and tech leads who want to understand the tools they use every day, not just copy the snippet that works. Some articles go deep into runtimes and compilers; each one says what it assumes you already know.
 
 ## Get in touch
 

@@ -7,7 +7,7 @@ import { categories, navLabel, pillarKeys, site, socialLinks, topicKeys } from "
 export const metadata: Metadata = {
   title: "About",
   description:
-    "The StackNothing blog publishes architectural case studies, frontend performance audits and caching deep-dives for WordPress, Drupal and Next.js.",
+    "The StackNothing blog publishes deep dives into JavaScript, TypeScript, React, Next.js and modern CSS, plus case studies and performance write-ups.",
   alternates: { canonical: "/about" },
 };
 
@@ -23,9 +23,9 @@ const rules = [
 ];
 
 const formats = [
+  { title: "Deep dives", body: "One language or framework feature taken apart: what it does, how it's implemented, and where it bites in real code." },
   { title: "Case studies", body: "A real project from start to finish: the constraints, the architecture, what we chose, and what the result measured." },
-  { title: "Performance audits", body: "A Core Web Vitals or load-time problem taken apart: how it was traced, what caused it, and the fix that moved the numbers." },
-  { title: "Caching deep-dives", body: "Page, object, CDN and browser caches in WordPress, WooCommerce, Drupal and Next.js, and the headers and cookies that break them." },
+  { title: "Performance", body: "A Core Web Vitals, rendering or bundle-size problem traced to its cause, with the fix that moved the numbers." },
 ];
 
 export default function About() {
@@ -34,7 +34,7 @@ export default function About() {
       <PageHeader
         eyebrow="// About"
         title="About the blog"
-        intro="Engineering notes from StackNothing: how fast, accessible sites on WordPress, Drupal and Next.js are actually built, audited and kept fast."
+        intro="Engineering notes from StackNothing: how JavaScript, TypeScript, React, Next.js and modern CSS really work, and how to build fast, accessible products with them."
       />
       <div className="container-site">
         <section className="grid gap-10 pt-16 lg:grid-cols-[1fr_1.4fr]" aria-labelledby="why">
@@ -44,13 +44,12 @@ export default function About() {
           </div>
           <div className="space-y-5 text-lg leading-relaxed text-ink">
             <p>
-              Most performance advice stops at &quot;install a caching plugin&quot; or &quot;use next/image&quot;. Real sites are messier: a
-              WooCommerce cart cookie that bypasses the page cache, a Drupal view that rebuilds on every request, a Next.js route
-              that quietly turned dynamic.
+              Most framework tutorials stop at the happy path. Real codebases are messier: a React component that re-renders on every
+              keystroke, a Next.js route that quietly turned dynamic, a TypeScript type that takes the editor ten seconds to resolve.
             </p>
             <p>
-              This blog is where {site.company.short} writes those problems up properly: <strong>what was slow, why, how we proved it,
-              and what fixed it</strong>.
+              This blog is where {site.company.short} writes those things up properly: <strong>how it works underneath, why it broke,
+              how we proved it, and what fixed it</strong>.
             </p>
             <p className="text-muted">
               It&apos;s written for developers, tech leads and site owners who want to understand their stack, not just tick a box in a
@@ -153,7 +152,7 @@ export default function About() {
           <div className="md:col-span-2">
             <h2 className={h2}>Have a slow site?</h2>
             <p className="mt-4 text-muted">
-              StackNothing audits, rebuilds and speeds up WordPress, Drupal and Next.js sites. If something here sounds like your
+              StackNothing builds, audits and speeds up React and Next.js products. If something here sounds like your
               problem, get in touch.
             </p>
           </div>
