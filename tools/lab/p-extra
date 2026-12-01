@@ -1,4 +1,0 @@
-#!mkdir -p ~/cachetest/a ~/cachetest/b; for i in $(seq 1 300); do touch ~/cachetest/a/s$i; done; touch ~/cachetest/b/x
-kill -l | head -n 4
-cat /etc/hostname
-sudo find / -xdev -type f 2>/dev/null | cut -d/ -f2-3 | sort | uniq -c | sort -rn | head -n 5

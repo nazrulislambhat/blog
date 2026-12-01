@@ -4,9 +4,9 @@
       "staticDistDir": "./out",
       "url": [
         "http://localhost/index.html",
-        "http://localhost/blog/deprecated-linux-commands.html",
+        "http://localhost/blog/welcome-to-the-stacknothing-blog.html",
         "http://localhost/blog.html",
-        "http://localhost/newsletter.html"
+        "http://localhost/about.html"
       ],
       "numberOfRuns": 1,
       "settings": { "chromeFlags": "--no-sandbox --headless=new", "skipAudits": ["uses-http2", "is-on-https", "redirects-http"] }

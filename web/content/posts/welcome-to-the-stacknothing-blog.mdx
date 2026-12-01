@@ -1,0 +1,66 @@
+---
+title: "Welcome to the StackNothing blog"
+description: "What this blog covers, who it's for, and how each article is put together: case studies, performance audits and caching deep-dives for WordPress, Drupal and Next.js."
+date: 2026-12-01
+category: tooling
+tags: [mdx, nextjs, wordpress, drupal, performance]
+thumbnail: /images/posts/welcome-to-the-stacknothing-blog.png
+thumbnailAlt: "[ STACKNOTHING ] /blog wordmark on a blue background"
+---
+
+StackNothing builds and fixes websites on WordPress, WooCommerce, Drupal and Next.js. Most of that work ends with a slower site made faster or a fragile frontend made easier to change, and most of what we learn along the way never leaves the project.
+
+This blog is **Phase 02** for StackNothing: writing those lessons up properly, so other developers can use them.
+
+## What you'll find here
+
+There are three kinds of article.
+
+- **Case studies.** A real build from start to finish: the constraints, the architecture we picked, the options we turned down, and what the result measured.
+- **Performance audits.** A slow page taken apart: how the problem was traced, what was actually causing it, and the change that moved the numbers.
+- **Caching deep-dives.** Page cache, object cache, CDN and browser cache across WordPress, WooCommerce, Drupal and Next.js, and the cookies, headers and settings that quietly break them.
+
+## What's coming first
+
+These are the first three series we're working on.
+
+1. **MDX-powered documentation pipelines.** How to keep technical docs as MDX next to the code, with real components, highlighted code and checks in CI. This blog is the first example.
+2. **WooCommerce and Drupal cache diagnostics.** Step-by-step breakdowns of cache misses: how to tell whether a page was served from cache, and why it wasn't.
+3. **Frontend architecture at scale.** Component systems, rendering strategies and build setups that keep a large frontend fast as more people work on it.
+
+<Callout tone="note" title="House rule">
+  Numbers in these articles come from real runs, and each one says how it was measured: lab or field data, device, network and date. If we can't show where a number came from, it doesn't go in.
+</Callout>
+
+## How the blog is built
+
+The blog is a static Next.js site. Every article is an MDX file in the same repository as the code, so publishing an article is a pull request:
+
+```bash
+# write
+web/content/posts/my-article.mdx
+
+# check it builds and every internal link resolves
+npm run build && node scripts/check-links.mjs
+
+# publish
+git push origin main
+```
+
+Because it's MDX, articles can use components where plain Markdown runs out. A before-and-after measurement, for example, is written like this:
+
+```mdx
+<Metrics>
+  <Metric label="LCP (mobile, lab)" before="4.1 s" after="1.9 s" note="Example values" />
+</Metrics>
+```
+
+and the same component renders it the same way in every article, so results are easy to compare across posts.
+
+## Who it's for
+
+Developers and tech leads working on content-heavy or e-commerce sites, and site owners who want to understand why their site is slow rather than install another plugin and hope. Some articles go deep into server and cache configuration; each one says what it assumes you already know.
+
+## Get in touch
+
+If something here is wrong, out of date, or sounds exactly like a problem you have, [contact us through stacknothing.com](https://stacknothing.com). Corrections are made in the open and noted at the end of the article.

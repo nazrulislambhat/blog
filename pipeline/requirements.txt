@@ -1,3 +1,0 @@
-pyyaml>=6
-playwright>=1.48
-pillow>=10

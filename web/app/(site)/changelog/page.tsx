@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import { changelog, type ChangeType } from "@/lib/changelog";
 
 export const metadata: Metadata = {
   title: "Changelog",
-  description: "Everything that changed on fossnoobs.com: new how-tos, features, design updates and fixes, newest first.",
+  description: "What changed on blog.stacknothing.com: launches, features, design updates and fixes, newest first.",
   alternates: { canonical: "/changelog" },
 };
 
@@ -27,7 +26,7 @@ export default function Changelog() {
       <PageHeader
         eyebrow="~$ git log --oneline"
         title="Changelog"
-        intro="What changed on fossnoobs.com, newest first. Corrections to individual articles are noted at the end of each article."
+        intro="What changed on the blog, newest first. Corrections to individual articles are noted at the end of each article."
       />
       <div className="container-site">
         <ol className="relative mt-12 max-w-4xl border-l border-hairline">
@@ -39,7 +38,7 @@ export default function Changelog() {
               />
               <div className="flex flex-wrap items-center gap-3">
                 <time dateTime={c.date} className="label">{fmt(c.date)}</time>
-                <span className={`px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] ${c.type === "launch" ? "bg-enter text-black" : "border border-hairline text-accent"}`}>
+                <span className={`px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] ${c.type === "launch" ? "bg-enter text-white" : "border border-hairline text-accent"}`}>
                   {typeLabel[c.type]}
                 </span>
               </div>
@@ -52,9 +51,6 @@ export default function Changelog() {
             </li>
           ))}
         </ol>
-        <p className="max-w-4xl text-sm text-muted">
-          Curious how it all works? See <Link href="/stack" className="text-accent underline underline-offset-4">how FossNoobs is built</Link>.
-        </p>
       </div>
     </>
   );

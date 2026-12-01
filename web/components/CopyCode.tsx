@@ -21,7 +21,7 @@ export default function CopyCode({ selector = "#article-body" }: { selector?: st
       btn.textContent = "Copy";
       btn.setAttribute("aria-label", "Copy code to clipboard");
       btn.className =
-        "absolute right-2 top-2 border border-brand-lblue/60 bg-terminal-bar px-2 py-1 font-mono text-xs text-terminal-text hover:border-enter hover:text-enter";
+        "absolute right-2 top-2 border border-brand-lblue/60 bg-terminal-bar px-2 py-1 font-mono text-xs text-terminal-text hover:border-brand-lblue hover:text-white";
       btn.addEventListener("click", async () => {
         const text = pre.querySelector("code")?.innerText ?? pre.innerText;
         try {

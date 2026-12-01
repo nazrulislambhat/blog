@@ -6,9 +6,8 @@ import CopyCode from "@/components/CopyCode";
 import PostCard from "@/components/PostCard";
 import ShareLinks from "@/components/ShareLinks";
 import Toc from "@/components/Toc";
-import AdSlot from "@/components/AdSlot";
-import NewsletterSignup from "@/components/NewsletterSignup";
-import { renderMarkdown } from "@/lib/markdown";
+import { mdxComponents } from "@/components/mdx";
+import { renderMdx } from "@/lib/mdx";
 import { formatDate, getAllPosts, getPost, getRelated, tagSlug, toMeta } from "@/lib/posts";
 import { absUrl, site } from "@/lib/site";
 
@@ -47,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PostPage({ params }: Props) {
   const post = getPost((await params).slug);
   if (!post) notFound();
-  const html = await renderMarkdown(post.body);
+  const Content = await renderMdx(post.body);
   const related = getRelated(post).map(toMeta);
   const url = `${site.url}/blog/${post.slug}`;
 
@@ -60,7 +59,7 @@ export default async function PostPage({ params }: Props) {
     datePublished: post.date,
     dateModified: post.date,
     author: { "@type": "Organization", name: post.author, url: `${site.url}/about` },
-    publisher: { "@type": "Organization", name: site.name, url: site.url, logo: { "@type": "ImageObject", url: `${site.url}/favicon.svg` } },
+    publisher: { "@type": "Organization", name: site.name, url: site.url, logo: { "@type": "ImageObject", url: `${site.url}/icon-512.png` } },
     mainEntityOfPage: url,
     keywords: post.tags.join(", "),
   };
@@ -74,12 +73,10 @@ export default async function PostPage({ params }: Props) {
     ],
   };
 
-  const hasRail = Boolean(site.adsense.slots.articleRail);
-
   return (
     <article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumbLd]) }} />
-      <div className={`container-site grid gap-x-12 pt-10 md:pt-14 lg:grid-cols-[200px_minmax(0,1fr)] ${hasRail ? "xl:grid-cols-[200px_minmax(0,1fr)_300px]" : ""}`}>
+      <div className="container-site grid gap-x-12 pt-10 md:pt-14 lg:grid-cols-[200px_minmax(0,1fr)]">
         <aside className="hidden lg:block" aria-label="On this page">
           <div className="sticky top-24 pt-2"><Toc headings={post.headings} /></div>
         </aside>
@@ -101,9 +98,9 @@ export default async function PostPage({ params }: Props) {
               {post.testedOn && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1.5 bg-enter px-2 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-black">
+                  <span className="inline-flex items-center gap-1.5 bg-enter px-2 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
-                    Tested on {post.testedOn}
+                    {post.testedOn}
                   </span>
                 </>
               )}
@@ -116,9 +113,10 @@ export default async function PostPage({ params }: Props) {
               </div>
             )}
           </header>
-          <div id="article-body" className="prose-fn pt-10" dangerouslySetInnerHTML={{ __html: html }} />
+          <div id="article-body" className="prose-fn pt-10">
+            <Content components={mdxComponents} />
+          </div>
           <CopyCode />
-          <AdSlot slot={site.adsense.slots.articleEnd} minHeight={280} className="mt-12" />
           <footer className="mt-12 space-y-6 border-t border-hairline pt-8">
             {post.tags.length > 0 && (
               <ul className="flex flex-wrap gap-2" aria-label="Tags">
@@ -128,19 +126,15 @@ export default async function PostPage({ params }: Props) {
               </ul>
             )}
             <ShareLinks url={url} title={post.title} />
-            <NewsletterSignup heading="Liked this? Get the cheat sheet" />
-            <p className="border border-hairline bg-surface p-5 text-sm text-muted">
-              Spotted an error or an outdated command? <Link href="/contact" className="font-medium text-accent underline underline-offset-4">Tell us</Link> and we&apos;ll fix it. Read how we research and test articles in our <Link href="/editorial-policy" className="font-medium text-accent underline underline-offset-4">editorial policy</Link>.
-            </p>
+            <div className="flex flex-col gap-4 border border-hairline bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-ink">
+                <span className="label block">Working on something similar?</span>
+                <span className="mt-2 block">StackNothing audits, rebuilds and speeds up WordPress, Drupal and Next.js sites.</span>
+              </p>
+              <a href={site.company.url} className="btn-primary shrink-0">Talk to StackNothing ↗</a>
+            </div>
           </footer>
         </div>
-        {hasRail && (
-          <aside className="hidden xl:block">
-            <div className="sticky top-24 pt-2">
-              <AdSlot slot={site.adsense.slots.articleRail} minHeight={600} format="vertical" />
-            </div>
-          </aside>
-        )}
       </div>
 
       {related.length > 0 && (

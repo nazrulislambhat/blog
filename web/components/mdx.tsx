@@ -1,0 +1,47 @@
+import type { ReactNode } from "react";
+
+/** A highlighted note inside a post. tone: note | warning | result. */
+export function Callout({ tone = "note", title, children }: { tone?: "note" | "warning" | "result"; title?: string; children: ReactNode }) {
+  const label = title ?? { note: "Note", warning: "Watch out", result: "Result" }[tone];
+  const edge = { note: "border-l-accent", warning: "border-l-brand-red", result: "border-l-brand-green" }[tone];
+  return (
+    <aside className={`not-prose my-8 border border-hairline border-l-4 ${edge} bg-surface px-5 py-4`}>
+      <p className="label">{label}</p>
+      <div className="mt-2 text-[17px] leading-relaxed text-ink [&>p+p]:mt-3">{children}</div>
+    </aside>
+  );
+}
+
+/** One measured number, e.g. <Metric label="LCP" before="4.6 s" after="1.9 s" />. */
+export function Metric({ label, before, after, note }: { label: string; before?: string; after: string; note?: string }) {
+  return (
+    <div className="border border-hairline p-5">
+      <p className="label">{label}</p>
+      <p className="mt-3 flex flex-wrap items-baseline gap-x-3 font-mono">
+        {before && <span className="text-lg text-muted line-through">{before}</span>}
+        {before && <span className="text-muted" aria-hidden="true">→</span>}
+        {before && <span className="sr-only">to</span>}
+        <span className="text-3xl text-ink">{after}</span>
+      </p>
+      {note && <p className="mt-2 text-sm text-muted">{note}</p>}
+    </div>
+  );
+}
+
+/** A row of Metric cards. */
+export function Metrics({ children }: { children: ReactNode }) {
+  return <div className="not-prose my-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</div>;
+}
+
+/** An image or diagram with a caption. */
+export function Figure({ src, alt, caption }: { src: string; alt: string; caption?: string }) {
+  return (
+    <figure className="not-prose my-8">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt} loading="lazy" decoding="async" className="w-full border border-hairline" />
+      {caption && <figcaption className="label mt-3">{caption}</figcaption>}
+    </figure>
+  );
+}
+
+export const mdxComponents = { Callout, Metric, Metrics, Figure };
