@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { SocialIcon } from "./SocialLinks";
+import { withBase } from "@/lib/base";
 import { categories, navLabel, pillarKeys, site, socialLinks, topicKeys } from "@/lib/site";
 
 const col = "font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted";
 const link = "group inline-flex items-center gap-2 py-1 text-[15px] text-ink transition-colors hover:text-accent";
 
 const pages: [string, string][] = [
-  ["All writing", "/blog"],
+  ["All writing", "/articles"],
   ["Topics", "/topics"],
   ["About", "/about"],
   ["Changelog", "/changelog"],
@@ -43,7 +44,7 @@ export default function Footer() {
               Work with StackNothing <span aria-hidden="true">↗</span>
             </a>
             <Link
-              href="/blog"
+              href="/articles"
               className="inline-flex items-center justify-between gap-6 border border-white px-6 py-4 font-mono text-xs font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-white hover:text-[#1f01b9]"
             >
               Read the case studies
@@ -137,7 +138,7 @@ export default function Footer() {
           <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.14em]">
             {legal.map(([l, h]) =>
               h.endsWith(".xml") ? (
-                <a key={h} href={h} className="text-muted hover:text-accent">{l}</a>
+                <a key={h} href={withBase(h)} className="text-muted hover:text-accent">{l}</a>
               ) : (
                 <Link key={h} href={h} className="text-muted hover:text-accent">{l}</Link>
               ),

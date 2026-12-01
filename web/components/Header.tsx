@@ -75,7 +75,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
   };
 
   const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const howtosActive = pathname.startsWith("/category") || pathname.startsWith("/blog") || pathname === "/topics";
+  const howtosActive = pathname.startsWith("/category") || pathname.startsWith("/articles") || pathname === "/topics";
   const companyActive = pages.some((p) => active(p.href));
 
   return (
@@ -186,7 +186,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
               <ul className="mt-4 grid gap-3">
                 {latest.map((p, i) => (
                   <li key={p.slug} className="mega-item" style={stagger(i + 3)}>
-                    <Link href={`/blog/${p.slug}`} className="group block border border-hairline p-4 transition-colors hover:border-accent">
+                    <Link href={`/${p.slug}`} className="group block border border-hairline p-4 transition-colors hover:border-accent">
                       <span className="label text-accent">{p.categoryLabel}</span>
                       <span className="mt-2 block font-medium leading-snug text-ink group-hover:text-accent">{p.title}</span>
                       <span className="label mt-2 block">{p.readingMinutes} min read</span>
@@ -194,7 +194,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
                   </li>
                 ))}
               </ul>
-              <Link href="/blog" className="btn-primary mega-item mt-6" style={stagger(7)}>All writing</Link>
+              <Link href="/articles" className="btn-primary mega-item mt-6" style={stagger(7)}>All writing</Link>
             </div>
           </div>
         </div>
@@ -227,7 +227,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
       {/* ---------- mobile: full-screen menu ---------- */}
       <div id="menu-mobile" className="mobile-menu lg:hidden" data-open={mobile} inert={!mobile}>
         <nav aria-label="Mobile" className="container-site pb-16 pt-6">
-          <Link href="/blog" className="btn-primary mega-item w-full" style={stagger(0)}>All writing</Link>
+          <Link href="/articles" className="btn-primary mega-item w-full" style={stagger(0)}>All writing</Link>
 
           <p className="label mega-item mt-8" style={stagger(1)}>Main topics</p>
           <ul className="mt-3 border-t border-hairline">
@@ -256,7 +256,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
           <ul className="mt-3 grid gap-3">
             {latest.map((p, i) => (
               <li key={p.slug} className="mega-item" style={stagger(i + 11)}>
-                <Link href={`/blog/${p.slug}`} className="block border border-hairline p-4">
+                <Link href={`/${p.slug}`} className="block border border-hairline p-4">
                   <span className="label text-accent">{p.categoryLabel}</span>
                   <span className="mt-2 block font-medium leading-snug text-ink">{p.title}</span>
                 </Link>

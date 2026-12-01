@@ -35,12 +35,12 @@ export default function Home() {
           <p className="mt-5 max-w-2xl text-lg text-muted">{site.description}</p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             {featured && (
-              <Link href={`/blog/${featured.slug}`} className="btn-primary">
+              <Link href={`/${featured.slug}`} className="btn-primary">
                 Read the latest
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 5v7a3 3 0 0 1-3 3H5" /><path d="m9 11-4 4 4 4" /></svg>
               </Link>
             )}
-            <Link href="/blog" className="btn py-3">Browse all writing</Link>
+            <Link href="/articles" className="btn py-3">Browse all writing</Link>
           </div>
           <ul className="mt-12 flex flex-wrap border-l border-t border-hairline" aria-label="Browse topics">
             {pillarKeys.map((k) => (
@@ -69,7 +69,7 @@ export default function Home() {
           <section aria-labelledby="more-heading" className="pt-14">
             <div className="mb-5 flex items-end justify-between">
               <h2 id="more-heading" className="label">More articles</h2>
-              <Link href="/blog" className="label text-accent hover:underline">All articles</Link>
+              <Link href="/articles" className="label text-accent hover:underline">All articles</Link>
             </div>
             <div className="grid-cells sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {rest.slice(0, 9).map((p) => <PostCard key={p.slug} post={p} />)}

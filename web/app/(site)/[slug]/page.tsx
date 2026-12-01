@@ -10,6 +10,7 @@ import { mdxComponents } from "@/components/mdx";
 import { renderMdx } from "@/lib/mdx";
 import { formatDate, getAllPosts, getPost, getRelated, tagSlug, toMeta } from "@/lib/posts";
 import { absUrl, site } from "@/lib/site";
+import { withBase } from "@/lib/base";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -25,14 +26,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.title,
     description: post.description,
-    alternates: { canonical: `/blog/${post.slug}` },
+    alternates: { canonical: `/${post.slug}` },
     authors: [{ name: post.author }],
     keywords: post.tags,
     openGraph: {
       type: "article",
       title: post.title,
       description: post.description,
-      url: `/blog/${post.slug}`,
+      url: `/${post.slug}`,
       publishedTime: post.date,
       authors: [post.author],
       section: post.categoryLabel,
@@ -48,7 +49,7 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound();
   const Content = await renderMdx(post.body);
   const related = getRelated(post).map(toMeta);
-  const url = `${site.url}/blog/${post.slug}`;
+  const url = `${site.url}/${post.slug}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -106,7 +107,7 @@ export default async function PostPage({ params }: Props) {
             </p>
             {post.thumbnail && (
               <div className="relative mt-8 aspect-[1200/630] overflow-hidden border border-hairline bg-terminal">
-                <Image src={post.thumbnail} alt={post.thumbnailAlt} fill loading="eager" fetchPriority="high" sizes="(min-width: 1024px) 780px, 100vw" className="object-cover" />
+                <Image src={withBase(post.thumbnail)} alt={post.thumbnailAlt} fill loading="eager" fetchPriority="high" sizes="(min-width: 1024px) 780px, 100vw" className="object-cover" />
               </div>
             )}
           </header>

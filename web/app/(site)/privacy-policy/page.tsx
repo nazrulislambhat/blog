@@ -3,7 +3,7 @@ import PageHeader from "@/components/PageHeader";
 import Prose from "@/components/Prose";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Privacy policy", description: "How blog.stacknothing.com handles your data.", alternates: { canonical: "/privacy-policy" } };
+export const metadata: Metadata = { title: "Privacy policy", description: "How stacknothing.com/blog handles your data.", alternates: { canonical: "/privacy-policy" } };
 
 export default function Privacy() {
   return (

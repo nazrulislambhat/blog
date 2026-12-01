@@ -8,7 +8,7 @@ const slug = process.argv[2];
 const key = process.env.BUFFER_API_KEY;
 const services = (process.env.BUFFER_SERVICES || "twitter,linkedin,instagram").split(",").map((s) => s.trim());
 const d = JSON.parse(readFileSync(`desk/drafts/${slug}.json`, "utf8"));
-const url = `https://blog.stacknothing.com/blog/${slug}`;
+const url = `https://stacknothing.com/blog/${slug}`;
 
 async function gql(query, variables = {}) {
   const r = await fetch("https://api.buffer.com", {
@@ -61,7 +61,7 @@ function instagramCaption() {
   const lines = d.linkedin_post.trim().split("\n");
   const tags = /^#/.test(lines.at(-1)) ? lines.pop() : "";
   while (lines.length && !lines.at(-1).trim()) lines.pop();
-  return [...lines, "", "Full article: blog.stacknothing.com (link in bio)", ...(tags ? ["", tags] : [])].join("\n");
+  return [...lines, "", "Full article: stacknothing.com/blog (link in bio)", ...(tags ? ["", tags] : [])].join("\n");
 }
 const textFor = (service) =>
   service === "twitter" ? `${d.x_post}\n\n${url}` : service === "instagram" ? instagramCaption() : `${d.linkedin_post}\n\n${url}`;
@@ -72,7 +72,7 @@ async function imageUrl() {
   const j = await (await fetch(api, { headers: { authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` } })).json();
   const dep = (j.result || []).find((x) => x.deployment_trigger?.metadata?.commit_hash === process.env.MERGE_SHA)
     || (j.result || []).sort((a, b) => b.created_on.localeCompare(a.created_on))[0];
-  const u = `${dep.url}/images/posts/${slug}.png`;
+  const u = `${dep.url}/blog/images/posts/${slug}.png`;
   const r = await fetch(u, { method: "HEAD" });
   if (!r.ok) throw new Error(`image not reachable (${r.status}) at ${u}`);
   return u;

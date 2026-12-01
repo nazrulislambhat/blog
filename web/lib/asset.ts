@@ -1,8 +1,10 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+export { BASE, withBase } from "./base";
 
 const cache = new Map<string, string>();
+
 
 /**
  * Adds a content hash to a local file URL ("/images/x.webp" -> "/images/x.webp?v=1a2b3c4d"), so when an image is

@@ -1,4 +1,4 @@
-# Plan — blog.stacknothing.com
+# Plan — stacknothing.com/blog
 
 ## Phase 02 // Knowledge sharing
 

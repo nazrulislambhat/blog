@@ -6,7 +6,7 @@ import { getAllPosts, toMeta } from "@/lib/posts";
 export const metadata: Metadata = {
   title: "All writing",
   description: "Every StackNothing deep dive, case study and performance article on JavaScript, TypeScript, React, Next.js and modern CSS.",
-  alternates: { canonical: "/blog" },
+  alternates: { canonical: "/articles" },
 };
 
 export default function BlogIndex() {

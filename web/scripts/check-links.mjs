@@ -15,7 +15,7 @@ const htmlFiles = [];
 
 const exists = (u) => {
   const clean = decodeURIComponent(u.split(/[?#]/)[0]).replace(/\/$/, "") || "/";
-  if (clean === "/") return true;
+  if (clean === "/") return fs.existsSync(path.join(root, "index.html"));
   const base = path.join(root, clean);
   return [base, `${base}.html`, path.join(base, "index.html")].some((f) => fs.existsSync(f) && fs.statSync(f).isFile());
 };

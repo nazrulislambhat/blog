@@ -1,4 +1,4 @@
-# blog.stacknothing.com
+# stacknothing.com/blog
 
 **Engineering notes from StackNothing.** Deep dives into JavaScript, TypeScript, React, Next.js, Node.js and modern CSS, plus case studies and performance write-ups.
 

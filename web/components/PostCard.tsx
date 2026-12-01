@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import type { PostMeta } from "@/lib/posts";
+import { withBase } from "@/lib/base";
 
 export default function PostCard({ post, featured = false, headingLevel = 3 }: { post: PostMeta; featured?: boolean; headingLevel?: 2 | 3 }) {
   const H = headingLevel === 2 ? "h2" : "h3";
@@ -14,7 +15,7 @@ export default function PostCard({ post, featured = false, headingLevel = 3 }: {
       {post.thumbnail && (
         <div className={`relative aspect-[1200/630] overflow-hidden border-b border-hairline bg-terminal ${featured ? "md:border-b-0 md:border-r" : ""}`}>
           <Image
-            src={post.thumbnail}
+            src={withBase(post.thumbnail)}
             alt=""
             fill
             sizes={featured ? "(min-width: 768px) 640px, 100vw" : "(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"}
@@ -29,7 +30,7 @@ export default function PostCard({ post, featured = false, headingLevel = 3 }: {
           <time dateTime={post.date}>{formatDate(post.date)}</time> <span className="text-accent">{post.categoryLabel}</span>
         </p>
         <H className={`mt-3 font-medium leading-snug tracking-tight text-ink group-hover:text-accent ${featured ? "text-2xl md:text-3xl" : "text-lg"}`}>
-          <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0 focus-visible:outline-none">
+          <Link href={`/${post.slug}`} className="after:absolute after:inset-0 focus-visible:outline-none">
             {post.title}
           </Link>
         </H>

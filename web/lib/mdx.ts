@@ -6,7 +6,7 @@ import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypePrettyCode from "rehype-pretty-code";
 import { visit } from "unist-util-visit";
 import type { Root, Element } from "hast";
-import { versioned } from "./asset";
+import { versioned, withBase } from "./asset";
 import codeTheme from "./code-theme.json";
 
 /** Lazy-load images, open external links safely, wrap tables for horizontal scroll. */
@@ -14,7 +14,7 @@ function rehypeEnhance() {
   return (tree: Root) => {
     visit(tree, "element", (node: Element, index, parent) => {
       if (node.tagName === "img") {
-        node.properties = { ...node.properties, src: versioned(String(node.properties?.src ?? "")), loading: "lazy", decoding: "async" };
+        node.properties = { ...node.properties, src: withBase(versioned(String(node.properties?.src ?? ""))), loading: "lazy", decoding: "async" };
       }
       if (node.tagName === "a") {
         const href = String(node.properties?.href ?? "");
