@@ -14,6 +14,9 @@ on:
       instructions:
         description: What to change (revise only)
         required: false
+      services:
+        description: "social only: which networks (default twitter,linkedin,instagram)"
+        required: false
 
 concurrency:
   group: desk
@@ -95,6 +98,9 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BUFFER_SERVICES: ${{ inputs.services }}
         run: |
           export MERGE_SHA=$(gh api repos/$GITHUB_REPOSITORY/pulls/$PR --jq .merge_commit_sha)
           report=$(node desk/social.mjs "${{ steps.d.outputs.slug }}") || true

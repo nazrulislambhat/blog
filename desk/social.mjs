@@ -65,9 +65,21 @@ function instagramCaption() {
 }
 const textFor = (service) =>
   service === "twitter" ? `${d.x_post}\n\n${url}` : service === "instagram" ? instagramCaption() : `${d.linkedin_post}\n\n${url}`;
-const image = `https://blog.stacknothing.com/images/posts/${slug}.png`;
+// Image for Instagram: served from this deployment's own pages.dev address, because the custom
+// domain's bot protection can block Buffer's image fetcher.
+async function imageUrl() {
+  const api = `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/pages/projects/stacknothing-blog/deployments?env=production&per_page=25`;
+  const j = await (await fetch(api, { headers: { authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` } })).json();
+  const dep = (j.result || []).find((x) => x.deployment_trigger?.metadata?.commit_hash === process.env.MERGE_SHA)
+    || (j.result || []).sort((a, b) => b.created_on.localeCompare(a.created_on))[0];
+  const u = `${dep.url}/images/posts/${slug}.png`;
+  const r = await fetch(u, { method: "HEAD" });
+  if (!r.ok) throw new Error(`image not reachable (${r.status}) at ${u}`);
+  return u;
+}
+const image = services.includes("instagram") ? await imageUrl().catch((e) => (console.error(e.message), null)) : null;
 const extraFor = (service) =>
-  service === "instagram"
+  service === "instagram" && image
     ? {
         assets: [{ image: { url: image, metadata: { altText: `${d.title}: article title card` } } }],
         metadata: { instagram: { type: "post", shouldShareToFeed: true } },
@@ -78,6 +90,7 @@ const create = () => `mutation ($input: CreatePostInput!) {
 
 const report = [];
 for (const c of channels) {
+  if (c.service === "instagram" && !image) { report.push(`⚠️ Instagram (${c.displayName || c.name}): skipped, image not reachable`); continue; }
   const base = { channelId: c.id, text: textFor(c.service), schedulingType: "automatic", ...extraFor(c.service) };
   let res;
   try {
