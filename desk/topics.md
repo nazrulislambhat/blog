@@ -3,7 +3,6 @@
 Used only when the inbox is empty and there is no release worth covering. Pick one that hasn't been written yet (check web/content/posts), then mark it done by deleting its line in the same commit.
 
 - What actually happens when a React component re-renders (and what doesn't trigger one)
-- The JavaScript event loop, microtasks and why `await` inside a loop is slow
 - React Server Components: what runs where, and what gets sent to the browser
 - The Next.js App Router caches, layer by layer, and how to tell which one served a response
 - TypeScript `satisfies`, `as const` and inference: when each one is the right tool
