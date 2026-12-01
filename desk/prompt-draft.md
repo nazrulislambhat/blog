@@ -18,6 +18,7 @@ Write the article:
 - File: web/content/posts/<slug>.mdx (slug: lowercase, hyphens, under 60 characters).
 - Front matter: title, description (one or two sentences), date: {{TODAY}}, category, tags (3–6 lowercase), and testedOn only if you actually ran code (otherwise omit it). Do NOT add thumbnail fields; a script adds them.
 - 900–1800 words. Clear, direct, practical. Open with the problem, not with history. Use ## headings, short paragraphs, and small correct code samples with a language on every code fence. Use <Callout> for one key warning or takeaway. Use <Metrics>/<Metric> only for numbers that come from the notes or that you measured in this run, with how they were measured in the note prop.
+- Run every code sample you include with node (put scratch files in .desk/scratch/). If you ran them, set testedOn to the Node.js version from `node --version` (for example "Node.js 22.12"). Never show output you didn't actually get.
 - Where you state how something works, be precise and version-specific. If unsure, verify with web search or leave it out.
 - No invented anecdotes, clients, quotes or statistics. No filler conclusion.
 - End with a short "Sources" section linking the official docs/specs/release notes you relied on (not needed for pure inbox-note articles).
