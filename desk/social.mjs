@@ -22,9 +22,13 @@ async function gql(query, variables = {}) {
 }
 
 // 1. Wait until the article is live, so the link preview card can be built.
+// Checked on the pages.dev address (same production deployment): the custom domain's bot protection
+// can challenge requests from CI servers.
+const liveCheck = `https://stacknothing-blog.pages.dev/blog/${slug}`;
 for (let i = 0; i < 40; i++) {
-  const r = await fetch(url, { method: "HEAD" }).catch(() => null);
-  if (r?.ok) break;
+  const r = await fetch(liveCheck).catch((e) => ({ ok: false, status: e.message }));
+  console.error(`live check ${i + 1}: ${r.status}`);
+  if (r.ok) break;
   if (i === 39) { console.log(`Article not live after 10 minutes, nothing posted: ${url}`); process.exit(1); }
   await new Promise((res) => setTimeout(res, 15000));
 }

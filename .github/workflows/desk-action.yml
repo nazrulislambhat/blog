@@ -95,7 +95,8 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
         run: |
-          report=$(node desk/social.mjs "${{ steps.d.outputs.slug }}" 2>&1) || true
+          report=$(node desk/social.mjs "${{ steps.d.outputs.slug }}") || true
+          echo "$report"
           node desk/say.mjs "📣 Social posts for #$PR:
           $report"
 
@@ -144,7 +145,8 @@ jobs:
           $url"
             exit 0
           fi
-          report=$(node desk/social.mjs "$slug" 2>&1) || true
+          report=$(node desk/social.mjs "$slug") || true
+          echo "$report"
           node desk/say.mjs "📣 Social posts for #$PR:
           $report"
 
