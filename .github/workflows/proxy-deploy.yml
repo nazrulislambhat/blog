@@ -59,7 +59,7 @@ jobs:
 
       - name: Deploy
         run: |
-          out=$(npx -y wrangler@4 deploy 2>&1); echo "$out"
+          out=$(npx -y wrangler@4 deploy 2>&1) || { echo "$out"; exit 1; }; echo "$out"
           if [ "${{ inputs.attach_route }}" = "true" ]; then
             echo "$out" | grep -q "stacknothing.com/blog/\*" || { echo "::error::Routes were not attached"; exit 1; }
           fi
