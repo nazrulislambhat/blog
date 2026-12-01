@@ -144,16 +144,27 @@ $0/month: Sanity Free, Cloudflare Pages, Claude Code on Pro, Buffer Free, Kit Fr
 
 Guardrails: jobs stop cleanly at Pro limits and resume; drafting pauses at 4 waiting drafts; builds only on publish; Sanity alert at 70%; Buffer queue check before each add.
 
-## Roadmap and KPIs
+## Roadmap and KPIs (revised 1 Dec 2026: park + 90-day experiment)
 
-| Phase | Days | Focus |
-| --- | --- | --- |
-| Test | 1–30 | Automatic tips via Buffer; Sanity, tools and newsletter built in parallel |
-| Automate | 31–45 | Weekly tip batch, how-to drafting |
-| Grow | 46–75 | 3–5 how-tos a week, weekly newsletter |
-| Monetise | 76–90 | Media kit, affiliates, first brand pitches |
+AI search answers most simple how-to questions, so a traffic-and-ads blog is a weak bet. The rebrand to
+fossnothing.com is **cancelled**. FossNoobs runs in two modes:
 
-Gates: **Day 30**: followers and saves grow week on week in at least 3 of 4 weeks, and a few tips beat the average by 2× → build the rest of the automation; otherwise re-test with new pillars. **Day 60**: if engagement holds, go to 5 how-tos a week. **Day 90**: media kit out, 10 pitches sent, affiliates live; AdSense once traffic is steady.
+1. **Parked site.** fossnoobs.com stays live as is (costs nothing to run) and doubles as a portfolio piece for
+   StackNothing and nazrulislam.dev. New articles only when there is something genuinely tested to say.
+2. **90-day social experiment on autopilot.** The weekly tested-tips pipeline posts to the existing @fossnoobs
+   Instagram, X and YouTube through Buffer. Owner time: about 1 hour a week (glance at the preview, approve).
+
+Day 0 is the first week the pipeline posts for real (`SOCIAL_LIVE=true`).
+
+| Check | What we look at |
+| --- | --- |
+| Day 30 | Are followers and saves growing week on week? Which tip formats beat the average? |
+| Day 60 | Keep only the formats that work; drop the rest. |
+| Day 90 | Kill-or-continue decision. |
+
+**Continue past day 90 only if at least one is true:** 1,000+ followers on any one platform, 5,000+ site visits
+a month, or at least one genuine sponsor or partnership enquiry. Otherwise stop posting, keep the site parked,
+and spend the time on StackNothing and products.
 
 ## Risks
 
