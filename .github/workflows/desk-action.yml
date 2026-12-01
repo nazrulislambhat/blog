@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: publish | drop | revise
+        description: publish | drop | revise | resend
         required: true
       pr:
         description: Pull request number of the draft
@@ -32,7 +32,7 @@ jobs:
     steps:
       - name: Validate
         run: |
-          [[ "$ACTION" =~ ^(publish|drop|revise)$ ]] || { echo "::error::bad action"; exit 1; }
+          [[ "$ACTION" =~ ^(publish|drop|revise|resend)$ ]] || { echo "::error::bad action"; exit 1; }
           [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::bad pr"; exit 1; }
 
       - uses: actions/checkout@v4
@@ -74,6 +74,14 @@ jobs:
           GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
         run: |
           node -e 'import("./desk/lib.mjs").then(async m=>{const s=await m.desk("/api/state"); if(s.paused){await m.say("⏸ Paused, so #'"$PR"' was not touched. Send /resume and tap again."); process.exit(1)}})'
+
+      # ---------- resend (send the approval message again) ----------
+      - name: Resend
+        if: steps.d.outputs.stop != '1' && inputs.action == 'resend'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node desk/notify.mjs "${{ steps.d.outputs.slug }}" "$PR" "https://draft-$PR.stacknothing-blog.pages.dev"
 
       # ---------- drop ----------
       - name: Drop
