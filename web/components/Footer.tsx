@@ -4,9 +4,6 @@ import { categories, navLabel, pillarKeys, site, socialLinks, topicKeys } from "
 
 const col = "font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted";
 const link = "group inline-flex items-center gap-2 py-1 text-[15px] text-ink transition-colors hover:text-accent";
-const arrow = (
-  <span aria-hidden="true" className="-translate-x-1 font-mono text-accent opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100">→</span>
-);
 
 const pages: [string, string][] = [
   ["All writing", "/blog"],
@@ -33,7 +30,7 @@ export default function Footer() {
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-[0.2em]">// Phase 02 — Knowledge sharing</p>
             <h2 id="footer-cta" className="mt-4 font-mono text-4xl font-bold uppercase leading-[1.02] tracking-[0.01em] sm:text-5xl md:text-6xl xl:text-7xl">
-              Slow site?<br />We fix that.
+              We make slow frontends fast.
             </h2>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
@@ -49,7 +46,7 @@ export default function Footer() {
               href="/blog"
               className="inline-flex items-center justify-between gap-6 border border-white px-6 py-4 font-mono text-xs font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-white hover:text-[#1f01b9]"
             >
-              Read the case studies <span aria-hidden="true">→</span>
+              Read the case studies
             </Link>
           </div>
         </div>
@@ -63,7 +60,7 @@ export default function Footer() {
               Deep dives into JavaScript, TypeScript, React, Next.js and modern CSS.
             </p>
             <p className="mt-5 max-w-xs text-sm text-muted">
-              Written at {site.company.short}, from work on real production sites.
+              Written at {site.company.short}, from client projects and production code.
             </p>
           </div>
 
@@ -71,7 +68,7 @@ export default function Footer() {
             <h2 id="f-pillars" className={col}>Writing</h2>
             <ul className="mt-5 space-y-1.5">
               {pillarKeys.map((k) => (
-                <li key={k}><Link href={`/category/${k}`} className={link}>{categories[k].label}{arrow}</Link></li>
+                <li key={k}><Link href={`/category/${k}`} className={link}>{categories[k].label}</Link></li>
               ))}
             </ul>
           </nav>
@@ -80,7 +77,7 @@ export default function Footer() {
             <h2 id="f-topics" className={col}>Languages &amp; frameworks</h2>
             <ul className="mt-5 space-y-1.5">
               {topicKeys.map((k) => (
-                <li key={k}><Link href={`/category/${k}`} className={link}>{navLabel(k)}{arrow}</Link></li>
+                <li key={k}><Link href={`/category/${k}`} className={link}>{navLabel(k)}</Link></li>
               ))}
             </ul>
           </nav>
@@ -89,7 +86,7 @@ export default function Footer() {
             <h2 id="f-site" className={col}>Blog</h2>
             <ul className="mt-5 space-y-1.5">
               {pages.map(([l, h]) => (
-                <li key={h}><Link href={h} className={link}>{l}{arrow}</Link></li>
+                <li key={h}><Link href={h} className={link}>{l}</Link></li>
               ))}
             </ul>
           </nav>

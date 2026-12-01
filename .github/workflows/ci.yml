@@ -25,6 +25,8 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npx tsc --noEmit
+      - name: Design rules (docs/DESIGN-RULES.md)
+        run: node scripts/check-design.mjs
       - run: npm run build
       - name: No broken internal links
         run: node scripts/check-links.mjs

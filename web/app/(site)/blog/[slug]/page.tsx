@@ -91,20 +91,17 @@ export default async function PostPage({ params }: Props) {
             </nav>
             <h1 className="mt-4 text-3xl font-medium tracking-tight text-ink sm:text-4xl md:text-5xl md:leading-[1.1]">{post.title}</h1>
             <p className="mt-4 text-lg text-muted">{post.description}</p>
-            <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-hairline py-3 label">
+            <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-hairline py-3 label">
               <span>By <Link href="/about" className="text-ink underline-offset-4 hover:underline">{post.author}</Link></span>
-              <span aria-hidden="true">·</span>
               <time dateTime={post.date}>{formatDate(post.date)}</time>
               {post.testedOn && (
                 <>
-                  <span aria-hidden="true">·</span>
                   <span className="inline-flex items-center gap-1.5 bg-enter px-2 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
                     {post.testedOn}
                   </span>
                 </>
               )}
-              <span aria-hidden="true">·</span>
               <span>{post.readingMinutes} min read</span>
             </p>
             {post.thumbnail && (
@@ -131,7 +128,7 @@ export default async function PostPage({ params }: Props) {
                 <span className="label block">Working on something similar?</span>
                 <span className="mt-2 block">StackNothing builds, audits and speeds up React and Next.js products.</span>
               </p>
-              <a href={site.company.url} className="btn-primary shrink-0">Talk to StackNothing ↗</a>
+              <a href={site.company.url} target="_blank" rel="noopener" className="btn-primary shrink-0">Talk to StackNothing ↗</a>
             </div>
           </footer>
         </div>

@@ -51,7 +51,7 @@ export default function Home() {
               </li>
             ))}
             <li className="border-b border-r border-hairline">
-              <Link href="/topics" className="label block px-4 py-3 text-accent">All topics →</Link>
+              <Link href="/topics" className="label block px-4 py-3 text-accent">All topics</Link>
             </li>
           </ul>
         </div>
@@ -69,7 +69,7 @@ export default function Home() {
           <section aria-labelledby="more-heading" className="pt-14">
             <div className="mb-5 flex items-end justify-between">
               <h2 id="more-heading" className="label">More articles</h2>
-              <Link href="/blog" className="label text-accent hover:underline">All articles →</Link>
+              <Link href="/blog" className="label text-accent hover:underline">All articles</Link>
             </div>
             <div className="grid-cells sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {rest.slice(0, 9).map((p) => <PostCard key={p.slug} post={p} />)}
@@ -84,7 +84,7 @@ export default function Home() {
           <ul className="grid-cells md:grid-cols-3">
             {roadmap.map((r) => (
               <li key={r.title} className="card-flat p-6">
-                <p className="label text-accent">⏳ In progress</p>
+                <p className="label text-accent">In progress</p>
                 <h3 className="mt-3 font-mono text-lg font-bold uppercase leading-snug tracking-[0.02em] text-ink">{r.title}</h3>
                 <p className="mt-3 text-sm text-muted">{r.body}</p>
               </li>

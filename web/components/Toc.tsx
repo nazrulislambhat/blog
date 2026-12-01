@@ -7,6 +7,7 @@ export default function Toc({ headings }: { headings: Heading[] }) {
 
   useEffect(() => {
     const els = headings.map((h) => document.getElementById(h.id)).filter(Boolean) as HTMLElement[];
+    // design-allow: 19 tracks the active heading for the table of contents; nothing is hidden or revealed
     const obs = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
@@ -28,7 +29,7 @@ export default function Toc({ headings }: { headings: Heading[] }) {
             <a
               href={`#${h.id}`}
               aria-current={active === h.id ? "location" : undefined}
-              className={`-ml-px block border-l-2 py-1 leading-snug transition-colors ${h.depth === 3 ? "pl-7" : "pl-4"} ${
+              className={`-ml-px block border-l py-1 leading-snug transition-colors ${h.depth === 3 ? "pl-7" : "pl-4"} ${
  active === h.id
  ? "border-enter font-medium text-accent"
  : "border-transparent text-muted hover:text-ink"

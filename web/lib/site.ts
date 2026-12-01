@@ -51,12 +51,12 @@ export const categories = {
     label: "Deep Dives",
     pillar: true,
     blurb: "How languages and frameworks really work: the runtime, the compiler and the rendering model underneath.",
-    intro: "One feature or mechanism per article, taken apart until it makes sense: what it does, how it's implemented, and where it bites in real code.",
+    intro: "One feature or mechanism per article, taken apart until it makes sense: what it does, how it's implemented, and where it bites in production code.",
   },
   "case-studies": {
     label: "Case Studies",
     pillar: true,
-    blurb: "Architecture write-ups from real builds: the problem, the decisions and the numbers.",
+    blurb: "Architecture write-ups from client builds: the problem, the decisions and the numbers.",
     intro: "How a project was actually built: constraints, the options considered, what we chose and why, and what the result measured.",
   },
   performance: {
@@ -114,7 +114,7 @@ export const categories = {
   accessibility: {
     label: "Accessibility",
     pillar: false,
-    blurb: "WCAG 2.2 AA in practice: audits, fixes and patterns that hold up in real products.",
+    blurb: "WCAG 2.2 AA in practice: audits, fixes and patterns that hold up in shipped products.",
     intro: "Practical accessibility: what audits find most often, how to fix it, and how to keep it fixed.",
   },
   tooling: {

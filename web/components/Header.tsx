@@ -174,12 +174,12 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
                 {topicKeys.map((k, i) => (
                   <li key={k} className="mega-item border-b border-hairline" style={stagger(i + 2)}>
                     <Link href={`/category/${k}`} className="flex items-center justify-between py-3 font-mono text-xs uppercase tracking-[0.12em] text-muted transition-colors hover:text-accent">
-                      {navLabel(k)} <span aria-hidden="true">→</span>
+                      {navLabel(k)}
                     </Link>
                   </li>
                 ))}
               </ul>
-              <Link href="/topics" className="btn mega-item mt-6" style={stagger(10)}>All topics →</Link>
+              <Link href="/topics" className="btn mega-item mt-6" style={stagger(10)}>All topics</Link>
             </div>
             <div>
               <p className="label mega-item" style={stagger(2)}>Latest writing</p>
@@ -194,7 +194,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
                   </li>
                 ))}
               </ul>
-              <Link href="/blog" className="btn-primary mega-item mt-6" style={stagger(7)}>All writing ↵</Link>
+              <Link href="/blog" className="btn-primary mega-item mt-6" style={stagger(7)}>All writing</Link>
             </div>
           </div>
         </div>
@@ -227,14 +227,14 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
       {/* ---------- mobile: full-screen menu ---------- */}
       <div id="menu-mobile" className="mobile-menu lg:hidden" data-open={mobile} inert={!mobile}>
         <nav aria-label="Mobile" className="container-site pb-16 pt-6">
-          <Link href="/blog" className="btn-primary mega-item w-full" style={stagger(0)}>All writing ↵</Link>
+          <Link href="/blog" className="btn-primary mega-item w-full" style={stagger(0)}>All writing</Link>
 
           <p className="label mega-item mt-8" style={stagger(1)}>Main topics</p>
           <ul className="mt-3 border-t border-hairline">
             {pillarKeys.map((k, i) => (
               <li key={k} className="mega-item border-b border-hairline" style={stagger(i + 2)}>
                 <Link href={`/category/${k}`} className="flex items-center justify-between py-4 font-mono text-base uppercase tracking-[0.08em] text-ink active:text-accent">
-                  {categories[k].label} <span className="text-accent" aria-hidden="true">→</span>
+                  {categories[k].label}
                 </Link>
               </li>
             ))}
@@ -248,7 +248,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
               </li>
             ))}
             <li className="mega-item bg-ground" style={stagger(15)}>
-              <Link href="/topics" className="block px-3 py-3 font-mono text-[11px] uppercase tracking-[0.12em] text-accent">All topics →</Link>
+              <Link href="/topics" className="block px-3 py-3 font-mono text-[11px] uppercase tracking-[0.12em] text-accent">All topics</Link>
             </li>
           </ul>
 
@@ -276,7 +276,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
           <div className="mega-item mt-8 flex flex-wrap items-center justify-between gap-4" style={stagger(20)}>
             <SocialLinks />
             <p className="text-sm text-muted">
-              Services at <a href={site.company.url} className="font-mono font-bold uppercase tracking-[0.06em] text-ink">stacknothing.com ↗</a>
+              Services at <a href={site.company.url} target="_blank" rel="noopener" className="font-mono font-bold uppercase tracking-[0.06em] text-ink">stacknothing.com ↗</a>
             </p>
           </div>
         </nav>

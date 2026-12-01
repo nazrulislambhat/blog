@@ -17,7 +17,7 @@ const reasons = [
   },
   {
     title: "Suggest a topic",
-    body: "A cache that won't hit, a Core Web Vitals metric that won't move, an architecture question you keep running into. Real problems make the best write-ups.",
+    body: "A cache that won't hit, a Core Web Vitals metric that won't move, an architecture question you keep running into. Problems you hit at work make the best write-ups.",
     cta: "Send an idea",
   },
   {

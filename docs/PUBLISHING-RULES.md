@@ -15,7 +15,7 @@ The bot (StackNothing Desk) follows these rules. The drafting prompts include th
 8. Client names, URLs, screenshots and anything under NDA are removed before drafting. Anonymise as "a SaaS dashboard", "a React app".
 9. Release and feature articles link the official changelog, RFC or docs for every claim.
 10. Code samples must be correct for the versions named in the article. Prefer small, runnable examples.
-11. A draft only reaches the owner if the site builds, has no broken internal links, and passes the existing checks.
+11. A draft only reaches the owner if the site builds, has no broken internal links, and passes the design and copy check (docs/DESIGN-RULES.md), for the article and its social posts.
 
 ## Social
 12. Posts go only to the @stacknothing accounts, and only with the article they belong to.

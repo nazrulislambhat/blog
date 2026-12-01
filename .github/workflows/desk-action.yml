@@ -199,7 +199,7 @@ jobs:
           git config user.name "StackNothing Desk"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "web/content/posts/$slug.mdx" "web/public/images/posts/$slug.png" "desk/drafts/$slug.json"
           git commit -qm "Revise: $(echo "$INSTRUCTIONS" | head -c 60)" && git remote set-url origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"; git push -q origin HEAD
-          url=$(desk/preview.sh "draft-$PR" | tail -1)
+          url=$(desk/preview.sh "draft-$PR" "$slug" | tail -1)
           node desk/notify.mjs "$slug" "$PR" "$url" revised
 
       - name: Tell the owner if it failed

@@ -3,10 +3,13 @@ import type { ReactNode } from "react";
 /** A highlighted note inside a post. tone: note | warning | result. */
 export function Callout({ tone = "note", title, children }: { tone?: "note" | "warning" | "result"; title?: string; children: ReactNode }) {
   const label = title ?? { note: "Note", warning: "Watch out", result: "Result" }[tone];
-  const edge = { note: "border-l-accent", warning: "border-l-brand-red", result: "border-l-brand-green" }[tone];
+  const mark = { note: "bg-enter", warning: "bg-brand-red", result: "bg-brand-green" }[tone];
   return (
-    <aside className={`not-prose my-8 border border-hairline border-l-4 ${edge} bg-surface px-5 py-4`}>
-      <p className="label">{label}</p>
+    <aside className="not-prose my-8 border border-hairline bg-surface px-5 py-4">
+      <p className="label flex items-center gap-2">
+        <span aria-hidden="true" className={`inline-block h-2 w-2 ${mark}`} />
+        {label}
+      </p>
       <div className="mt-2 text-[17px] leading-relaxed text-ink [&>p+p]:mt-3">{children}</div>
     </aside>
   );
@@ -19,8 +22,7 @@ export function Metric({ label, before, after, note }: { label: string; before?:
       <p className="label">{label}</p>
       <p className="mt-3 flex flex-wrap items-baseline gap-x-3 font-mono">
         {before && <span className="text-lg text-muted line-through">{before}</span>}
-        {before && <span className="text-muted" aria-hidden="true">→</span>}
-        {before && <span className="sr-only">to</span>}
+        {before && <span className="text-muted">to</span>}
         <span className="text-3xl text-ink">{after}</span>
       </p>
       {note && <p className="mt-2 text-sm text-muted">{note}</p>}

@@ -128,7 +128,7 @@ jobs:
           git remote set-url origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"; git push -q origin "$branch"
           pr=$(gh pr create --base main --head "$branch" --title "Draft: $(jq -r .title desk/drafts/$slug.json)" \
             --body "Drafted by StackNothing Desk. Approve or change it from Telegram. Source: $(jq -r .source desk/drafts/$slug.json)" | grep -oE '[0-9]+$')
-          url=$(desk/preview.sh "draft-$pr" | tail -1)
+          url=$(desk/preview.sh "draft-$pr" "$slug" | tail -1)
           echo "pr=$pr" >> "$GITHUB_OUTPUT"; echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Draft #$pr: $url/blog/$slug" >> "$GITHUB_STEP_SUMMARY"
 

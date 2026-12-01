@@ -25,8 +25,8 @@ export default function PostCard({ post, featured = false, headingLevel = 3 }: {
         </div>
       )}
       <div className={`flex flex-1 flex-col p-5 pb-6 ${featured ? "md:justify-center md:p-8" : ""}`}>
-        <p className="label">
-          <time dateTime={post.date}>{formatDate(post.date)}</time> <span aria-hidden="true">·</span> <span className="text-accent">{post.categoryLabel}</span>
+        <p className="label flex flex-wrap gap-x-4">
+          <time dateTime={post.date}>{formatDate(post.date)}</time> <span className="text-accent">{post.categoryLabel}</span>
         </p>
         <H className={`mt-3 font-medium leading-snug tracking-tight text-ink group-hover:text-accent ${featured ? "text-2xl md:text-3xl" : "text-lg"}`}>
           <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0 focus-visible:outline-none">
@@ -34,7 +34,7 @@ export default function PostCard({ post, featured = false, headingLevel = 3 }: {
           </Link>
         </H>
         <p className={`mt-2 text-muted ${featured ? "" : "line-clamp-3 text-sm"}`}>{post.description}</p>
-        <p className="label mt-auto pt-5">By StackNothing <span aria-hidden="true">·</span> {post.readingMinutes} min read</p>
+        <p className="label mt-auto flex flex-wrap gap-x-4 pt-5"><span>By StackNothing</span> <span>{post.readingMinutes} min read</span></p>
       </div>
     </article>
   );
