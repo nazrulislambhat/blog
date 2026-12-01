@@ -40,10 +40,10 @@ jobs:
 
       - name: Check the export
         run: |
-          test -f out/index.html
+          test -f out/blog.html
           test -f out/404.html
-          test -f out/sitemap.xml
-          test -f out/rss.xml
+          test -f out/blog/sitemap.xml
+          test -f out/blog/rss.xml
           node scripts/check-links.mjs
 
       - name: Create the Pages project (first run only)
