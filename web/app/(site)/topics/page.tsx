@@ -6,20 +6,20 @@ import { categories, pillarKeys, topicKeys, type CategoryKey } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: "All topics",
-  description: "Every FossNoobs how-to section: command line, fixes, switching to Linux, apps, homelab and more.",
+  description: "Every topic on the StackNothing blog: case studies, performance, caching, WordPress, Drupal, Next.js and frontend architecture.",
   alternates: { canonical: "/topics" },
 };
 
 function count(k: CategoryKey, all: ReturnType<typeof getAllPosts>) {
   const n = all.filter((p) => p.category === k).length;
-  return n === 0 ? "coming soon" : `${n} how-to${n === 1 ? "" : "s"}`;
+  return n === 0 ? "coming soon" : `${n} article${n === 1 ? "" : "s"}`;
 }
 
 export default function TopicsPage() {
   const all = getAllPosts();
   return (
     <>
-      <PageHeader eyebrow="$ ls ~/topics" title="All topics" intro="Every section is how-to first, and every command in it was tested before it was published." />
+      <PageHeader eyebrow="// Topics" title="All topics" intro="Three kinds of writing, across the stacks we work in every day." />
       <div className="container-site pt-12">
         <h2 className="label">Start here</h2>
         <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

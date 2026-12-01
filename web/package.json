@@ -1,16 +1,16 @@
 {
-  "name": "fossnoobs",
+  "name": "stacknothing-blog",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "prebuild": "node scripts/sync-sanity.mjs"
+    "lint": "next lint"
   },
   "dependencies": {
-    "@sanity/client": "^8.17.0",
+    "@fontsource/space-mono": "^5.3.0",
+    "@mdx-js/mdx": "^3.1.1",
     "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
     "next": "^16.4.6",

@@ -2,7 +2,21 @@ import Link from "next/link";
 import PostCard from "@/components/PostCard";
 import { getAllPosts, getAllTags, toMeta } from "@/lib/posts";
 import { navLabel, pillarKeys, site } from "@/lib/site";
-import NewsletterSignup from "@/components/NewsletterSignup";
+
+const roadmap = [
+  {
+    title: "MDX documentation pipelines",
+    body: "How we write, version and ship technical docs as MDX next to the code: components, code highlighting and checks in CI.",
+  },
+  {
+    title: "WooCommerce & Drupal cache diagnostics",
+    body: "Breakdowns of real cache misses: page cache, object cache, CDN and the cookies and headers that quietly bypass them.",
+  },
+  {
+    title: "Frontend architecture at scale",
+    body: "Component systems, rendering strategies and build setups that keep large frontends fast as they grow.",
+  },
+];
 
 export default function Home() {
   const posts = getAllPosts().map(toMeta);
@@ -14,9 +28,9 @@ export default function Home() {
       <section className="relative overflow-hidden border-b border-hairline">
         <div className="bg-grid absolute inset-0 hidden md:block [mask-image:linear-gradient(to_right,transparent_35%,black_90%)]" aria-hidden="true" />
         <div className="container-site relative py-16 md:py-24">
-          <p className="label text-accent">Tested Linux how-tos</p>
-          <h1 className="mt-5 max-w-5xl font-mono text-4xl font-normal uppercase leading-[1.08] tracking-[0.03em] text-ink sm:text-5xl md:text-7xl">
-            Type the command. <span className="text-accent">Hit Enter.</span> It works.
+          <p className="label text-accent">Phase 02 // Knowledge sharing</p>
+          <h1 className="mt-5 max-w-5xl font-mono text-4xl font-bold uppercase leading-[1.05] tracking-[0.01em] text-ink sm:text-5xl md:text-7xl">
+            How fast sites <span className="text-accent">actually</span> get built.
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-muted">{site.description}</p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -26,7 +40,7 @@ export default function Home() {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 5v7a3 3 0 0 1-3 3H5" /><path d="m9 11-4 4 4 4" /></svg>
               </Link>
             )}
-            <Link href="/blog" className="btn py-3">Browse all how-tos</Link>
+            <Link href="/blog" className="btn py-3">Browse all writing</Link>
           </div>
           <ul className="mt-12 flex flex-wrap border-l border-t border-hairline" aria-label="Browse topics">
             {pillarKeys.map((k) => (
@@ -65,6 +79,19 @@ export default function Home() {
 
         {!featured && <p className="py-20 text-center text-muted">First articles are on the way.</p>}
 
+        <section aria-labelledby="roadmap-heading" className="pt-16">
+          <h2 id="roadmap-heading" className="mb-5 label">On the roadmap</h2>
+          <ul className="grid-cells md:grid-cols-3">
+            {roadmap.map((r) => (
+              <li key={r.title} className="card-flat p-6">
+                <p className="label text-accent">⏳ In progress</p>
+                <h3 className="mt-3 font-mono text-lg font-bold uppercase leading-snug tracking-[0.02em] text-ink">{r.title}</h3>
+                <p className="mt-3 text-sm text-muted">{r.body}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {tags.length > 0 && (
           <section aria-labelledby="tags-heading" className="pt-16">
             <h2 id="tags-heading" className="mb-4 label">Popular tags</h2>
@@ -79,9 +106,6 @@ export default function Home() {
             </ul>
           </section>
         )}
-      </div>
-      <div className="container-site mt-16">
-        <NewsletterSignup />
       </div>
     </>
   );

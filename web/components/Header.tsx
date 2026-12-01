@@ -12,12 +12,10 @@ export type MenuPost = { slug: string; title: string; categoryLabel: string; rea
 type PanelId = "howtos" | "company" | null;
 
 const pages = [
-  { href: "/about", label: "About", note: "Who runs FossNoobs and how" },
-  { href: "/stack", label: "How it's built", note: "The tech stack, in detail" },
-  { href: "/changelog", label: "Changelog", note: "What changed, and when" },
-  { href: "/newsletter", label: "Newsletter", note: "One email a week + cheat sheet" },
-  { href: "/advertise", label: "Advertise", note: "Rates and formats" },
-  { href: "/contact", label: "Contact", note: "Corrections, tips, partners" },
+  { href: "/about", label: "About", note: "What this blog covers and who writes it" },
+  { href: "/topics", label: "Topics", note: "Every subject, in one place" },
+  { href: "/changelog", label: "Changelog", note: "What changed on the blog" },
+  { href: "/contact", label: "Contact", note: "Corrections, questions, projects" },
 ];
 
 const navBtn =
@@ -78,7 +76,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
 
   const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const howtosActive = pathname.startsWith("/category") || pathname.startsWith("/blog") || pathname === "/topics";
-  const companyActive = pages.some((p) => active(p.href)) && !active("/newsletter");
+  const companyActive = pages.some((p) => active(p.href));
 
   return (
     <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-40">
@@ -102,18 +100,18 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
                   onClick={toggle("howtos")}
                   className={`${navBtn} ${panel === "howtos" || howtosActive ? "text-accent" : "text-muted hover:text-ink"}`}
                 >
-                  How-tos <Chevron open={panel === "howtos"} />
+                  Writing <Chevron open={panel === "howtos"} />
                 </button>
               </li>
               <li className="border-r border-hairline">
-                <Link href="/newsletter" className={`${navBtn} ${active("/newsletter") ? "text-accent" : "text-muted hover:text-ink"}`} aria-current={active("/newsletter") ? "page" : undefined}>
-                  Newsletter
+                <Link href="/category/case-studies" className={`${navBtn} ${active("/category/case-studies") ? "text-accent" : "text-muted hover:text-ink"}`} aria-current={active("/category/case-studies") ? "page" : undefined}>
+                  Case studies
                 </Link>
               </li>
               <li className="border-r border-hairline">
-                <Link href="/advertise" className={`${navBtn} ${active("/advertise") ? "text-accent" : "text-muted hover:text-ink"}`} aria-current={active("/advertise") ? "page" : undefined}>
-                  Advertise
-                </Link>
+                <a href={site.company.url} target="_blank" rel="noopener" className={`${navBtn} text-muted hover:text-ink`}>
+                  Services <span aria-hidden="true">↗</span>
+                </a>
               </li>
               <li className="border-r border-hairline">
                 <button
@@ -154,7 +152,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
           </div>
         </div>
 
-        {/* ---------- desktop: How-tos mega panel ---------- */}
+        {/* ---------- desktop: Writing mega panel ---------- */}
         <div id="menu-howtos" className="mega hidden lg:block" data-open={panel === "howtos"} inert={panel !== "howtos"}>
           <div className="container-site grid grid-cols-[1.35fr_1fr_1fr] gap-10 py-10">
             <div>
@@ -184,7 +182,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
               <Link href="/topics" className="btn mega-item mt-6" style={stagger(10)}>All topics →</Link>
             </div>
             <div>
-              <p className="label mega-item" style={stagger(2)}>Latest how-tos</p>
+              <p className="label mega-item" style={stagger(2)}>Latest writing</p>
               <ul className="mt-4 grid gap-3">
                 {latest.map((p, i) => (
                   <li key={p.slug} className="mega-item" style={stagger(i + 3)}>
@@ -196,7 +194,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
                   </li>
                 ))}
               </ul>
-              <Link href="/blog" className="btn-primary mega-item mt-6" style={stagger(7)}>All how-tos ↵</Link>
+              <Link href="/blog" className="btn-primary mega-item mt-6" style={stagger(7)}>All writing ↵</Link>
             </div>
           </div>
         </div>
@@ -204,7 +202,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
         {/* ---------- desktop: About / company panel ---------- */}
         <div id="menu-company" className="mega hidden lg:block" data-open={panel === "company"} inert={panel !== "company"}>
           <div className="container-site grid grid-cols-[2fr_1fr] gap-10 py-10">
-            <ul className="grid grid-cols-3 gap-px border border-hairline bg-hairline">
+            <ul className="grid grid-cols-2 gap-px border border-hairline bg-hairline">
               {pages.map((p, i) => (
                 <li key={p.href} className="mega-item bg-ground" style={stagger(i)}>
                   <Link href={p.href} className="group block h-full px-5 py-5 transition-colors hover:bg-surface" aria-current={active(p.href) ? "page" : undefined}>
@@ -215,13 +213,12 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
               ))}
             </ul>
             <div className="mega-item" style={stagger(4)}>
-              <p className="label">Follow @fossnoobs</p>
+              <p className="label">Follow @stacknothing</p>
               <SocialLinks className="mt-4" />
               <a href={site.company.url} target="_blank" rel="noopener" className="group mt-6 block border border-hairline p-4 transition-colors hover:border-accent">
-                <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-muted">A product of</span>
-                <span className="mt-1 block font-mono text-lg font-bold uppercase tracking-[0.06em] text-ink group-hover:text-accent">[ StackNothing ]</span>
+                <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-muted">Need this done for your site?</span>
+                <span className="mt-1 block font-mono text-lg font-bold uppercase tracking-[0.06em] text-ink group-hover:text-accent">stacknothing.com ↗</span>
               </a>
-              <a href={`mailto:${site.email}`} className="label mt-4 block hover:text-accent">{site.email}</a>
             </div>
           </div>
         </div>
@@ -230,7 +227,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
       {/* ---------- mobile: full-screen menu ---------- */}
       <div id="menu-mobile" className="mobile-menu lg:hidden" data-open={mobile} inert={!mobile}>
         <nav aria-label="Mobile" className="container-site pb-16 pt-6">
-          <Link href="/blog" className="btn-primary mega-item w-full" style={stagger(0)}>All how-tos ↵</Link>
+          <Link href="/blog" className="btn-primary mega-item w-full" style={stagger(0)}>All writing ↵</Link>
 
           <p className="label mega-item mt-8" style={stagger(1)}>Main topics</p>
           <ul className="mt-3 border-t border-hairline">
@@ -267,7 +264,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
             ))}
           </ul>
 
-          <p className="label mega-item mt-8" style={stagger(14)}>FOSSNOOBS</p>
+          <p className="label mega-item mt-8" style={stagger(14)}>Blog</p>
           <ul className="mt-3 grid grid-cols-2 gap-px border border-hairline bg-hairline">
             {pages.map((p, i) => (
               <li key={p.href} className="mega-item bg-ground" style={stagger(i + 15)}>
@@ -279,7 +276,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
           <div className="mega-item mt-8 flex flex-wrap items-center justify-between gap-4" style={stagger(20)}>
             <SocialLinks />
             <p className="text-sm text-muted">
-              A product of <a href={site.company.url} className="font-mono font-bold uppercase tracking-[0.06em] text-ink">[ StackNothing ]</a>
+              Services at <a href={site.company.url} className="font-mono font-bold uppercase tracking-[0.06em] text-ink">stacknothing.com ↗</a>
             </p>
           </div>
         </nav>

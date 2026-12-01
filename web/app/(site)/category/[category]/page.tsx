@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!c) return {};
   const posts = getAllPosts().filter((p) => p.category === key);
   return {
-    title: `${c.label}: Linux how-tos`,
+    title: c.label,
     description: c.blurb,
     alternates: { canonical: `/category/${key}` },
     // Thin category pages stay out of the index until they have real content.
@@ -40,20 +40,12 @@ export default async function CategoryPage({ params }: Props) {
         {posts.length ? (
           <div className="grid-cells sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{posts.map((p) => <PostCard key={p.slug} post={p} headingLevel={2} />)}</div>
         ) : (
-          <p className="card-flat px-6 py-10 text-center font-mono text-muted">ls: no how-tos here yet. The first ones are being tested.</p>
+          <p className="card-flat px-6 py-10 text-center font-mono text-muted">Nothing published here yet. The first write-ups are in progress.</p>
         )}
 
-        <section aria-labelledby="asks" className="mt-16">
-          <h2 id="asks" className="label">Questions this section answers</h2>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-            {c.asks.map((q) => (
-              <li key={q} className="card-flat px-4 py-3 font-mono text-sm text-ink">{q}</li>
-            ))}
-          </ul>
-        </section>
 
         <nav aria-labelledby="more" className="mt-16">
-          <h2 id="more" className="label">More how-tos</h2>
+          <h2 id="more" className="label">More topics</h2>
           <ul className="mt-4 flex flex-wrap gap-3">
             {otherPillars.map((k) => (
               <li key={k}><Link href={`/category/${k}`} className="btn">{navLabel(k)}</Link></li>

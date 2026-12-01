@@ -34,7 +34,7 @@ export default function PostCard({ post, featured = false, headingLevel = 3 }: {
           </Link>
         </H>
         <p className={`mt-2 text-muted ${featured ? "" : "line-clamp-3 text-sm"}`}>{post.description}</p>
-        <p className="label mt-auto pt-5">By FossNoobs <span aria-hidden="true">·</span> {post.readingMinutes} min read</p>
+        <p className="label mt-auto pt-5">By StackNothing <span aria-hidden="true">·</span> {post.readingMinutes} min read</p>
       </div>
     </article>
   );

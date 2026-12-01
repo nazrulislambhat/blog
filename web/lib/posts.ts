@@ -22,7 +22,7 @@ export type PostMeta = {
   thumbnail: string | null;
   thumbnailAlt: string;
   readingMinutes: number;
-  /** System the commands were run on, e.g. "Ubuntu 24.04.5 LTS". Shown as a badge; omit if not tested. */
+  /** Where the numbers were measured, e.g. "WordPress 6.8 · Redis 7 · PHP 8.3". Shown as a badge; omit if none. */
   testedOn: string | null;
 };
 
@@ -52,13 +52,13 @@ function readPost(file: string): Post | null {
   const { data, content } = matter(raw);
   if (data.draft && process.env.NODE_ENV === "production") return null;
   const slug = file.replace(/\.(mdx?|mdoc)$/, "");
-  const category = (data.category in categories ? data.category : "command-line") as CategoryKey;
+  const category = (data.category in categories ? data.category : "case-studies") as CategoryKey;
   return {
     slug,
     title: data.title,
     description: data.description ?? "",
     date: new Date(data.date).toISOString().slice(0, 10),
-    author: !data.author || /^fossnoobs$/i.test(data.author) ? site.author : data.author,
+    author: data.author || site.author,
     testedOn: data.testedOn ?? null,
     category,
     categoryLabel: categories[category].label,

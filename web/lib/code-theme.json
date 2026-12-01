@@ -1,9 +1,9 @@
 {
-  "name": "fossnoobs",
+  "name": "stacknothing",
   "type": "dark",
   "colors": {
-    "editor.background": "#0D0106",
-    "editor.foreground": "#FBFBFF"
+    "editor.background": "#0A0A0A",
+    "editor.foreground": "#FFFFFF"
   },
   "tokenColors": [
     {
@@ -12,7 +12,7 @@
         "punctuation.definition.comment"
       ],
       "settings": {
-        "foreground": "#657ED4",
+        "foreground": "#919191",
         "fontStyle": "italic"
       }
     },
@@ -27,7 +27,7 @@
         "entity.name.command"
       ],
       "settings": {
-        "foreground": "#FF331F"
+        "foreground": "#9A8DE0"
       }
     },
     {
@@ -40,7 +40,7 @@
         "constant.language"
       ],
       "settings": {
-        "foreground": "#657ED4"
+        "foreground": "#B2D12E"
       }
     },
     {
@@ -52,7 +52,7 @@
         "source"
       ],
       "settings": {
-        "foreground": "#FBFBFF"
+        "foreground": "#FFFFFF"
       }
     }
   ]

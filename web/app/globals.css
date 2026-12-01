@@ -5,7 +5,7 @@
 
 @theme inline {
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "DejaVu Sans Mono", monospace;
+  --font-mono: var(--font-plex-mono), ui-monospace, "DejaVu Sans Mono", monospace; /* Space Mono */
   --color-ground: var(--fn-ground);
   --color-surface: var(--fn-surface);
   --color-ink: var(--fn-ink);
@@ -14,46 +14,51 @@
   --color-key-face: var(--fn-key-face);
   --color-key-edge: var(--fn-key-edge);
   --color-key-shadow: var(--fn-key-shadow);
-  /* "enter" = the brand action colour (orange since Dec 2026); names kept so class names stay stable */
-  --color-enter: #ff331f;
-  --color-enter-deep: #ff331f;
-  --color-enter-shadow: #ff331f;
+  /* "enter" = the brand action colour: StackNothing blue, always with white text (11.9:1). Name kept from the
+     original theme so class names stay stable. */
+  --color-enter: #1f01b9;
+  --color-enter-deep: #1f01b9;
+  --color-enter-shadow: #1f01b9;
   --color-accent: var(--fn-accent);
   --color-old-red: var(--fn-old-red);
   --color-warning: var(--fn-warning);
   --color-info: var(--fn-info);
   --color-terminal: var(--fn-terminal);
-  --color-terminal-bar: #3626a7;
-  --color-terminal-text: #fbfbff;
-  --color-black: #0d0106;
-  --color-white: #fbfbff;
-  --color-brand-blue: #3626a7;
-  --color-brand-lblue: #657ed4;
+  --color-terminal-bar: #1f01b9;
+  --color-terminal-text: #ffffff;
+  --color-black: #0a0a0a;
+  --color-white: #ffffff;
+  --color-brand-blue: #1f01b9;
+  --color-brand-lblue: #9a8de0;
+  --color-brand-red: #db4a2b;
+  --color-brand-green: #b2d12e;
+  --color-brand-third: #3d155f;
   --radius-key: 0px;
 }
 
-/* Brand palette (only these five): blue #3626A7, black #0D0106, light blue #657ED4, orange #FF331F, white #FBFBFF.
-   Dark (the default) = black ground; light = white ground. Contrast: white/black 19.9, light blue/black 5.4,
-   orange/black 5.6, blue/white 10.2. Orange is never text on white (3.5:1); it is a fill with black text. */
+/* StackNothing palette: blue #1F01B9, near-black #0A0A0A, white #FFFFFF, plus the site accents red #DB4A2B,
+   green #B2D12E and purple #3D155F. Dark (the default) = near-black ground.
+   Contrast: white/black 19.8, blue/white 11.9, blue tint #9A8DE0 on black 6.8, green on black 11.4.
+   Blue is never text on black (1.7:1): on dark, accent text uses the tint; blue itself is a fill with white text. */
 :root {
-  --fn-ground: #fbfbff; --fn-surface: color-mix(in srgb, #657ed4 8%, #fbfbff); --fn-ink: #0d0106; --fn-muted: #3626a7;
-  --fn-hairline: color-mix(in srgb, #657ed4 45%, #fbfbff); --fn-key-face: #fbfbff; --fn-key-edge: #657ed4; --fn-key-shadow: #657ed4;
-  --fn-accent: #3626a7; --fn-old-red: #3626a7; --fn-warning: #3626a7; --fn-info: #3626a7;
-  --fn-terminal: #0d0106;
+  --fn-ground: #ffffff; --fn-surface: color-mix(in srgb, #1f01b9 4%, #ffffff); --fn-ink: #0a0a0a; --fn-muted: #676767;
+  --fn-hairline: color-mix(in srgb, #0a0a0a 14%, #ffffff); --fn-key-face: #ffffff; --fn-key-edge: color-mix(in srgb, #0a0a0a 30%, #ffffff); --fn-key-shadow: #0a0a0a;
+  --fn-accent: #1f01b9; --fn-old-red: #676767; --fn-warning: #db4a2b; --fn-info: #1f01b9;
+  --fn-terminal: #0a0a0a;
   color-scheme: light;
 }
 .dark {
-  --fn-ground: #0d0106; --fn-surface: color-mix(in srgb, #3626a7 14%, #0d0106); --fn-ink: #fbfbff; --fn-muted: #657ed4;
-  --fn-hairline: color-mix(in srgb, #3626a7 70%, #0d0106); --fn-key-face: #0d0106; --fn-key-edge: #3626a7; --fn-key-shadow: #0d0106;
-  --fn-accent: #ff331f; --fn-old-red: #657ed4; --fn-warning: #ff331f; --fn-info: #657ed4;
-  --fn-terminal: #0d0106;
+  --fn-ground: #0a0a0a; --fn-surface: color-mix(in srgb, #1f01b9 12%, #0a0a0a); --fn-ink: #ffffff; --fn-muted: #a2a2a2;
+  --fn-hairline: color-mix(in srgb, #ffffff 14%, #0a0a0a); --fn-key-face: #0a0a0a; --fn-key-edge: color-mix(in srgb, #ffffff 28%, #0a0a0a); --fn-key-shadow: #0a0a0a;
+  --fn-accent: #9a8de0; --fn-old-red: #a2a2a2; --fn-warning: #db4a2b; --fn-info: #9a8de0;
+  --fn-terminal: #0a0a0a;
   color-scheme: dark;
 }
 
 @layer base {
   html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
   body { @apply bg-ground font-sans text-ink antialiased; }
-  ::selection { background: rgb(101 126 212 / 0.4); }
+  ::selection { background: rgb(31 1 185 / 0.35); }
   /* Tailwind 4 dropped the pointer cursor on buttons; bring it back for everything clickable */
   a[href], button:not(:disabled), [role="button"], summary, label[for], select, input[type="checkbox"], input[type="radio"], input[type="submit"] { cursor: pointer; }
   :focus-visible { @apply rounded-sm outline-2 outline-offset-2 outline-enter; }
@@ -74,7 +79,7 @@
   .btn:hover { @apply border-accent text-accent; }
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 border border-enter bg-enter px-6 py-3 font-mono text-xs font-semibold
-      uppercase tracking-[0.16em] text-black transition-colors duration-150;
+      uppercase tracking-[0.16em] text-white transition-colors duration-150;
   }
   .btn-primary:hover { @apply border-ink bg-ink text-ground; }
 
