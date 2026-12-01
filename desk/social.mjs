@@ -69,11 +69,13 @@ const textFor = (service) =>
 // (LinkedIn's link preview isn't reliable). X uses the link card from the page's meta tags.
 async function imageUrl() {
   const u = `https://stacknothing.com/blog/images/posts/${slug}.png`;
-  const r = await fetch(u, { method: "HEAD" });
+  const r = await fetch(u); // GET: the Vercel rewrite doesn't answer HEAD
   if (!r.ok) throw new Error(`image not reachable (${r.status}) at ${u}`);
   return u;
 }
 const image = services.some((x) => x === "instagram" || x === "linkedin") ? await imageUrl().catch((e) => (console.error(e.message), null)) : null;
+const create = () => `mutation ($input: CreatePostInput!) {
+  createPost(input: $input) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }`;
 const extraFor = (service) => {
   if (!image || service === "twitter") return {};
   const assets = [{ image: { url: image, metadata: { altText: `${d.title}: article title card` } } }];
