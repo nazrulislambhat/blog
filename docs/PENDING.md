@@ -10,16 +10,13 @@ Last updated 30 Nov 2026. Step-by-step instructions for items 1–5 are in the s
 - Socials linked site-wide: Instagram, X and YouTube (@fossnoobs). Mega menu, About/Contact/Advertise (with rates)/Newsletter pages, /stack and /changelog.
 - CI quality gates: broken links, accessibility, SEO and performance on every PR; link check on every deploy.
 
-## Decision on hold: keep fossnoobs.com or move to fossnothing.com
-Waiting on traffic and backlink data. Bring these, then decide:
-- Google Search Console → Performance, last 16 months: total clicks and impressions, top pages, top queries (export).
-- Search Console → Links: top linking sites (export).
-- Ahrefs Webmaster Tools: Domain Rating, referring domains, top linked pages.
-- Cloudflare → Analytics (and Google Analytics if it was on the old site): visits in the last 30 days.
+## Decision: move to fossnothing.com (waiting on handles)
+Data (1 Dec 2026): Ahrefs DR 1.8, 921 linking sites (mostly low quality); GA Nov 2026 377 users, 9 s average
+engagement. Little to keep, so the plan is to move to **fossnothing.com** ("Build your stack with open source.
+Pay nothing."), keeping fossnoobs.com renewed as a permanent redirect (no Search Console change-of-address).
 
-Rule of thumb: meaningful search clicks or real editorial backlinks → keep fossnoobs.com.
-Little or no traffic and only self-made links → move to fossnothing.com (open-source stack positioning,
-"build your stack with open source, pay nothing") with permanent redirects from fossnoobs.com.
+Waiting on you: buy fossnothing.com and secure @fossnothing on Instagram, X, YouTube (plus GitHub, Reddit,
+LinkedIn, Threads/Bluesky if you can). Then Claude does the full rebrand: plan, site, logo, graphics, templates.
 
 ## Your to-do, in order
 1. **Delete the Sanity import token.** Sanity → API → Tokens → delete `github-import`; GitHub → Settings → Secrets → delete `SANITY_WRITE_TOKEN`. (Re-create both only when images are regenerated, then run *Deploy Sanity Studio* with "Replace post thumbnails".)
