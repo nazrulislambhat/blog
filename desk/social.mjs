@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 
 const slug = process.argv[2];
 const key = process.env.BUFFER_API_KEY;
-const services = (process.env.BUFFER_SERVICES || "twitter,linkedin").split(",").map((s) => s.trim());
+const services = (process.env.BUFFER_SERVICES || "twitter,linkedin,instagram").split(",").map((s) => s.trim());
 const d = JSON.parse(readFileSync(`desk/drafts/${slug}.json`, "utf8"));
 const url = `https://blog.stacknothing.com/blog/${slug}`;
 
@@ -40,14 +40,32 @@ for (const org of account.organizations) {
 }
 if (!channels.length) { console.log(`No ${services.join("/")} channels connected in Buffer; nothing posted.`); process.exit(0); }
 
-// 3. Post now. Text only plus the link, so each network shows the article's preview card.
-const textFor = (service) => (service === "twitter" ? `${d.x_post}\n\n${url}` : `${d.linkedin_post}\n\n${url}`);
+// 3. Post now. X and LinkedIn: text plus the link, so each network shows the article's preview card.
+//    Instagram: the thumbnail as an image post (Instagram captions can't hold clickable links).
+function instagramCaption() {
+  if (d.instagram_caption) return d.instagram_caption;
+  // Older drafts: the approved LinkedIn text, with the link line placed before the hashtags.
+  const lines = d.linkedin_post.trim().split("\n");
+  const tags = /^#/.test(lines.at(-1)) ? lines.pop() : "";
+  while (lines.length && !lines.at(-1).trim()) lines.pop();
+  return [...lines, "", "Full article: blog.stacknothing.com (link in bio)", ...(tags ? ["", tags] : [])].join("\n");
+}
+const textFor = (service) =>
+  service === "twitter" ? `${d.x_post}\n\n${url}` : service === "instagram" ? instagramCaption() : `${d.linkedin_post}\n\n${url}`;
+const image = `https://blog.stacknothing.com/images/posts/${slug}.png`;
+const extraFor = (service) =>
+  service === "instagram"
+    ? {
+        assets: [{ image: { url: image, metadata: { altText: `${d.title}: article title card` } } }],
+        metadata: { instagram: { type: "post", shouldShareToFeed: true } },
+      }
+    : {};
 const create = () => `mutation ($input: CreatePostInput!) {
   createPost(input: $input) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }`;
 
 const report = [];
 for (const c of channels) {
-  const base = { channelId: c.id, text: textFor(c.service), schedulingType: "automatic" };
+  const base = { channelId: c.id, text: textFor(c.service), schedulingType: "automatic", ...extraFor(c.service) };
   let res;
   try {
     res = await gql(create(), { input: { ...base, mode: "shareNow" } });
@@ -56,7 +74,7 @@ for (const c of channels) {
     res = await gql(create(), { input: { ...base, mode: "customScheduled", dueAt: new Date(Date.now() + 120000).toISOString() } });
   }
   const out = res.createPost;
-  const name = `${c.service === "twitter" ? "X" : "LinkedIn"} (${c.displayName || c.name})`;
+  const name = `${{ twitter: "X", linkedin: "LinkedIn", instagram: "Instagram" }[c.service]} (${c.displayName || c.name})`;
   report.push(out?.message ? `⚠️ ${name}: ${out.message}` : `✓ ${name}`);
 }
 console.log(report.join("\n"));

@@ -32,7 +32,8 @@ Then create desk/drafts/<slug>.json:
   "sources": ["<official URLs used>"],
   "used_notes": ["<inbox note ids used, if any>"],
   "x_post": "<one post under 270 characters: a concrete hook from the article + 3 to 5 relevant hashtags. Do not include a link; it is added on publish.>",
-  "linkedin_post": "<120–220 words, plain text, first line is the hook, short paragraphs, ends with 3 to 5 hashtags. No link; it is added on publish. No emojis-as-bullets, no engagement bait.>"
+  "linkedin_post": "<120–220 words, plain text, first line is the hook, short paragraphs, ends with 3 to 5 hashtags. No link; it is added on publish. No emojis-as-bullets, no engagement bait.>",
+  "instagram_caption": "<80–160 words, plain text, first line is the hook, short paragraphs, then the line 'Full article: blog.stacknothing.com (link in bio)', then 3 to 5 hashtags. Instagram shows the article's title card as the image.>"
 }
 
 Finally run: cd web && npm run build && node scripts/check-links.mjs

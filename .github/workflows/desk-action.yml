@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: publish | drop | revise | resend
+        description: publish | drop | revise | resend | social
         required: true
       pr:
         description: Pull request number of the draft
@@ -32,7 +32,7 @@ jobs:
     steps:
       - name: Validate
         run: |
-          [[ "$ACTION" =~ ^(publish|drop|revise|resend)$ ]] || { echo "::error::bad action"; exit 1; }
+          [[ "$ACTION" =~ ^(publish|drop|revise|resend|social)$ ]] || { echo "::error::bad action"; exit 1; }
           [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::bad pr"; exit 1; }
 
       - uses: actions/checkout@v4
@@ -57,6 +57,10 @@ jobs:
           (cd desk && npm install --no-audit --no-fund --silent --no-package-lock)
           desk/env.sh
           info=$(gh pr view "$PR" --json state,headRefName,title)
+          if [ "$ACTION" = social ]; then
+            [ "$(echo "$info" | jq -r .state)" = MERGED ] || { node desk/say.mjs "#$PR isn't published, so nothing was posted."; echo "stop=1" >> "$GITHUB_OUTPUT"; exit 0; }
+            b=$(echo "$info" | jq -r .headRefName); echo "slug=${b#draft/}" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           state=$(echo "$info" | jq -r .state); branch=$(echo "$info" | jq -r .headRefName)
           if [ "$state" != "OPEN" ] || [[ "$branch" != draft/* ]]; then
             node desk/say.mjs "Draft #$PR is not open any more ($state), so nothing was done."; echo "stop=1" >> "$GITHUB_OUTPUT"; exit 0
@@ -82,6 +86,18 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: node desk/notify.mjs "${{ steps.d.outputs.slug }}" "$PR" "https://draft-$PR.stacknothing-blog.pages.dev"
+
+      # ---------- social (post an already-published article; run by hand) ----------
+      - name: Social
+        if: steps.d.outputs.stop != '1' && inputs.action == 'social'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          report=$(node desk/social.mjs "${{ steps.d.outputs.slug }}" 2>&1) || true
+          node desk/say.mjs "📣 Social posts for #$PR:
+          $report"
 
       # ---------- drop ----------
       - name: Drop
