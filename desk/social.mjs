@@ -22,13 +22,20 @@ async function gql(query, variables = {}) {
 }
 
 // 1. Wait until the article is live, so the link preview card can be built.
-// Checked on the pages.dev address (same production deployment): the custom domain's bot protection
-// can challenge requests from CI servers.
-const liveCheck = `https://stacknothing-blog.pages.dev/blog/${slug}`;
+// Ask Cloudflare for the newest successful production deployment and check the article on that
+// deployment's own address (the custom domain can challenge CI servers; the pages.dev alias can be cached).
+async function isLive() {
+  const api = `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/pages/projects/stacknothing-blog/deployments?env=production&per_page=5`;
+  const j = await (await fetch(api, { headers: { authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` } })).json();
+  const dep = (j.result || []).find((x) => x.latest_stage?.name === "deploy" && x.latest_stage?.status === "success");
+  if (!dep) return "no finished deployment";
+  const r = await fetch(`${dep.url}/blog/${slug}`).catch((e) => ({ ok: false, status: e.message }));
+  return r.ok ? true : `${dep.url} → ${r.status}`;
+}
 for (let i = 0; i < 40; i++) {
-  const r = await fetch(liveCheck).catch((e) => ({ ok: false, status: e.message }));
-  console.error(`live check ${i + 1}: ${r.status}`);
-  if (r.ok) break;
+  const live = await isLive().catch((e) => e.message);
+  console.error(`live check ${i + 1}: ${live}`);
+  if (live === true) break;
   if (i === 39) { console.log(`Article not live after 10 minutes, nothing posted: ${url}`); process.exit(1); }
   await new Promise((res) => setTimeout(res, 15000));
 }
