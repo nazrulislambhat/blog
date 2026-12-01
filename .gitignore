@@ -1,12 +1,13 @@
-node_modules/
-.next/
-out/
-.env
-.env*.local
-*.tsbuildinfo
-next-env.d.ts
-__pycache__/
-.DS_Store
 
 # pipeline: renders are rebuilt each run; the published copies live in web/public/social/<week>/
+*.tsbuildinfo
+.DS_Store
+.desk/
+.env
+.env*.local
+.next/
+__pycache__/
+next-env.d.ts
+node_modules/
+out/
 pipeline/out/*/media/

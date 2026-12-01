@@ -1,0 +1,13 @@
+# StackNothing Desk: the Telegram side of the publishing bot.
+# Deployed by .github/workflows/bot-deploy.yml, which fills in the KV id and the secrets.
+name = "stacknothing-desk"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "DESK"
+id = "__KV_ID__"
+
+[vars]
+GITHUB_REPO = "nazrulislambhat/blog"
