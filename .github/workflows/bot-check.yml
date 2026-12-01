@@ -1,0 +1,54 @@
+# One-off health check for the publishing bot. Run by hand: Actions → Bot check → Run workflow.
+# Confirms the secrets exist, that the Telegram bot answers, and that the Claude (Pro) token works.
+# Never prints a secret. Sends your chat ID to you in Telegram, not to the log.
+name: Bot check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TG: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - name: Secrets exist
+        run: |
+          ok=1
+          [ -n "$TG" ] && echo "TELEGRAM_BOT_TOKEN: set" || { echo "::error::TELEGRAM_BOT_TOKEN is missing"; ok=0; }
+          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] && echo "CLAUDE_CODE_OAUTH_TOKEN: set" || { echo "::error::CLAUDE_CODE_OAUTH_TOKEN is missing"; ok=0; }
+          [ $ok = 1 ]
+
+      - name: Telegram bot answers
+        run: |
+          me=$(curl -sf "https://api.telegram.org/bot$TG/getMe") || { echo "::error::Telegram rejected the token (revoked or mistyped?)"; exit 1; }
+          echo "Bot: @$(echo "$me" | jq -r .result.username)" | tee -a "$GITHUB_STEP_SUMMARY"
+          ups=$(curl -sf "https://api.telegram.org/bot$TG/getUpdates")
+          chats=$(echo "$ups" | jq '[.result[] | (.message // .edited_message) | select(.chat.type=="private") | .chat.id] | unique')
+          n=$(echo "$chats" | jq length)
+          echo "Private chats that messaged the bot: $n" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$n" = 1 ]; then
+            id=$(echo "$chats" | jq -r '.[0]')
+            text="StackNothing Desk is connected ✅%0A%0AYour chat ID: $id%0A%0ASave it as a GitHub secret from your terminal:%0Agh secret set TELEGRAM_CHAT_ID -R nazrulislambhat/blog"
+            curl -sf "https://api.telegram.org/bot$TG/sendMessage" -d chat_id="$id" -d text="$text" >/dev/null
+            echo "Sent a confirmation to the chat." | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ "$n" = 0 ]; then
+            echo "::warning::Nobody has messaged the bot yet (or it was over 24 h ago). Send it 'hi' and run this again."
+          else
+            echo "::warning::More than one person has messaged the bot. Not sending anything; check who else found it."
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Claude (Pro token) answers
+        run: |
+          out=$(npx -y @anthropic-ai/claude-code -p "Reply with exactly: OK" 2>&1) || true
+          if echo "$out" | grep -q "OK"; then echo "Claude: OK" | tee -a "$GITHUB_STEP_SUMMARY"
+          else echo "::error::Claude did not answer. Output: $(echo "$out" | head -c 300)"; exit 1; fi
