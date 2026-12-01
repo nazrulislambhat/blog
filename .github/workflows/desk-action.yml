@@ -1,0 +1,136 @@
+# Runs what the owner tapped in Telegram: publish, drop or revise a draft.
+# Triggered only by the Worker (with BOT_GITHUB_TOKEN) or by hand.
+name: Desk action
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: publish | drop | revise
+        required: true
+      pr:
+        description: Pull request number of the draft
+        required: true
+      instructions:
+        description: What to change (revise only)
+        required: false
+
+concurrency:
+  group: desk
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  act:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+      ACTION: ${{ inputs.action }}
+      PR: ${{ inputs.pr }}
+    steps:
+      - name: Validate
+        run: |
+          [[ "$ACTION" =~ ^(publish|drop|revise)$ ]] || { echo "::error::bad action"; exit 1; }
+          [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::bad pr"; exit 1; }
+
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.BOT_GITHUB_TOKEN }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Load the draft
+        id: d
+        run: |
+          (cd desk && npm install --no-audit --no-fund --silent)
+          desk/env.sh
+          info=$(gh pr view "$PR" --json state,headRefName,title)
+          state=$(echo "$info" | jq -r .state); branch=$(echo "$info" | jq -r .headRefName)
+          if [ "$state" != "OPEN" ] || [[ "$branch" != draft/* ]]; then
+            node desk/say.mjs "Draft #$PR is not open any more ($state), so nothing was done."; echo "stop=1" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git checkout -q "$branch"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"; echo "slug=${branch#draft/}" >> "$GITHUB_OUTPUT"
+
+      - name: Paused?
+        if: steps.d.outputs.stop != '1' && inputs.action != 'drop'
+        run: |
+          node -e 'import("./desk/lib.mjs").then(async m=>{const s=await m.desk("/api/state"); if(s.paused){await m.say("⏸ Paused, so #'"$PR"' was not touched. Send /resume and tap again."); process.exit(1)}})'
+
+      # ---------- drop ----------
+      - name: Drop
+        if: steps.d.outputs.stop != '1' && inputs.action == 'drop'
+        run: |
+          gh pr close "$PR" --delete-branch --comment "Dropped from Telegram."
+          node desk/say.mjs "❌ Dropped #$PR. Nothing was published."
+
+      # ---------- publish ----------
+      - name: Publish
+        if: steps.d.outputs.stop != '1' && inputs.action == 'publish'
+        run: |
+          slug="${{ steps.d.outputs.slug }}"
+          git config user.name "StackNothing Desk"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          sed -i "s/^date: .*/date: $(date -u +%F)/" "web/content/posts/$slug.mdx"
+          git commit -qam "Set publish date" || true
+          git push -q origin HEAD
+          gh pr merge "$PR" --squash --delete-branch --subject "Publish: $(gh pr view "$PR" --json title -q .title | sed 's/^Draft: //')"
+          url="https://blog.stacknothing.com/blog/$slug"
+          node desk/say.mjs "✅ Published #$PR. It will be live in about 2 minutes:
+          $url
+
+          Social posts (copy them for now; automatic posting comes next):
+
+          X:
+          $(jq -r .x_post desk/drafts/$slug.json) $url
+
+          LinkedIn:
+          $(jq -r .linkedin_post desk/drafts/$slug.json)
+
+          $url"
+
+      # ---------- revise ----------
+      - name: Revise with Claude
+        if: steps.d.outputs.stop != '1' && inputs.action == 'revise'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          INSTRUCTIONS: ${{ inputs.instructions }}
+        run: |
+          slug="${{ steps.d.outputs.slug }}"
+          (cd web && npm ci --no-audit --no-fund)
+          mkdir -p .desk
+          python3 - "$slug" <<'PY'
+          import os, sys, datetime
+          p = open("desk/prompt-revise.md").read()
+          p = p.replace("{{TODAY}}", datetime.date.today().isoformat()).replace("{{SLUG}}", sys.argv[1])
+          p = p.replace("{{INSTRUCTIONS}}", os.environ["INSTRUCTIONS"].replace("</changes>", ""))
+          open(".desk/prompt.md", "w").write(p)
+          PY
+          npx -y @anthropic-ai/claude-code -p "$(cat .desk/prompt.md)" \
+            --max-turns 60 --permission-mode acceptEdits \
+            --allowedTools "Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash(cd:*),Bash(npm run build:*),Bash(node scripts/check-links.mjs:*),Bash(ls:*)" \
+            > .desk/claude.log 2>&1 || { tail -40 .desk/claude.log; exit 1; }
+          bad=$(git status --porcelain | awk '{print $2}' | grep -vE "^(web/content/posts/|web/public/images/posts/|desk/drafts/|\.desk/)" || true)
+          [ -z "$bad" ] || { echo "::error::Unexpected changes: $bad"; exit 1; }
+          (cd desk && npx playwright install --with-deps chromium >/dev/null)
+          node desk/thumbnail.mjs "$slug"
+          git config user.name "StackNothing Desk"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "web/content/posts/$slug.mdx" "web/public/images/posts/$slug.png" "desk/drafts/$slug.json"
+          git commit -qm "Revise: $(echo "$INSTRUCTIONS" | head -c 60)" && git push -q origin HEAD
+          url=$(desk/preview.sh "draft-$PR" | tail -1)
+          node desk/notify.mjs "$slug" "$PR" "$url" revised
+
+      - name: Tell the owner if it failed
+        if: failure()
+        run: |
+          node desk/say.mjs "⚠️ The $ACTION for #$PR failed. Details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" || true

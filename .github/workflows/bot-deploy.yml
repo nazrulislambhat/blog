@@ -1,0 +1,95 @@
+# Deploys the Telegram side of the publishing bot (bot/) to Cloudflare Workers
+# and points the Telegram webhook at it. Secrets are copied from GitHub into the
+# Worker here, so they never have to be typed into Cloudflare.
+name: Deploy bot
+
+on:
+  push:
+    branches: [main]
+    paths: ["bot/**", ".github/workflows/bot-deploy.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-bot
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: bot
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TG: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Required secrets exist
+        env:
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GHT: ${{ secrets.BOT_GITHUB_TOKEN }}
+        run: |
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID TG CHAT GHT; do
+            [ -n "${!v}" ] || { echo "::error::Secret for $v is missing"; exit 1; }
+          done
+
+      - name: workers.dev subdomain
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+          sub=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq -r '.result.subdomain // empty')
+          if [ -z "$sub" ]; then
+            sub=$(curl -s -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" \
+              --data '{"subdomain":"stacknothing"}' "$api" | jq -r '.result.subdomain // empty')
+          fi
+          [ -n "$sub" ] || { echo "::error::No workers.dev subdomain. Open Cloudflare → Workers & Pages once to create one, then re-run."; exit 1; }
+          echo "SUB=$sub" >> "$GITHUB_ENV"
+
+      - name: KV namespace
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces"
+          id=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api?per_page=100" | jq -r '.result[] | select(.title=="stacknothing-desk") | .id' | head -1)
+          if [ -z "$id" ]; then
+            id=$(curl -s -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" \
+              --data '{"title":"stacknothing-desk"}' "$api" | jq -r '.result.id // empty')
+          fi
+          [ -n "$id" ] || { echo "::error::Could not find or create the KV namespace (token needs Workers KV Storage: Edit)"; exit 1; }
+          sed -i "s/__KV_ID__/$id/" wrangler.toml
+
+      - name: Deploy worker
+        run: npx -y wrangler@4 deploy
+
+      - name: Worker secrets
+        env:
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GHT: ${{ secrets.BOT_GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$TG"   | npx -y wrangler@4 secret put TELEGRAM_BOT_TOKEN
+          printf '%s' "$CHAT" | npx -y wrangler@4 secret put TELEGRAM_CHAT_ID
+          printf '%s' "$GHT"  | npx -y wrangler@4 secret put BOT_GITHUB_TOKEN
+
+      - name: Point Telegram at the worker
+        run: |
+          url="https://stacknothing-desk.$SUB.workers.dev/telegram"
+          secret=$(printf 'hook:%s' "$TG" | sha256sum | cut -d' ' -f1)
+          curl -sf "https://api.telegram.org/bot$TG/setWebhook" \
+            --data-urlencode "url=$url" -d "secret_token=$secret" \
+            --data-urlencode 'allowed_updates=["message","edited_message","callback_query"]' -d drop_pending_updates=false | jq -c '{ok,description}'
+          curl -sf "https://api.telegram.org/bot$TG/setMyCommands" -H 'content-type: application/json' --data '{"commands":[
+            {"command":"inbox","description":"What is waiting"},
+            {"command":"draft","description":"Draft an article now"},
+            {"command":"status","description":"Paused or running"},
+            {"command":"pause","description":"Stop all drafting and posting"},
+            {"command":"resume","description":"Start again"},
+            {"command":"clear","description":"Empty the inbox"},
+            {"command":"help","description":"How this works"}]}' >/dev/null
+          echo "DESK_URL=https://stacknothing-desk.$SUB.workers.dev" >> "$GITHUB_STEP_SUMMARY"
+          curl -sf "https://api.telegram.org/bot$TG/getWebhookInfo" | jq -c '.result | {url, pending_update_count, last_error_message}'
