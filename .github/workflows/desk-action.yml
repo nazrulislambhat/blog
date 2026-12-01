@@ -105,6 +105,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
         run: |
           slug="${{ steps.d.outputs.slug }}"
           git config user.name "StackNothing Desk"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -113,10 +114,10 @@ jobs:
           git remote set-url origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"; git push -q origin HEAD
           gh pr merge "$PR" --squash --delete-branch --subject "Publish: $(gh pr view "$PR" --json title -q .title | sed 's/^Draft: //')"
           url="https://blog.stacknothing.com/blog/$slug"
-          node desk/say.mjs "✅ Published #$PR. It will be live in about 2 minutes:
-          $url
-
-          Social posts (copy them for now; automatic posting comes next):
+          node desk/say.mjs "✅ Published #$PR. Deploying now; social posts go out as soon as it's live.
+          $url"
+          if [ -z "$BUFFER_API_KEY" ]; then
+            node desk/say.mjs "Buffer isn't connected yet, so copy these by hand:
 
           X:
           $(jq -r .x_post desk/drafts/$slug.json) $url
@@ -125,6 +126,11 @@ jobs:
           $(jq -r .linkedin_post desk/drafts/$slug.json)
 
           $url"
+            exit 0
+          fi
+          report=$(node desk/social.mjs "$slug" 2>&1) || true
+          node desk/say.mjs "📣 Social posts for #$PR:
+          $report"
 
       # ---------- revise ----------
       - name: Revise with Claude
