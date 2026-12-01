@@ -55,6 +55,7 @@ def problems(tip: dict) -> list[str]:
         m = BANNED.search(val)
         if m:
             p.append(f"brand voice: '{m.group(0)}' in {field}")
-    if re.search(r"\bFossnoobs\b|\bFOSSNOOBS\b|FossNoobs", " ".join(str(v) for v in tip.values())):
-        p.append("name must be lowercase fossnoobs")
+    # Brand spelling: FossNoobs in sentences, FOSSNOOBS standalone, fossnoobs only in handles/URLs.
+    if re.search(r"\bFossnoobs\b|\bFOSSnoobs\b|\bFoss Noobs\b", " ".join(str(v) for v in tip.values())):
+        p.append("brand is written FossNoobs (or FOSSNOOBS standalone)")
     return p
