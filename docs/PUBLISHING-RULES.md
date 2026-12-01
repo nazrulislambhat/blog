@@ -1,4 +1,4 @@
-# Publishing rules — blog.stacknothing.com
+# Publishing rules — stacknothing.com/blog
 
 The bot (StackNothing Desk) follows these rules. The drafting prompts include this file, and the workflows enforce the parts that can be enforced in code.
 

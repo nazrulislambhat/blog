@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { withBase } from "@/lib/base";
 
 /** A highlighted note inside a post. tone: note | warning | result. */
 export function Callout({ tone = "note", title, children }: { tone?: "note" | "warning" | "result"; title?: string; children: ReactNode }) {
@@ -40,7 +41,7 @@ export function Figure({ src, alt, caption }: { src: string; alt: string; captio
   return (
     <figure className="not-prose my-8">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} loading="lazy" decoding="async" className="w-full border border-hairline" />
+      <img src={withBase(src)} alt={alt} loading="lazy" decoding="async" className="w-full border border-hairline" />
       {caption && <figcaption className="label mt-3">{caption}</figcaption>}
     </figure>
   );

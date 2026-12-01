@@ -1,7 +1,7 @@
-# Design & copy rules — StackNothing and blog.stacknothing.com
+# Design & copy rules — stacknothing.com and stacknothing.com/blog
 
 Twenty patterns that make a page look machine-made, and the rule that replaces each one.
-They apply to stacknothing.com, blog.stacknothing.com, and everything the publishing bot writes
+They apply to stacknothing.com (including /blog) and everything the publishing bot writes
 (articles and X / LinkedIn / Instagram posts).
 
 **How they're enforced**

@@ -138,7 +138,7 @@ jobs:
           git commit -qam "Set publish date" || true
           git remote set-url origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"; git push -q origin HEAD
           gh pr merge "$PR" --squash --delete-branch --subject "Publish: $(gh pr view "$PR" --json title -q .title | sed 's/^Draft: //')"
-          url="https://blog.stacknothing.com/blog/$slug"
+          url="https://stacknothing.com/blog/$slug"
           node desk/say.mjs "✅ Published #$PR. Deploying now; social posts go out as soon as it's live.
           $url"
           if [ -z "$BUFFER_API_KEY" ]; then

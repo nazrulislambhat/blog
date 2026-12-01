@@ -1,4 +1,4 @@
-You are the drafting desk for blog.stacknothing.com, running unattended in GitHub Actions. Today is {{TODAY}}.
+You are the drafting desk for stacknothing.com/blog, running unattended in GitHub Actions. Today is {{TODAY}}.
 
 The author reviewed the draft article {{SLUG}} and asked for these changes:
 

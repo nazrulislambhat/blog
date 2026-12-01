@@ -5,6 +5,15 @@ export type Change = { date: string; type: ChangeType; title: string; items: str
 /** Newest first. */
 export const changelog: Change[] = [
   {
+    date: "2026-12-02",
+    type: "infra",
+    title: "The blog moves to stacknothing.com/blog",
+    items: [
+      "Articles now live at stacknothing.com/blog/<article>, next to the rest of StackNothing.",
+      "Every old blog.stacknothing.com link redirects permanently to its new address.",
+    ],
+  },
+  {
     date: "2026-12-01",
     type: "launch",
     title: "blog.stacknothing.com goes live",

@@ -1,13 +1,17 @@
+# The site lives under /blog (stacknothing.com/blog). Paths here are as seen on stacknothing.com.
+/                     /blog                         302
+/blog/                /blog                         301
+/blog/blog            /blog/articles                301
+/blog/blog/*          /blog/:splat                  301
 # Old paths from the previous blog in this repo
-/feed      /rss.xml  301
-/feed/     /rss.xml  301
-/category/:cat/  /category/:cat  301
-/tag/:tag/       /tag/:tag       301
-/author/*        /about          301
-/newsletter      /               301
-/advertise       /contact        301
-/stack           /about          301
+/blog/feed            /blog/rss.xml                 301
+/blog/category/:cat/  /blog/category/:cat           301
+/blog/tag/:tag/       /blog/tag/:tag                301
+/blog/author/*        /blog/about                   301
+/blog/newsletter      /blog                         301
+/blog/advertise       /blog/contact                 301
+/blog/stack           /blog/about                   301
 # Retired topics (Dec 2026 refocus on languages & frameworks)
-/category/wordpress  /topics  301
-/category/drupal     /topics  301
-/category/caching    /category/performance  301
+/blog/category/wordpress  /blog/topics              301
+/blog/category/drupal     /blog/topics              301
+/blog/category/caching    /blog/category/performance 301

@@ -4,7 +4,7 @@ import { changelog, type ChangeType } from "@/lib/changelog";
 
 export const metadata: Metadata = {
   title: "Changelog",
-  description: "What changed on blog.stacknothing.com: launches, features, design updates and fixes, newest first.",
+  description: "What changed on stacknothing.com/blog: launches, features, design updates and fixes, newest first.",
   alternates: { canonical: "/changelog" },
 };
 

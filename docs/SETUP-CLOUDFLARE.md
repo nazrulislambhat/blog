@@ -1,32 +1,49 @@
-# Cloudflare setup
+# Cloudflare setup — stacknothing.com/blog
 
-## 1. GitHub secrets
+## How it fits together
 
-Repo → **Settings → Secrets and variables → Actions**. Keep (or add):
+```
+visitor ── stacknothing.com/blog/* ──► Worker "stacknothing-blog-proxy" (route, this repo: proxy/)
+                                          │  passes the path through unchanged
+                                          ▼
+                                 Pages project "stacknothing-blog" (web/, built under /blog)
+visitor ── stacknothing.com/*  ──────► your main stacknothing.com Worker (unchanged)
+visitor ── blog.stacknothing.com/* ──► Pages middleware (web/functions/_middleware.js) ── 301 ──► stacknothing.com/blog/*
+```
 
-- `CLOUDFLARE_API_TOKEN` — token with *Cloudflare Pages: Edit*
+A route on `stacknothing.com/blog*` is more specific than the main site's, so Cloudflare sends those requests to the proxy
+and everything else to the main site.
+
+## Secrets (GitHub → Settings → Secrets and variables → Actions)
+
+- `CLOUDFLARE_API_TOKEN` with:
+  - Account › Cloudflare Pages: Edit
+  - Account › Workers Scripts: Edit
+  - Account › Workers KV Storage: Edit
+  - Zone › Workers Routes: Edit — zone `stacknothing.com`
+  - Zone › Zone: Read — zone `stacknothing.com`
 - `CLOUDFLARE_ACCOUNT_ID`
 
-Delete the old `SANITY_*` secrets and the `KIT_FORM_ID` / `ADSENSE_*` variables; nothing uses them now.
+## Workflows
 
-## 2. First deploy
+| Workflow | What it does |
+| --- | --- |
+| Deploy site | On push to `main`: builds `web/` and deploys the Pages production site |
+| Preview branch | Manual, any branch except `main`: deploys a Pages preview (`https://<branch>.stacknothing-blog.pages.dev/blog`) |
+| Deploy blog proxy | Manual. Default: deploys `stacknothing-blog-proxy-test` to workers.dev only. With **attach_route**: deploys `stacknothing-blog-proxy` on `stacknothing.com/blog` and `stacknothing.com/blog/*` |
 
-**Actions → Deploy site → Run workflow.** The first run creates the `stacknothing-blog` Pages project and deploys to `stacknothing-blog.pages.dev`.
+## Keep in place
 
-## 3. Custom domain
+- The `blog.stacknothing.com` custom domain on the Pages project: it's what answers old links with redirects.
+- `fossnoobs.com` redirect rule, pointing at `https://stacknothing.com/blog`.
 
-Workers & Pages → `stacknothing-blog` → **Custom domains** → add `blog.stacknothing.com`. If stacknothing.com's DNS is on Cloudflare, the CNAME is created for you; otherwise add `CNAME blog → stacknothing-blog.pages.dev` at your DNS host.
+## Main site (stacknothing.com repo)
 
-## 4. Redirect fossnoobs.com
+- Link to `/blog` from the navigation and footer.
+- `robots.txt`: add `Sitemap: https://stacknothing.com/blog/sitemap.xml`.
+- Nothing on the main site should use paths under `/blog`; the proxy owns them.
 
-Keep fossnoobs.com renewed and on Cloudflare, then:
+## Search Console
 
-1. Workers & Pages → old `fossnoobs` project → **Custom domains** → remove `fossnoobs.com` and `www.fossnoobs.com`. Then delete the `fossnoobs` project.
-2. DNS for fossnoobs.com: add proxied (orange cloud) records `A @ 192.0.2.1` and `A www 192.0.2.1` (placeholder IP; the redirect rule answers before the request goes anywhere).
-3. fossnoobs.com → **Rules → Redirect Rules → Create rule** → *All incoming requests* → Dynamic → expression `concat("https://blog.stacknothing.com", http.request.uri.path)` → **301** → keep query string.
-
-Old article paths no longer exist, so they will land on the blog's 404 page, which links home and to search.
-
-## 5. Search Console
-
-Add `blog.stacknothing.com` (or the `stacknothing.com` Domain property) and submit `https://blog.stacknothing.com/sitemap.xml`. In the old fossnoobs.com property, use **Change of address** only if Google offers it for the new property; otherwise just leave the 301s in place.
+Use a Domain property for `stacknothing.com` (covers every subdomain and path) and submit
+`https://stacknothing.com/blog/sitemap.xml`. The 301s from blog.stacknothing.com carry old links over.

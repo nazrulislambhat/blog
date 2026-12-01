@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { site } from "@/lib/site";
+import { withBase } from "@/lib/base";
 
 // Brand type: Space Mono (the StackNothing wordmark face) for headings, labels and code; IBM Plex Sans for body text.
 const plexSans = localFont({
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
   title: { default: `${site.name}: ${site.tagline}`, template: `%s | ${site.name}` },
   description: site.description,
   applicationName: site.name,
-  alternates: { canonical: "/", types: { "application/rss+xml": "/rss.xml" } },
+  alternates: { canonical: site.url, types: { "application/rss+xml": "/rss.xml" } },
   openGraph: {
     type: "website",
     siteName: site.name,
@@ -38,12 +39,12 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", images: [site.ogImage] },
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "48x48" },
-      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: withBase("/favicon.ico"), sizes: "48x48" },
+      { url: withBase("/favicon.svg"), type: "image/svg+xml" },
     ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+    apple: [{ url: withBase("/apple-touch-icon.png"), sizes: "180x180" }],
   },
-  manifest: "/site.webmanifest",
+  manifest: withBase("/site.webmanifest"),
 };
 
 export const viewport: Viewport = {
