@@ -49,7 +49,8 @@ jobs:
           fi
           if [ "${{ inputs.attach_route }}" = "true" ]; then
             [ -z "$ORIGIN" ] || { echo "::error::Don't attach the production route to a preview origin"; exit 1; }
-            printf '\nroutes = [\n  { pattern = "stacknothing.com/blog", zone_name = "stacknothing.com" },\n  { pattern = "stacknothing.com/blog/*", zone_name = "stacknothing.com" },\n]\n' >> wrangler.toml
+            # routes must be a top-level key, so it goes before the [vars] table
+            sed -i '/^workers_dev = true/a routes = [\n  { pattern = "stacknothing.com/blog", zone_name = "stacknothing.com" },\n  { pattern = "stacknothing.com/blog/*", zone_name = "stacknothing.com" },\n]' wrangler.toml
           else
             # Test deploys use a separate Worker name so the production Worker is never touched.
             sed -i 's/^name = .*/name = "stacknothing-blog-proxy-test"/' wrangler.toml
@@ -57,7 +58,11 @@ jobs:
           cat wrangler.toml
 
       - name: Deploy
-        run: npx -y wrangler@4 deploy
+        run: |
+          out=$(npx -y wrangler@4 deploy 2>&1); echo "$out"
+          if [ "${{ inputs.attach_route }}" = "true" ]; then
+            echo "$out" | grep -q "stacknothing.com/blog/\*" || { echo "::error::Routes were not attached"; exit 1; }
+          fi
 
       - name: Summary
         run: |
