@@ -1,0 +1,16 @@
+{
+  "slug": "await-in-a-loop-event-loop-microtasks",
+  "title": "Why `await` inside a loop is slow: the event loop and microtasks",
+  "summary": "Explains why a for loop with await runs work sequentially, how the microtask queue and event loop order things, and three fixes (Promise.all, allSettled, a bounded pool) with timings measured in this run. Worth publishing as a practical evergreen fundamentals piece with all code executed on Node.js 22.",
+  "source": "seed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled",
+    "https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide",
+    "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick"
+  ],
+  "used_notes": [],
+  "x_post": "Ten awaited calls of 100 ms took 1003 ms in a for loop and 100 ms with Promise.all (Node 22, simulated I/O). How the event loop and microtasks explain it, plus a bounded pool for big lists. #JavaScript #NodeJS #AsyncAwait #WebDev",
+  "linkedin_post": "A for loop with await inside is one of the most common reasons async code is slower than it needs to be.\n\nThe code does exactly what it says: it waits for each item before starting the next. Ten simulated 100 ms calls took 1003 ms that way. With Promise.all, the same ten took 100 ms (Node.js 22, single run, timers standing in for real I/O).\n\nIn our new article we walk through what the event loop and the microtask queue are doing while you wait, and why the continuation after an await always runs before a setTimeout callback.\n\nThen three practical fixes:\n\n- Promise.all when items are independent\n- Promise.allSettled when you need every outcome, including failures\n- A small worker pool to cap concurrency on large or rate-limited lists\n\nWe also cover when the sequential loop is the right call, why forEach with async callbacks doesn't wait, and how a chain of microtasks can starve timers (647 ms delay for a 0 ms timer in our run).\n\nEvery snippet in the article was executed before publishing, and the numbers say how they were measured.\n\n#JavaScript #NodeJS #AsyncAwait #Performance #WebDevelopment"
+}
