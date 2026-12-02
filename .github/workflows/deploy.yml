@@ -6,7 +6,7 @@ name: Deploy site
 on:
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/deploy.yml", "docs/DESIGN-RULES.md"]
+    paths: ["web/**", "!web/README.md", ".github/workflows/deploy.yml", "docs/DESIGN-RULES.md"]
   workflow_dispatch:
 
 concurrency:
