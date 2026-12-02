@@ -37,6 +37,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
   const [panel, setPanel] = useState<PanelId>(null);
   const [mobile, setMobile] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
+  const mobileRef = useRef<HTMLDivElement>(null);
   const lastTrigger = useRef<HTMLButtonElement | null>(null);
 
   const closeAll = useCallback((restoreFocus = false) => {
@@ -53,7 +54,10 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
     if (!panel && !mobile) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeAll(true);
     const onClick = (e: MouseEvent) => {
-      if (barRef.current && !barRef.current.contains(e.target as Node)) closeAll();
+      const t = e.target as Node;
+      // the mobile menu sits outside the bar, so taps inside it must not count as "outside"
+      if (barRef.current?.contains(t) || mobileRef.current?.contains(t)) return;
+      closeAll();
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onClick);
@@ -225,8 +229,8 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
       </div>
 
       {/* ---------- mobile: full-screen menu ---------- */}
-      <div id="menu-mobile" className="mobile-menu lg:hidden" data-open={mobile} inert={!mobile}>
-        <nav aria-label="Mobile" className="container-site pb-16 pt-6">
+      <div ref={mobileRef} id="menu-mobile" className="mobile-menu lg:hidden" data-open={mobile} inert={!mobile}>
+        <nav aria-label="Mobile" className="container-site pb-16 pt-6" onClick={(e) => (e.target as Element).closest("a") && setMobile(false)}>
           <Link href="/articles" className="btn-primary mega-item w-full" style={stagger(0)}>All writing</Link>
 
           <p className="label mega-item mt-8" style={stagger(1)}>Main topics</p>

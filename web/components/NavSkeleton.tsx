@@ -6,11 +6,11 @@ import { ArticleSkeleton, CardGridSkeleton, LoadingStatus, PageHeaderSkeleton } 
 
 /**
  * Skeleton shown between pages. A static export can't stream loading.tsx, so this watches in-site link clicks
- * instead: if the next page hasn't arrived within a short delay, the current page is swapped for a skeleton
- * shaped like the destination, until the pathname changes. Fast (prefetched) navigations never see it.
+ * instead: the current page is swapped at once for a skeleton shaped like the destination, and it stays until
+ * the new page has arrived and at least MIN_MS has passed, so even prefetched (instant) switches show it.
  */
 const BASE = "/blog";
-const DELAY_MS = 120;
+const MIN_MS = 250;
 const GIVE_UP_MS = 10000;
 const NOT_ARTICLES = new Set(["", "about", "articles", "contact", "changelog", "search", "privacy-policy", "terms", "topics"]);
 
@@ -25,6 +25,7 @@ export default function NavSkeleton({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const [pending, setPending] = useState<Kind | null>(null);
   const timers = useRef<number[]>([]);
+  const startedAt = useRef(0);
 
   const clear = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
@@ -32,8 +33,13 @@ export default function NavSkeleton({ children }: { children: React.ReactNode })
     setPending(null);
   };
 
-  // The new page has arrived.
-  useEffect(clear, [pathname]);
+  // The new page has arrived: reveal it once the skeleton has been up for MIN_MS.
+  useEffect(() => {
+    const left = MIN_MS - (Date.now() - startedAt.current);
+    if (left <= 0) return clear();
+    const t = window.setTimeout(clear, left);
+    return () => window.clearTimeout(t);
+  }, [pathname]);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -46,13 +52,10 @@ export default function NavSkeleton({ children }: { children: React.ReactNode })
       if (norm(url.pathname) === norm(location.pathname)) return; // same page or in-page anchor
       const kind = kindOf(url.pathname);
       timers.current.forEach((t) => window.clearTimeout(t));
-      timers.current = [
-        window.setTimeout(() => {
-          setPending(kind);
-          window.scrollTo({ top: 0 });
-        }, DELAY_MS),
-        window.setTimeout(() => setPending(null), GIVE_UP_MS),
-      ];
+      startedAt.current = Date.now();
+      setPending(kind);
+      window.scrollTo({ top: 0 });
+      timers.current = [window.setTimeout(() => setPending(null), GIVE_UP_MS)];
     };
     const onPop = () => clear();
     document.addEventListener("click", onClick);

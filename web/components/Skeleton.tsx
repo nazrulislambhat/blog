@@ -44,9 +44,9 @@ export function CardSkeleton() {
   );
 }
 
-export function CardGridSkeleton({ count = 6 }: { count?: number }) {
+export function CardGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div className="grid-cells sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid-cells sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {Array.from({ length: count }, (_, i) => (
         <CardSkeleton key={i} />
       ))}
