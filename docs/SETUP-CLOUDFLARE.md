@@ -8,7 +8,7 @@ visitor ── stacknothing.com/blog/* ──► Worker "stacknothing-blog-proxy
                                           ▼
                                  Pages project "stacknothing-blog" (web/, built under /blog)
 visitor ── stacknothing.com/*  ──────► your main stacknothing.com Worker (unchanged)
-visitor ── blog.stacknothing.com/* ──► Pages middleware (web/functions/_middleware.js) ── 301 ──► stacknothing.com/blog/*
+(blog.stacknothing.com was retired on 2 Dec 2026; its redirect middleware was removed.)
 ```
 
 A route on `stacknothing.com/blog*` is more specific than the main site's, so Cloudflare sends those requests to the proxy
