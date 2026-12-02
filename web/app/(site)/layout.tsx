@@ -1,5 +1,6 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import NavSkeleton from "@/components/NavSkeleton";
 import { getAllPosts } from "@/lib/posts";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -12,7 +13,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         Skip to content
       </a>
       <Header latest={latest} />
-      <main id="main">{children}</main>
+      <main id="main">
+        <NavSkeleton>{children}</NavSkeleton>
+      </main>
       <Footer />
     </>
   );
