@@ -87,7 +87,7 @@ export default async function PostPage({ params }: Props) {
               <ol className="flex flex-wrap items-center gap-1.5">
                 <li><Link href="/" className="hover:text-accent">home</Link></li>
                 <li aria-hidden="true">/</li>
-                <li><Link href={`/category/${post.category}`} className="hover:text-accent">{post.category}</Link></li>
+                <li><Link href={`/category/${post.category}`} className="hover:text-accent">{post.categoryLabel}</Link></li>
               </ol>
             </nav>
             <h1 className="mt-4 text-3xl font-medium tracking-tight text-ink sm:text-4xl md:text-5xl md:leading-[1.1]">{post.title}</h1>
