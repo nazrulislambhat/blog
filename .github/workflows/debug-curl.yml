@@ -7,13 +7,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for u in \
-            "https://blog-origin.stacknothing.com/blog/about" \
-            "https://blog-origin.stacknothing.com/blog/about?t=1" \
-            "https://blog-origin.stacknothing.com/blog/about?t=$RANDOM" \
-            "https://stacknothing-blog.pages.dev/blog/about?t=$RANDOM" \
-            "https://blog-origin.stacknothing.com/blog/how-we-built-dhikrly?utm_source=x" \
-            "https://stacknothing.com/blog/how-we-built-dhikrly?utm_source=x$RANDOM" \
-            "https://stacknothing.com/blog/about?t=$RANDOM" ; do
-            echo "=== $u"; curl -sS -o /tmp/b -D - "$u" | grep -iE "^HTTP|^location|^cf-|^server|^x-|^content-length|^cache|^age"; echo "body bytes: $(wc -c </tmp/b)"; head -c 200 /tmp/b; echo
+          for host in blog-origin.stacknothing.com stacknothing-blog.pages.dev stacknothing.com; do
+            ok=0; bad=0
+            for i in $(seq 1 40); do
+              p=$(shuf -n1 -e about articles how-we-built-dhikrly topics category/react changelog)
+              c=$(curl -s -o /dev/null -w "%{http_code}" "https://$host/blog/$p?r=$RANDOM$i")
+              if [ "$c" = "200" ]; then ok=$((ok+1)); else bad=$((bad+1)); echo "  $c $p"; fi
+            done
+            echo "RESULT $host ok=$ok bad=$bad"
           done
