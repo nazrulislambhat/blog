@@ -17,6 +17,12 @@ on:
       services:
         description: "social only: which networks (default twitter,linkedin,instagram)"
         required: false
+      slug:
+        description: "social only: article slug, for articles published without a draft PR (pr can be 0)"
+        required: false
+      at:
+        description: "social only: ISO time to schedule the posts, e.g. 2026-12-02T09:00:00+05:30"
+        required: false
 
 concurrency:
   group: desk
@@ -59,6 +65,10 @@ jobs:
         run: |
           (cd desk && npm install --no-audit --no-fund --silent --no-package-lock)
           desk/env.sh
+          if [ "$ACTION" = social ] && [ -n "${{ inputs.slug }}" ]; then
+            [[ "${{ inputs.slug }}" =~ ^[a-z0-9-]+$ ]] && [ -f "desk/drafts/${{ inputs.slug }}.json" ] || { node desk/say.mjs "No draft file for ${{ inputs.slug }}, nothing posted."; echo "stop=1" >> "$GITHUB_OUTPUT"; exit 0; }
+            echo "slug=${{ inputs.slug }}" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           info=$(gh pr view "$PR" --json state,headRefName,title)
           if [ "$ACTION" = social ]; then
             [ "$(echo "$info" | jq -r .state)" = MERGED ] || { node desk/say.mjs "#$PR isn't published, so nothing was posted."; echo "stop=1" >> "$GITHUB_OUTPUT"; exit 0; }
@@ -101,8 +111,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           BUFFER_SERVICES: ${{ inputs.services }}
+          SCHEDULE_AT: ${{ inputs.at }}
         run: |
-          export MERGE_SHA=$(gh api repos/$GITHUB_REPOSITORY/pulls/$PR --jq .merge_commit_sha)
+          if [ -z "${{ inputs.slug }}" ]; then export MERGE_SHA=$(gh api repos/$GITHUB_REPOSITORY/pulls/$PR --jq .merge_commit_sha); fi
           report=$(node desk/social.mjs "${{ steps.d.outputs.slug }}") || true
           echo "$report"
           node desk/say.mjs "📣 Social posts for #$PR:

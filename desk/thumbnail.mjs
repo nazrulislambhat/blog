@@ -23,7 +23,7 @@ background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),line
 <div style="font-size:24px;letter-spacing:.08em;text-transform:uppercase;opacity:.85">${esc(cat.replace(/-/g, " "))}</div>
 </body></html>`;
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.setContent(html);
 await page.evaluate(() => document.fonts.ready);

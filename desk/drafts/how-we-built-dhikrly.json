@@ -1,0 +1,11 @@
+{
+  "slug": "how-we-built-dhikrly",
+  "title": "How we built Dhikrly: a local-first Islamic companion app on Next.js and Supabase",
+  "summary": "Case study of dhikrly.com: the stack, local-first sync with per-item rows, time-zone-aware Web Push reminders and resumable offline Qur'an downloads.",
+  "source": "inbox",
+  "sources": [],
+  "used_notes": [],
+  "x_post": "Dhikrly syncs your prayers across devices without one phone overwriting another. The trick: sync each ticked item as its own Postgres row, not the whole day as one blob. Full write-up of the stack and the hard parts #NextJS #Supabase #PWA #WebDev",
+  "linkedin_post": "How we built Dhikrly, a free Islamic companion app that installs as a PWA.\n\nThe stack is Next.js 16, React 19 and Tailwind CSS 4 on the front, with Supabase for accounts and sync. Prayer times are calculated on the device, so the app keeps working offline.\n\nThree problems took most of the work:\n\n1. Sync. Saving each day as one document meant two devices could overwrite each other. Every ticked item is now its own row, and a database trigger keeps the newest edit.\n\n2. Reminders. An hourly job works out each subscriber's local time in their own time zone and records what it already sent, so nobody gets the same reminder twice.\n\n3. An offline Qur'an. All 114 surahs can be downloaded with audio, using resumable HTTP Range requests, a small download queue and persistent browser storage.\n\nThe full case study covers the code, the service worker and the fixes nobody notices until they break.\n\n#NextJS #Supabase #PWA #WebDevelopment",
+  "instagram_caption": "How we built Dhikrly, a free Islamic companion app you can install on any phone.\n\nIt works offline first. Every tap saves on your device straight away, and syncs to your other devices in the background when you sign in.\n\nThe hardest parts were syncing without overwriting, prayer reminders in every time zone, and downloading the whole Qur'an with audio for offline reading.\n\nFull article: stacknothing.com/blog (link in bio)\n\n#webdevelopment #nextjs #pwa #buildinpublic"
+}

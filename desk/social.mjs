@@ -1,6 +1,8 @@
 // Posts an approved article's social posts through Buffer, after the article is live.
 // Usage: node desk/social.mjs <slug>
-// Env: BUFFER_API_KEY, BUFFER_SERVICES (default "twitter,linkedin").
+// Env: BUFFER_API_KEY, BUFFER_SERVICES (default "twitter,linkedin,instagram"),
+//      SCHEDULE_AT (optional ISO time: schedule the posts in Buffer instead of posting now),
+//      MERGE_SHA (optional: wait for that commit's deploy; otherwise wait for the article URL to load).
 // Prints a short report (one line per channel) for the Telegram confirmation.
 import { readFileSync } from "node:fs";
 
@@ -24,6 +26,10 @@ async function gql(query, variables = {}) {
 // 1. Wait until the article is live, so the link preview card can be built.
 // Wait for the "Deploy site" run of the merge commit (MERGE_SHA) to finish, then give the CDN a moment.
 async function isLive() {
+  if (!process.env.MERGE_SHA) {
+    const r = await fetch(url, { cache: "no-store" }).catch((e) => ({ ok: false, status: e.message }));
+    return r.ok ? true : `article ${r.status}`;
+  }
   const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/actions/workflows/deploy.yml/runs?head_sha=${process.env.MERGE_SHA}`, {
     headers: { authorization: `Bearer ${process.env.GH_TOKEN}`, accept: "application/vnd.github+json", "user-agent": "stacknothing-desk" },
   });
@@ -87,14 +93,21 @@ for (const c of channels) {
   if (c.service === "instagram" && !image) { report.push(`⚠️ Instagram (${c.displayName || c.name}): skipped, image not reachable`); continue; }
   const base = { channelId: c.id, text: textFor(c.service), schedulingType: "automatic", ...extraFor(c.service) };
   let res;
-  try {
-    res = await gql(create(), { input: { ...base, mode: "shareNow" } });
-  } catch (e) {
-    // Fallback if shareNow isn't accepted: schedule two minutes from now.
-    res = await gql(create(), { input: { ...base, mode: "customScheduled", dueAt: new Date(Date.now() + 120000).toISOString() } });
+  const at = process.env.SCHEDULE_AT ? new Date(process.env.SCHEDULE_AT) : null;
+  if (at && !(at > new Date())) throw new Error(`SCHEDULE_AT is not in the future: ${process.env.SCHEDULE_AT}`);
+  if (at) {
+    res = await gql(create(), { input: { ...base, mode: "customScheduled", dueAt: at.toISOString() } });
+  } else {
+    try {
+      res = await gql(create(), { input: { ...base, mode: "shareNow" } });
+    } catch (e) {
+      // Fallback if shareNow isn't accepted: schedule two minutes from now.
+      res = await gql(create(), { input: { ...base, mode: "customScheduled", dueAt: new Date(Date.now() + 120000).toISOString() } });
+    }
   }
   const out = res.createPost;
   const name = `${{ twitter: "X", linkedin: "LinkedIn", instagram: "Instagram" }[c.service]} (${c.displayName || c.name})`;
-  report.push(out?.message ? `⚠️ ${name}: ${out.message}` : `✓ ${name}`);
+  const when = at ? ` scheduled for ${at.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST` : "";
+  report.push(out?.message ? `⚠️ ${name}: ${out.message}` : `✓ ${name}${when}`);
 }
 console.log(report.join("\n"));

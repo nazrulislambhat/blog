@@ -1,0 +1,11 @@
+{
+  "slug": "how-we-built-mehandibysana",
+  "title": "How we built mehandibysana.com: moving a henna store from WooCommerce to Medusa and Next.js",
+  "summary": "Case study of mehandibysana.com: the headless Medusa and Next.js stack, the WooCommerce migration, PIN-code delivery rules, Razorpay webhook verification and why Redis was added.",
+  "source": "inbox",
+  "sources": [],
+  "used_notes": [],
+  "x_post": "We moved a henna store from WooCommerce to MedusaJS and Next.js. The sneakiest bug: Razorpay signs the raw request body, so a parsed and re-serialised body fails every webhook check. Here is the stack and every hard part #MedusaJS #NextJS #Ecommerce",
+  "linkedin_post": "How we rebuilt mehandibysana.com, an organic henna studio and store, on a headless stack.\n\nThe storefront is Next.js 16 on Vercel. Behind it, MedusaJS v2 runs on Railway with PostgreSQL and Redis, images live on Cloudflare R2, and payments go through Razorpay.\n\nThe parts that took the most work:\n\n1. Moving years of WooCommerce orders and customers across with imports that can safely run more than once.\n\n2. Delivery rules by PIN code. Kashmir gets studio pickup, Jammu doesn't, and the most specific rule always wins.\n\n3. Payments. Razorpay signs the exact request body, so the webhook route has to keep the raw bytes before checking the signature.\n\n4. Redis, so order emails and invoices survive a redeploy and duplicate webhooks can't create two orders.\n\n5. Settings that lived in files were reset when a container restarted, so they moved into Postgres.\n\nThe full case study has the code and the fixes.\n\n#MedusaJS #NextJS #Ecommerce #WebDevelopment",
+  "instagram_caption": "How we rebuilt the Mehandi By Sana online store with Next.js and MedusaJS.\n\nThe new site checks your PIN code at checkout to offer studio pickup in Srinagar or Bengaluru, verifies every Razorpay payment on the server, and sends each order to the studio on Telegram with a PDF invoice by email.\n\nWe wrote up the stack and every problem we solved on the way.\n\nFull article: stacknothing.com/blog (link in bio)\n\n#webdevelopment #nextjs #ecommerce #buildinpublic"
+}
