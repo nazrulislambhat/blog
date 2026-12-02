@@ -87,8 +87,8 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
         className={`fixed inset-0 top-16 hidden bg-black/70 transition-opacity duration-300 lg:block ${panel ? "opacity-100" : "pointer-events-none opacity-0"}`}
       />
       <div ref={barRef} className="relative border-b border-hairline bg-ground">
-        <div className="container-site flex h-16 items-stretch justify-between gap-4">
-          <div className="flex items-center"><Logo /></div>
+        <div className="container-site flex h-16 items-stretch justify-between gap-3">
+          <div className="flex min-w-0 items-center"><Logo /></div>
 
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="flex h-full items-stretch border-l border-hairline">
@@ -127,14 +127,14 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
             </ul>
           </nav>
 
-          <div className="flex items-center">
-            <Link href="/search" className="grid h-10 w-10 place-items-center text-muted hover:text-ink" aria-label="Search articles">
+          <div className="flex shrink-0 items-center">
+            <Link href="/search" className="grid h-10 w-9 place-items-center sm:w-10 text-muted hover:text-ink" aria-label="Search articles">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
             </Link>
             <ThemeToggle />
             <button
               type="button"
-              className="ml-2 flex h-10 items-center gap-2 border border-hairline px-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink transition-colors hover:border-accent hover:text-accent lg:hidden"
+              className="ml-1 flex h-10 items-center gap-2 border border-hairline px-3 font-mono sm:ml-2 text-[11px] uppercase tracking-[0.16em] text-ink transition-colors hover:border-accent hover:text-accent lg:hidden"
               aria-expanded={mobile}
               aria-controls="menu-mobile"
               onClick={(e) => {
@@ -147,7 +147,7 @@ export default function Header({ latest }: { latest: MenuPost[] }) {
                 <span className={`absolute left-0 top-1.5 h-px w-4 bg-current transition-opacity duration-200 ${mobile ? "opacity-0" : ""}`} />
                 <span className={`absolute left-0 h-px w-4 bg-current transition-transform duration-300 ${mobile ? "top-1.5 -rotate-45" : "top-3"}`} />
               </span>
-              {mobile ? "Close" : "Menu"}
+              <span className="sr-only sm:not-sr-only">{mobile ? "Close" : "Menu"}</span>
             </button>
           </div>
         </div>
