@@ -7,13 +7,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          end=$((SECONDS+330)); ok=0; bad=0
-          while [ $SECONDS -lt $end ]; do
-            for host in blog-origin.stacknothing.com stacknothing.com; do
-              p=$(shuf -n1 -e about articles how-we-built-dhikrly topics category/react changelog)
-              c=$(curl -s -o /dev/null -w "%{http_code}" "https://$host/blog/$p?r=$RANDOM")
-              if [ "$c" = "200" ]; then ok=$((ok+1)); else bad=$((bad+1)); echo "BAD $(date -u +%T) $c $host $p"; fi
+          for host in blog-origin.stacknothing.com stacknothing.com; do
+            ok=0; bad=0
+            for i in $(seq 1 30); do
+              p=$(shuf -n1 -e "" about articles how-we-built-dhikrly how-we-built-mehandibysana topics category/react changelog images/posts/how-we-built-dhikrly.png rss.xml)
+              c=$(curl -s -o /dev/null -w "%{http_code}" "https://$host/blog/$p?r=$RANDOM$i")
+              if [ "$c" = "200" ]; then ok=$((ok+1)); else bad=$((bad+1)); echo "BAD $c $p"; fi
             done
-            sleep 2
+            echo "RESULT $host ok=$ok bad=$bad"
           done
-          echo "RESULT ok=$ok bad=$bad"
