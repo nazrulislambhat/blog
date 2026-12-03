@@ -1,0 +1,73 @@
+# Finds one trending topic for a site and sends it to Telegram with Go / Another topic / Skip.
+# Started by the desk Worker's 09:00 IST timer (Mon/Thu FossNoobs, Tue/Fri StackNothing),
+# by /pitch in Telegram, or by "Another topic". Nothing is written or published here.
+name: Pitch
+
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: stacknothing | fossnoobs
+        required: true
+      avoid:
+        description: Title of a pitch the author turned down (Another topic)
+        required: false
+
+concurrency:
+  group: pitch-${{ inputs.site }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pitch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SITE: ${{ inputs.site }}
+    steps:
+      - name: Validate
+        run: '[[ "$SITE" =~ ^(stacknothing|fossnoobs)$ ]] || { echo "::error::bad site"; exit 1; }'
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Desk and inbox
+        id: inbox
+        run: |
+          desk/env.sh
+          r=$(node desk/inbox.mjs); echo "$r"
+          [ "$r" = "paused" ] && echo "paused=1" >> "$GITHUB_OUTPUT" || true
+
+      - name: Find a topic with Claude
+        if: steps.inbox.outputs.paused != '1'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          AVOID: ${{ inputs.avoid }}
+        run: |
+          mkdir -p .desk
+          node desk/pitch-prompt.mjs "$SITE" "$AVOID"
+          npx -y @anthropic-ai/claude-code -p "$(cat .desk/prompt-pitch.md)" \
+            --max-turns 40 --permission-mode acceptEdits \
+            --allowedTools "Read,Write,WebSearch,WebFetch" \
+            > .desk/claude.log 2>&1 || { tail -40 .desk/claude.log; exit 1; }
+          tail -5 .desk/claude.log
+          [ -f .desk/pitch.json ] || { echo "::error::No pitch written"; tail -40 .desk/claude.log; exit 1; }
+          jq . .desk/pitch.json
+
+      - name: Send the pitch
+        if: steps.inbox.outputs.paused != '1'
+        run: node desk/pitch-send.mjs
+
+      - name: Tell the owner if it failed
+        if: failure()
+        run: |
+          node desk/say.mjs "⚠️ Today's $SITE pitch failed. Send /pitch $SITE to try again. Details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" || true

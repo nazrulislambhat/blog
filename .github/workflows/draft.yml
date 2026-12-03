@@ -3,9 +3,8 @@
 # Nothing is published here: publishing happens only from desk-action.yml after ✅.
 name: Draft article
 
+# No schedule: articles now start from a pitch (pitch.yml / produce.yml). Kept for hand runs only.
 on:
-  schedule:
-    - cron: "31 3 * * 1,4"   # Mon and Thu, 09:01 IST
   workflow_dispatch:
 
 concurrency:

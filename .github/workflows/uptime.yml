@@ -4,9 +4,9 @@ name: Uptime check
 # A failure is checked again a minute later, so a single hiccup doesn't count.
 # Telegram gets one message when the blog goes down and one when it's back,
 # not one every 15 minutes: the previous run's result says which state we were in.
+# The desk Worker runs this check every 15 minutes on its own timer (GitHub's scheduler skipped this repo).
+# This workflow stays for checking by hand.
 on:
-  schedule:
-    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 concurrency:

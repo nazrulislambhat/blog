@@ -104,13 +104,17 @@ for (const file of articles) {
 for (const file of social) {
   let d;
   try { d = JSON.parse(readFileSync(file, "utf8")); } catch { report(file, 1, "-", "not valid JSON"); continue; }
-  for (const key of ["x_post", "linkedin_post", "instagram_caption"]) {
-    const t = d[key];
+  // Reel slides are checked like the posts (the code snippet is exempt).
+  const reel = d.reel ? { "reel.hook": d.reel.hook, ...Object.fromEntries((d.reel.points || []).map((p, i) => [`reel.points[${i}]`, p])) } : {};
+  const texts = { x_post: d.x_post, linkedin_post: d.linkedin_post, instagram_caption: d.instagram_caption, ...reel };
+  for (const key of Object.keys(texts)) {
+    const t = texts[key];
     if (!t) continue;
     const chk = (rule, cond, msg) => cond && report(file, 1, rule, `${key}: ${msg}`);
     chk(2, /[·•]/.test(t), "interpunct");
     chk(6, /✨/.test(t), "sparkle");
     chk(7, /(^|\n)\s*(?![\u2190-\u21FF])\p{Extended_Pictographic}/u.test(t), "emoji bullet");
+    chk(7, key.startsWith("reel.") && /\p{Extended_Pictographic}/u.test(t), "emoji in a reel slide");
     chk(8, BUZZ.test(t), `buzzword "${(t.match(BUZZ) || [])[0]}"`);
     chk(16, /\breal\b/i.test(t), 'the word "real"');
     chk(18, FRAGMENTS.test(t.replace(/#\w+/g, "")), "fragment sentences");

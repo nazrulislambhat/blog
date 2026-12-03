@@ -8,17 +8,30 @@
  * Secrets: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, BOT_GITHUB_TOKEN. KV binding: DESK.
  */
 
+// Pitch days, in IST: one trending topic is sent at 09:00 for the site of the day.
+const PITCH_DAYS = { 1: "fossnoobs", 2: "stacknothing", 4: "fossnoobs", 5: "stacknothing" }; // Mon, Tue, Thu, Fri
+const SITE_NAME = { stacknothing: "StackNothing", fossnoobs: "FossNoobs" };
+// Sites whose publishing is wired up. Pitches for other sites wait until this lists them.
+const READY = (env) => (env.SITES || "stacknothing").split(",").map((s) => s.trim());
+
+const UPTIME_URLS = [
+  "https://stacknothing.com/blog",
+  "https://stacknothing.com/blog/articles",
+  "https://stacknothing.com/blog/rss.xml",
+  "https://blog-origin.stacknothing.com/blog/articles",
+];
+
 const HELP = [
   "StackNothing Desk",
   "",
-  "Send me anything worth writing about: what broke, what you measured, a link, a screenshot or a report file. It goes into the inbox.",
+  "Mon and Thu at 9:00 IST I pitch a FossNoobs topic, Tue and Fri a StackNothing topic. Tap Go and I write it, make the reel, publish and post it everywhere.",
   "",
-  "/inbox  what's waiting",
-  "/draft  draft an article now",
-  "/pause  stop all drafting and posting",
+  "/pitch stacknothing  or  /pitch fossnoobs  get a pitch now",
+  "/pause  stop all pitching and posting",
   "/resume  start again",
   "/status  is anything paused or in progress",
-  "/clear  empty the inbox",
+  "",
+  "Anything else you send goes into the inbox, and the next pitch for that site can build on it.",
 ].join("\n");
 
 async function sha256(text) {
@@ -108,10 +121,16 @@ async function onMessage(env, msg) {
       const n = (await env.DESK.list({ prefix: "note:" })).keys.length;
       return say(env, `${paused ? "⏸ Paused" : "▶️ Running"} · ${n} note(s) in inbox${awaiting ? ` · waiting for your changes to #${awaiting}` : ""}`);
     }
-    case "/draft":
+    case "/pitch": {
       if (await env.DESK.get("paused")) return say(env, "Paused. Send /resume first.");
-      await dispatch(env, "draft.yml", {});
-      return say(env, "Drafting now. It usually takes 5 to 15 minutes; the draft will arrive here for approval.");
+      const arg = (text.split(/\s+/)[1] || "stacknothing").toLowerCase().replace(/[^a-z]/g, "");
+      const site = arg.startsWith("f") ? "fossnoobs" : "stacknothing";
+      if (!READY(env).includes(site)) return say(env, `${SITE_NAME[site]} publishing isn't connected yet.`);
+      await dispatch(env, "pitch.yml", { site });
+      return say(env, `Looking for a ${SITE_NAME[site]} topic. The pitch arrives here in a few minutes.`);
+    }
+    case "/draft":
+      return say(env, "Drafts now start from a pitch. Send /pitch stacknothing or /pitch fossnoobs.");
   }
 
   if (cmd) return say(env, "I don't know that command. /help");
@@ -122,23 +141,53 @@ async function onMessage(env, msg) {
   return say(env, `📥 Noted. ${n} item(s) in the inbox.`, { reply_to_message_id: msg.message_id });
 }
 
-async function onCallback(env, cq) {
-  const [action, pr] = (cq.data || "").split(":");
-  const msg = cq.message;
-  const label = { pub: "✅ Publishing…", drop: "❌ Dropped", edit: "✏️ Waiting for your changes" }[action];
-  if (!label || !/^\d+$/.test(pr)) return tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Unknown action" });
-
-  if (action === "pub" && (await env.DESK.get("paused"))) {
-    return tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Paused. Send /resume first.", show_alert: true });
-  }
-  if (action === "pub") await dispatch(env, "desk-action.yml", { action: "publish", pr });
-  if (action === "drop") await dispatch(env, "desk-action.yml", { action: "drop", pr });
-  if (action === "edit") await env.DESK.put("awaiting_edit", pr, { expirationTtl: 60 * 60 * 24 });
-
+async function stamp(env, cq, label) {
   await tg(env, "answerCallbackQuery", { callback_query_id: cq.id });
   // Buttons are single-use: remove them and stamp the decision on the message.
-  await tg(env, "editMessageReplyMarkup", { chat_id: msg.chat.id, message_id: msg.message_id, reply_markup: { inline_keyboard: [[{ text: label, callback_data: "noop:0" }]] } });
-  if (action === "edit") await say(env, `What should change in #${pr}? Reply in one message.`);
+  await tg(env, "editMessageReplyMarkup", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [[{ text: label, callback_data: "noop:0" }]] } });
+}
+
+async function onCallback(env, cq) {
+  const [action, arg] = (cq.data || "").split(":");
+  const nope = (text) => tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text, show_alert: true });
+  const paused = await env.DESK.get("paused");
+
+  // Pitches: go / another / skip. arg is the pitch id.
+  if (["go", "alt", "skip"].includes(action)) {
+    const pitch = await env.DESK.get(`pitch:${arg}`, "json");
+    if (!pitch) return nope("That pitch has expired. Send /pitch for a new one.");
+    if (action !== "skip" && paused) return nope("Paused. Send /resume first.");
+    if (action === "go") {
+      await dispatch(env, "produce.yml", { pitch: arg });
+      await stamp(env, cq, "✅ Writing it now");
+      return say(env, `Writing "${pitch.title}" for ${SITE_NAME[pitch.site]}. Article, reel and social posts usually take 15 to 30 minutes; I'll send the links when it's live.`);
+    }
+    if (action === "alt") {
+      await dispatch(env, "pitch.yml", { site: pitch.site, avoid: pitch.title.slice(0, 200) });
+      await stamp(env, cq, "🔄 Finding another topic");
+      return;
+    }
+    await stamp(env, cq, "❌ Skipped");
+    return say(env, `Skipped. Nothing goes out on ${SITE_NAME[pitch.site]} today.`);
+  }
+
+  // Published article: take it down. arg is the pitch id it came from.
+  if (action === "down") {
+    const pub = await env.DESK.get(`published:${arg}`, "json");
+    if (!pub) return nope("I can't find that article any more.");
+    await dispatch(env, "desk-action.yml", { action: "takedown", pr: "0", slug: pub.slug, site: pub.site });
+    return stamp(env, cq, "🗑 Taking it down");
+  }
+
+  // Older draft approvals (pull requests).
+  const label = { pub: "✅ Publishing…", drop: "❌ Dropped", edit: "✏️ Waiting for your changes" }[action];
+  if (!label || !/^\d+$/.test(arg)) return tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Unknown action" });
+  if (action === "pub" && paused) return nope("Paused. Send /resume first.");
+  if (action === "pub") await dispatch(env, "desk-action.yml", { action: "publish", pr: arg });
+  if (action === "drop") await dispatch(env, "desk-action.yml", { action: "drop", pr: arg });
+  if (action === "edit") await env.DESK.put("awaiting_edit", arg, { expirationTtl: 60 * 60 * 24 });
+  await stamp(env, cq, label);
+  if (action === "edit") await say(env, `What should change in #${arg}? Reply in one message.`);
 }
 
 async function telegram(request, env) {
@@ -169,7 +218,69 @@ async function api(request, env, path) {
     await Promise.all(ids.filter((i) => i.startsWith("note:")).map((i) => env.DESK.delete(i)));
     return json({ removed: ids.length });
   }
+  if (path === "/api/pitch" && request.method === "POST") {
+    const pitch = await request.json();
+    const id = Date.now().toString(36);
+    await env.DESK.put(`pitch:${id}`, JSON.stringify(pitch), { expirationTtl: 60 * 60 * 24 * 4 });
+    return json({ id });
+  }
+  if (path.startsWith("/api/pitch/") && request.method === "GET") {
+    const pitch = await env.DESK.get(`pitch:${path.slice(11)}`, "json");
+    return pitch ? json(pitch) : new Response("not found", { status: 404 });
+  }
+  if (path === "/api/published" && request.method === "POST") {
+    const { id, ...rest } = await request.json();
+    await env.DESK.put(`published:${id}`, JSON.stringify(rest), { expirationTtl: 60 * 60 * 24 * 30 });
+    return json({ ok: true });
+  }
   return new Response("not found", { status: 404 });
+}
+
+// ---------- timers ----------
+// Day of the week in IST (UTC+5:30).
+const istDay = (ms) => new Date(ms + 5.5 * 3600 * 1000).getUTCDay();
+
+async function pitchOfTheDay(env, ms) {
+  const site = PITCH_DAYS[istDay(ms)];
+  if (!site || (await env.DESK.get("paused"))) return;
+  if (!READY(env).includes(site)) return say(env, `${SITE_NAME[site]} day, but its publishing isn't connected yet, so no pitch today.`);
+  try {
+    await dispatch(env, "pitch.yml", { site });
+  } catch (e) {
+    await say(env, `⚠️ Couldn't start today's ${SITE_NAME[site]} pitch: ${e.message}`);
+  }
+}
+
+async function check(url) {
+  try {
+    const r = await fetch(`${url}?uptime=${Date.now()}`, { cf: { cacheTtl: 0 }, redirect: "follow" });
+    return r.status;
+  } catch {
+    return 0;
+  }
+}
+
+async function uptime(env) {
+  let failed = [];
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const codes = await Promise.all(UPTIME_URLS.map(check));
+    failed = UPTIME_URLS.map((u, i) => [codes[i], u]).filter(([c]) => c !== 200);
+    if (!failed.length) break;
+    if (attempt === 0) await new Promise((r) => setTimeout(r, 20000));
+  }
+  const wasDown = await env.DESK.get("uptime_down");
+  if (failed.length && !wasDown) {
+    await env.DESK.put("uptime_down", String(Date.now()));
+    // A fresh production deploy has fixed every outage so far, so try that straight away.
+    let redeploy = "Starting a fresh deploy to fix it.";
+    try { await dispatch(env, "deploy.yml", {}); } catch (e) { redeploy = `I couldn't start a redeploy (${e.message}).`; }
+    await say(env, `🔴 stacknothing.com/blog is down. These failed twice:\n${failed.map(([c, u]) => `${c || "no answer"} ${u}`).join("\n")}\n\n${redeploy}`);
+  }
+  if (!failed.length && wasDown) {
+    await env.DESK.delete("uptime_down");
+    const mins = Math.round((Date.now() - Number(wasDown)) / 60000);
+    await say(env, `🟢 stacknothing.com/blog is back up (down for about ${mins} min).`);
+  }
 }
 
 export default {
@@ -178,5 +289,9 @@ export default {
     if (pathname === "/telegram" && request.method === "POST") return telegram(request, env);
     if (pathname.startsWith("/api/")) return api(request, env, pathname);
     return new Response("StackNothing Desk", { status: 200 });
+  },
+  async scheduled(event, env, ctx) {
+    if (event.cron === "30 3 * * *") ctx.waitUntil(pitchOfTheDay(env, event.scheduledTime));
+    else ctx.waitUntil(uptime(env));
   },
 };

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: publish | drop | revise | resend | social
+        description: publish | drop | revise | resend | social | takedown
         required: true
       pr:
         description: Pull request number of the draft
@@ -22,6 +22,9 @@ on:
         required: false
       at:
         description: "social only: ISO time to schedule the posts, e.g. 2026-12-02T09:00:00+05:30"
+        required: false
+      site:
+        description: "takedown only: stacknothing | fossnoobs"
         required: false
 
 concurrency:
@@ -41,7 +44,7 @@ jobs:
     steps:
       - name: Validate
         run: |
-          [[ "$ACTION" =~ ^(publish|drop|revise|resend|social)$ ]] || { echo "::error::bad action"; exit 1; }
+          [[ "$ACTION" =~ ^(publish|drop|revise|resend|social|takedown)$ ]] || { echo "::error::bad action"; exit 1; }
           [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::bad pr"; exit 1; }
 
       - uses: actions/checkout@v4
@@ -65,6 +68,10 @@ jobs:
         run: |
           (cd desk && npm install --no-audit --no-fund --silent --no-package-lock)
           desk/env.sh
+          if [ "$ACTION" = takedown ]; then
+            [[ "${{ inputs.slug }}" =~ ^[a-z0-9-]+$ ]] || { echo "::error::bad slug"; exit 1; }
+            echo "slug=${{ inputs.slug }}" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           if [ "$ACTION" = social ] && [ -n "${{ inputs.slug }}" ]; then
             [[ "${{ inputs.slug }}" =~ ^[a-z0-9-]+$ ]] && [ -f "desk/drafts/${{ inputs.slug }}.json" ] || { node desk/say.mjs "No draft file for ${{ inputs.slug }}, nothing posted."; echo "stop=1" >> "$GITHUB_OUTPUT"; exit 0; }
             echo "slug=${{ inputs.slug }}" >> "$GITHUB_OUTPUT"; exit 0
@@ -82,7 +89,7 @@ jobs:
           echo "branch=$branch" >> "$GITHUB_OUTPUT"; echo "slug=${branch#draft/}" >> "$GITHUB_OUTPUT"
 
       - name: Paused?
-        if: steps.d.outputs.stop != '1' && inputs.action != 'drop'
+        if: steps.d.outputs.stop != '1' && inputs.action != 'drop' && inputs.action != 'takedown'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -118,6 +125,24 @@ jobs:
           echo "$report"
           node desk/say.mjs "📣 Social posts for #$PR:
           $report"
+
+      # ---------- take down a published article ----------
+      - name: Take down
+        if: steps.d.outputs.stop != '1' && inputs.action == 'takedown'
+        env:
+          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+        run: |
+          slug="${{ steps.d.outputs.slug }}"
+          if [ "${{ inputs.site }}" != "stacknothing" ] && [ -n "${{ inputs.site }}" ]; then
+            node desk/say.mjs "Taking down ${{ inputs.site }} articles isn't connected yet. Remove $slug by hand for now."; exit 1
+          fi
+          git checkout -q main && git pull -q
+          files=$(ls "web/content/posts/$slug.mdx" "web/public/images/posts/$slug.png" "web/public/reels/$slug.mp4" "web/public/reels/$slug.jpg" 2>/dev/null || true)
+          [ -n "$files" ] || { node desk/say.mjs "$slug is already off the site."; exit 0; }
+          git config user.name "StackNothing Desk"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q $files && git commit -qm "Take down: $slug"
+          git remote set-url origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"; git push -q origin main
+          node desk/say.mjs "🗑 Taking "$slug" off stacknothing.com/blog. It disappears after the deploy, in about 2 minutes. The posts already sent to X, LinkedIn and Instagram stay up; delete them in each app if you want them gone."
 
       # ---------- drop ----------
       - name: Drop

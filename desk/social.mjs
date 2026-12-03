@@ -4,7 +4,7 @@
 //      SCHEDULE_AT (optional ISO time: schedule the posts in Buffer instead of posting now),
 //      MERGE_SHA (optional: wait for that commit's deploy; otherwise wait for the article URL to load).
 // Prints a short report (one line per channel) for the Telegram confirmation.
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 
 const slug = process.argv[2];
 const key = process.env.BUFFER_API_KEY;
@@ -80,9 +80,24 @@ async function imageUrl() {
   return u;
 }
 const image = services.some((x) => x === "instagram" || x === "linkedin") ? await imageUrl().catch((e) => (console.error(e.message), null)) : null;
+// The reel, if one was made: Instagram gets it as a Reel (shared to the feed) instead of the title card.
+async function reelUrl() {
+  if (!existsSync(`web/public/reels/${slug}.mp4`)) return null;
+  const u = `https://stacknothing.com/blog/reels/${slug}.mp4`;
+  const r = await fetch(u, { headers: { range: "bytes=0-1023" } });
+  if (!r.ok) throw new Error(`reel not reachable (${r.status}) at ${u}`);
+  return u;
+}
+const reel = services.includes("instagram") ? await reelUrl().catch((e) => (console.error(e.message), null)) : null;
 const create = () => `mutation ($input: CreatePostInput!) {
   createPost(input: $input) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }`;
 const extraFor = (service) => {
+  if (service === "instagram" && reel) {
+    return {
+      assets: [{ video: { url: reel, thumbnailUrl: reel.replace(/\.mp4$/, ".jpg") } }],
+      metadata: { instagram: { type: "reel", shouldShareToFeed: true } },
+    };
+  }
   if (!image || service === "twitter") return {};
   const assets = [{ image: { url: image, metadata: { altText: `${d.title}: article title card` } } }];
   return service === "instagram" ? { assets, metadata: { instagram: { type: "post", shouldShareToFeed: true } } } : { assets };
@@ -90,7 +105,7 @@ const extraFor = (service) => {
 
 const report = [];
 for (const c of channels) {
-  if (c.service === "instagram" && !image) { report.push(`⚠️ Instagram (${c.displayName || c.name}): skipped, image not reachable`); continue; }
+  if (c.service === "instagram" && !image && !reel) { report.push(`⚠️ Instagram (${c.displayName || c.name}): skipped, image not reachable`); continue; }
   const base = { channelId: c.id, text: textFor(c.service), schedulingType: "automatic", ...extraFor(c.service) };
   let res;
   const at = process.env.SCHEDULE_AT ? new Date(process.env.SCHEDULE_AT) : null;
@@ -108,6 +123,7 @@ for (const c of channels) {
   const out = res.createPost;
   const name = `${{ twitter: "X", linkedin: "LinkedIn", instagram: "Instagram" }[c.service]} (${c.displayName || c.name})`;
   const when = at ? ` scheduled for ${at.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST` : "";
-  report.push(out?.message ? `⚠️ ${name}: ${out.message}` : `✓ ${name}${when}`);
+  const kind = c.service === "instagram" && reel ? " (reel)" : "";
+  report.push(out?.message ? `⚠️ ${name}: ${out.message}` : `✓ ${name}${kind}${when}`);
 }
 console.log(report.join("\n"));

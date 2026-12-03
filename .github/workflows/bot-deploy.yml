@@ -84,8 +84,8 @@ jobs:
             --data-urlencode "url=$url" -d "secret_token=$secret" \
             --data-urlencode 'allowed_updates=["message","edited_message","callback_query"]' -d drop_pending_updates=false | jq -c '{ok,description}'
           curl -sf "https://api.telegram.org/bot$TG/setMyCommands" -H 'content-type: application/json' --data '{"commands":[
+            {"command":"pitch","description":"Get a topic pitch now: /pitch stacknothing or /pitch fossnoobs"},
             {"command":"inbox","description":"What is waiting"},
-            {"command":"draft","description":"Draft an article now"},
             {"command":"status","description":"Paused or running"},
             {"command":"pause","description":"Stop all drafting and posting"},
             {"command":"resume","description":"Start again"},

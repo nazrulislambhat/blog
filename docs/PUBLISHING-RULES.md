@@ -3,10 +3,10 @@
 The bot (StackNothing Desk) follows these rules. The drafting prompts include this file, and the workflows enforce the parts that can be enforced in code.
 
 ## Publishing
-1. Nothing goes live without the owner's ✅ in Telegram: not the article, not a social post. No answer means nothing happens.
-2. A ✏️ change produces a new draft that needs a fresh ✅. Approval never carries over to a changed version.
-3. One ✅ approves one article and the social posts shown with it, nothing more.
-4. At most one article a day and two or three a week.
+1. The bot pitches one topic at 09:00 IST on Tuesday and Friday (StackNothing) and Monday and Thursday (FossNoobs). Nothing is written without the owner tapping ✅ Go on that pitch. No answer means nothing happens.
+2. ✅ Go on a pitch approves one article on that topic, its reel and its social posts, published straight away without a second review. The quality checks in rule 11 stand in for that review: if any fails, nothing is published and the owner is told why.
+3. Every published article comes with a "Take it down" button that removes it from the site.
+4. At most two articles a week per site.
 
 ## Content
 5. Focus: languages and frameworks — JavaScript, TypeScript, React, Next.js, Node.js, CSS/Tailwind — plus frontend performance, architecture, accessibility and tooling. WordPress, WooCommerce and Drupal are out of scope.
@@ -15,7 +15,7 @@ The bot (StackNothing Desk) follows these rules. The drafting prompts include th
 8. Client names, URLs, screenshots and anything under NDA are removed before drafting. Anonymise as "a SaaS dashboard", "a React app".
 9. Release and feature articles link the official changelog, RFC or docs for every claim.
 10. Code samples must be correct for the versions named in the article. Prefer small, runnable examples.
-11. A draft only reaches the owner if the site builds, has no broken internal links, and passes the design and copy check (docs/DESIGN-RULES.md), for the article and its social posts.
+11. An article is only published if the site builds, has no broken internal links, and passes the design and copy check (docs/DESIGN-RULES.md), for the article and its social posts.
 
 ## Social
 12. Posts go only to the @stacknothing accounts, and only with the article they belong to.
