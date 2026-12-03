@@ -19,7 +19,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: web
@@ -46,13 +46,9 @@ jobs:
           test -f out/blog/rss.xml
           node scripts/check-links.mjs
 
-      - name: Create the Pages project (first run only)
-        uses: cloudflare/wrangler-action@v4
-        continue-on-error: true
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages project create stacknothing-blog --production-branch=main
+      - name: Build marker
+        # A file with this build's id, so we can check which build the live site is actually serving.
+        run: echo "${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" > out/blog/build.txt
 
       - name: Deploy to Cloudflare Pages
         id: deploy
@@ -62,6 +58,53 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: web
           command: pages deploy out --project-name=stacknothing-blog --branch=main --commit-dirty=true
+
+      # Cloudflare sometimes accepts a deploy but keeps serving an older one on the production
+      # addresses. Wait until both addresses serve this build; if they don't, deploy again once.
+      - name: Check the live site serves this build
+        id: live
+        run: |
+          want=$(cat out/blog/build.txt)
+          serving() { for h in blog-origin.stacknothing.com stacknothing-blog.pages.dev; do
+            got=$(curl -s --max-time 15 "https://$h/blog/build.txt?v=$RANDOM" | tr -d '[:space:]')
+            [ "$got" = "$want" ] || { echo "$h serves '${got:0:60}'"; return 1; }; done; }
+          for i in $(seq 1 24); do serving && { echo "Live: $want"; echo "ok=1" >> "$GITHUB_OUTPUT"; exit 0; }; sleep 10; done
+          echo "::warning::Production is not serving this build after 4 minutes"
+
+      - name: Deployments (for the log)
+        if: steps.live.outputs.ok != '1'
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: web
+          command: pages deployment list --project-name=stacknothing-blog --environment=production
+
+      - name: Deploy again
+        if: steps.live.outputs.ok != '1'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: web
+          command: pages deploy out --project-name=stacknothing-blog --branch=main --commit-dirty=true
+
+      - name: Check again
+        if: steps.live.outputs.ok != '1'
+        env:
+          TG: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          want=$(cat out/blog/build.txt)
+          for i in $(seq 1 24); do
+            ok=1; for h in blog-origin.stacknothing.com stacknothing-blog.pages.dev; do
+              [ "$(curl -s --max-time 15 "https://$h/blog/build.txt?v=$RANDOM" | tr -d '[:space:]')" = "$want" ] || ok=0; done
+            [ $ok = 1 ] && { echo "Live after the second deploy"; exit 0; }; sleep 10
+          done
+          curl -s "https://api.telegram.org/bot$TG/sendMessage" --data-urlencode "chat_id=$CHAT" \
+            --data-urlencode "text=⚠️ Cloudflare accepted the blog deploy twice but is still serving an older version. Details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
+          exit 1
 
       - name: Summary
         run: echo "Deployed ${{ steps.deploy.outputs.deployment-url }}" >> "$GITHUB_STEP_SUMMARY"
