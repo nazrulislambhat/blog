@@ -40,10 +40,12 @@ jobs:
         with:
           node-version: 22
 
-      - name: Desk and inbox
+      - name: Desk URL
+        run: desk/env.sh
+
+      - name: Inbox
         id: inbox
         run: |
-          desk/env.sh
           r=$(node desk/inbox.mjs); echo "$r"
           [ "$r" = "paused" ] && echo "paused=1" >> "$GITHUB_OUTPUT" || true
 
