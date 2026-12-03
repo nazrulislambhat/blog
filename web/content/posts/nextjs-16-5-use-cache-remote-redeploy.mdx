@@ -1,0 +1,151 @@
+---
+title: "Next.js 16.5: how 'use cache: remote' now survives a redeploy"
+description: "Next.js 16.5 derives remote cache keys from a function's code, its imports and the environment variables it reads, so unrelated redeploys no longer empty the cache. Here is what keeps the key stable, what breaks it, and how to check your own app."
+date: 2026-12-03
+category: nextjs
+tags: [nextjs, caching, turbopack, use-cache, deployment]
+thumbnail: /images/posts/nextjs-16-5-use-cache-remote-redeploy.png
+thumbnailAlt: "Next.js 16.5: how 'use cache: remote' now survives a redeploy: article title on a blue background"
+---
+
+Until Next.js 16.5, every deploy emptied the cache of every function marked with `'use cache: remote'`. You could fix a typo on the about page, redeploy, and the first request to a product query would still go back to your database. Next.js 16.5, released on 2 December 2026, changes that: entries can now be reused across deployments when nothing the function depends on has changed.
+
+This article explains how the cache key was built before, how it is built now, which code patterns keep it stable, and how to check your own app. Everything below comes from the Next.js 16.5 release notes and the `use cache: remote` documentation, and applies to Next.js 16.5 with Turbopack production builds.
+
+## Why a redeploy used to empty the cache
+
+Take a function like this one:
+
+```ts
+import { db } from "@/lib/db";
+
+export async function getProduct(id: string) {
+  "use cache: remote";
+  return db.product.findUnique({ where: { id } });
+}
+```
+
+Before 16.5, Next.js put the build or deployment ID into the cache key of every cached function. That was a safe default: if the function body, a dependency or an environment value changed, the new deployment could not accidentally read an entry produced by older code. The cost was that the safety applied to every function, including the ones you had not touched. A new deployment meant a new key, so the remote store was effectively reset and your upstream had to absorb the first request for every entry again.
+
+That matters most for the cases the documentation recommends remote caching for: rate-limited APIs, slow backends and expensive queries. A redeploy is exactly when traffic is still arriving and the cache is cold.
+
+## How the key is derived in 16.5
+
+In 16.5, Turbopack scans each cached function together with its dependencies. The key is then generated from the function itself, the code it depends on and the environment values it reads. The `use cache: remote` page adds one more input: the Next.js version.
+
+The practical consequences follow from that composition:
+
+- If you edit an unrelated page and redeploy, the key of `getProduct` does not change, so the new deployment can read the entries the previous one wrote.
+- If you change the function, or any module it imports directly or transitively, the key changes and the old entries are no longer reachable.
+- If an environment variable the function reads changes its value, the key changes as well.
+- Entries still expire and revalidate as usual, so `cacheLife` and `revalidateTag` behave the way they did before.
+
+When Turbopack cannot work out everything a function depends on, Next.js does not guess. It falls back to a deployment-specific key, which is the old behaviour.
+
+<Callout tone="note" title="Reuse needs a durable cache handler">
+The reuse only helps if the store outlives the deployment. The documentation says entries can persist across deploys when the cache handler holding them is durable. With the default in-memory handler, entries do not outlive the deployment. If you self-host, configure a durable handler through `cacheHandlers`.
+</Callout>
+
+## Patterns that keep the key stable
+
+The rule is simple: the analysis has to be able to see every environment variable your cached code reads. Read them by name.
+
+```ts
+// Reusable across deploys: the variable name is known at build time
+const apiUrl = process.env.API_URL;
+```
+
+A few habits follow from this.
+
+Keep cached functions small and their import graph narrow. Because the key covers transitive imports, a cached function that imports a large `utils/index.ts` barrel file depends on everything that barrel re-exports. An edit to any of those modules changes the key, even if the function never calls the edited code. Importing from the specific module you need keeps the dependency set honest.
+
+Read configuration at the top of the module or inside the function with a literal name: `process.env.CMS_URL`, not a lookup helper.
+
+Pass runtime values as arguments instead of reading them inside. Cached functions cannot read cookies or headers directly, and the documented pattern is to extract the value in the component and pass it in. That also keeps the number of entries small. The documentation's example caches CMS content per language rather than per user, which gives tens of entries instead of thousands.
+
+## Patterns that fall back to a deployment-specific key
+
+The release notes name two forms of dynamic access, and the documentation shows both:
+
+```ts
+// Not reusable across deploys: any variable could be read
+const region = process.env[regionKey];
+const settings = loadSettings(process.env);
+```
+
+In both, the analysis cannot tell which variables matter, so any of them could affect the result. The function then gets a key that includes the build ID, and its entries are recomputed after every deploy.
+
+Two details are easy to miss:
+
+- The check covers the cached function's module and every module it imports. A dynamic `process.env` read in a shared config helper that your cached function happens to import is enough to lose reuse, even though the cached function itself reads variables by name.
+- Builds made with webpack always include the build ID in the key. Reuse across deployments is a Turbopack production feature.
+
+The documentation suggests using `unstable_cache` for non-`fetch` functions, or the `fetch` cache, when data must persist across deploys and you cannot remove the dynamic access.
+
+The fix is usually small. Replace the lookup helper with explicit reads:
+
+```ts
+// lib/config.ts
+export const config = {
+  apiUrl: process.env.API_URL,
+  region: process.env.REGION,
+};
+```
+
+Each variable is now read by a literal name, so each one can be tracked.
+
+## Checking your own app
+
+First, audit by reading. Search for `use cache: remote` and follow the imports of each function. Look for `process.env[`, `process.env)` passed as an argument, and spread or destructuring patterns applied to the whole `process.env` object. Each hit in the import graph of a cached function is a candidate for the fallback.
+
+Second, test it. A before and after redeploy check looks like this:
+
+1. Build with `next build` on Turbopack and run `next start` with a durable cache handler configured.
+2. Add a log line inside the cached function so you can see when it actually executes.
+3. Request the page, confirm the log line appears once, then request it again and confirm it does not.
+4. Change something unrelated, such as the text of another page, rebuild and redeploy.
+5. Request the same page. If the log line does not appear, the entry was reused across the deployment. If it appears, something in the function's graph forced a deployment-specific key.
+
+Run that once with a function that reads `process.env.API_URL` and once with a copy that reads `process.env[name]`. The second one should recompute after the redeploy, which confirms the fallback in your own setup rather than taking our word for it.
+
+Third, Next.js 16.5 adds `next build --analyze`:
+
+```bash
+npx next build --analyze
+```
+
+It generates a bundle report from your normal production build, instead of requiring a second compilation with `next analyze --output`. The release notes say the JavaScript, CSS and source maps in the report match what you deploy. That makes it useful for seeing which modules end up in the bundle and for tracing a module's import chain in the Bundle Analyzer. It is a bundle report, though, and the documentation we relied on does not describe it as showing cache keys, so the redeploy test above is still the way to confirm reuse.
+
+## Upgrading from 16.4
+
+The upgrade is the usual one:
+
+```bash
+npm install next@latest
+```
+
+Next.js also offers `npx next@canary upgrade --agent=latest`, and a new `next upgrade --ci` that sets up a scheduled GitHub Actions workflow to open upgrade pull requests.
+
+Note that the Next.js team has announced a security release for 15 December 2026 covering eight high, one medium and one low severity vulnerabilities in Next.js. They said the patch will land on the 16.5.x line, so teams that need time to test a minor upgrade have a reason to start now.
+
+Other changes in 16.5:
+
+- Turbopack builds are faster. Vercel reports that on a 30-core, 60 GB machine, compiling the Vercel dashboard from a cold cache took 44 seconds on 16.5.0 against 183 seconds on 16.4.6, and a full cold production build took 159 seconds against 325 seconds. These are Vercel's own benchmark figures, not our measurements, and your numbers will depend on your app and hardware.
+- Turbopack's disk cache garbage collector is now on by default.
+- `<Link prefetch="navigation">` prefetches content that `navigation()` would otherwise defer until click.
+- Go Route Handlers are experimental. With Go 1.24 or later installed and `experimental.goRoutes` enabled on Turbopack, a `route.go` file next to your TypeScript routes compiles to a native executable. Go routes always run dynamically, and React rendering and Server Actions stay on Node.js.
+
+The Go support is the part to watch rather than adopt. The Next.js team describes it as the first step of a longer move, including a rewrite of the `next start` server in Go that you can try with `--experimental-new-server`.
+
+## When this does and does not help
+
+Cross-deployment reuse makes the most sense for slow or rate-limited upstreams where every cold entry is expensive. It does little if your cache keys have mostly unique values per request, if your data changes every few seconds, or if the operation already takes under 50 ms, which are the cases the documentation lists for avoiding remote caching at all.
+
+If you already use `'use cache: remote'`, the work is small: remove dynamic `process.env` access from the import graph of your cached functions, make sure your cache handler is durable, and run the redeploy test once.
+
+## Sources
+
+- [Next.js 16.5 release notes](https://nextjs.org/blog/next-16-5)
+- [`use cache: remote` documentation](https://nextjs.org/docs/app/api-reference/directives/use-cache-remote)
+- [Native Languages in Next.js](https://nextjs.org/blog/native-languages-in-nextjs)
+- [Upcoming Next.js December Security Release](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026)

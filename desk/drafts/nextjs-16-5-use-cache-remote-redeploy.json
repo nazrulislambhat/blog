@@ -1,0 +1,28 @@
+{
+  "slug": "nextjs-16-5-use-cache-remote-redeploy",
+  "title": "Next.js 16.5: how 'use cache: remote' now survives a redeploy",
+  "summary": "Next.js 16.5 derives remote cache keys from a function's code, its transitive imports and the environment variables it reads, so an unrelated redeploy no longer empties the cache. The article covers which patterns keep the key stable, why dynamic process.env access forces the old deployment-specific key, and a redeploy test to check your own app. Note: the hands-on run was not performed, so the article makes no claims of its own measurements.",
+  "source": "pitch",
+  "sources": [
+    "https://nextjs.org/blog/next-16-5",
+    "https://nextjs.org/docs/app/api-reference/directives/use-cache-remote",
+    "https://nextjs.org/blog/native-languages-in-nextjs",
+    "https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026"
+  ],
+  "used_notes": [],
+  "x_post": "Before Next.js 16.5, every redeploy emptied your 'use cache: remote' entries. Now the key comes from the function, its imports and the env vars it reads. One process.env[name] in the import graph brings the old behaviour back. #nextjs #turbopack #caching #webdev",
+  "linkedin_post": "Before Next.js 16.5, deploying a typo fix meant every function marked 'use cache: remote' started with an empty cache, and your database or CMS absorbed the first request for each entry again.\n\nNext.js 16.5, released on 2 December 2026, changes the cache key. Turbopack now derives it from the function, the code it imports and the environment variables it reads, so an unrelated redeploy can reuse entries from the previous deployment.\n\nThere is a catch that is easy to miss. If the cached function, or any module it imports, reads process.env dynamically, such as process.env[name] or loadSettings(process.env), Next.js cannot tell which variables matter and falls back to a deployment-specific key. Webpack builds always include the build ID, and the default in-memory cache handler never outlives a deployment.\n\nIn the article we walk through what keeps the key stable, what breaks it, and a five-step before and after redeploy test you can run on your own app. We also cover the upgrade from 16.4 and the other changes in the release.\n\n#nextjs #caching #turbopack #frontend",
+  "instagram_caption": "A redeploy used to empty every 'use cache: remote' entry in Next.js.\n\nNext.js 16.5 changes that. The cache key now comes from the function, the code it imports and the environment variables it reads, so an unrelated deploy can reuse what the last one cached.\n\nThe condition is that Next.js can see every variable your cached code reads. A lookup like process.env[name] anywhere in the import graph forces the old deployment-specific key, and webpack builds always use it.\n\nThe article shows which patterns keep the key stable, which ones break it, and a simple before and after redeploy test.\n\nFull article: stacknothing.com/blog (link in bio)\n\n#nextjs #caching #turbopack #webdev",
+  "reel": {
+    "hook": "A Next.js redeploy used to empty your remote cache",
+    "points": [
+      "Before 16.5, every deploy put a new build ID into each 'use cache: remote' key, so all entries were recomputed.",
+      "In 16.5 the key comes from the function, its imports and the environment variables it reads.",
+      "Read variables by name, such as process.env.API_URL, and the entry survives an unrelated redeploy.",
+      "A dynamic read like process.env[name] anywhere in the import graph falls back to a deployment-specific key.",
+      "Add a log line in the cached function, redeploy, and see whether it runs again."
+    ],
+    "code": "// Reusable across deploys\nconst apiUrl = process.env.API_URL;\n\n// Falls back to a deployment key\nconst region = process.env[regionKey];",
+    "code_caption": "Stable or not"
+  }
+}
