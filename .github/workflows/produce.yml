@@ -63,6 +63,8 @@ jobs:
         run: |
           (cd web && npm ci --no-audit --no-fund)
           (cd desk && npm install --no-audit --no-fund --silent --no-package-lock && npx playwright install --with-deps chromium >/dev/null)
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          ffmpeg -version | head -1
 
       - name: Write the article with Claude
         if: steps.p.outputs.stop != '1'
@@ -160,4 +162,4 @@ jobs:
       - name: Tell the owner if it failed
         if: failure()
         run: |
-          node desk/say.mjs "⚠️ Writing \"$(jq -r .title .desk/pitch.json 2>/dev/null)\" failed, so nothing was published. Details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" || true
+          node desk/say.mjs "⚠️ ${{ inputs.dry_run && 'Test run: ' || '' }}Writing \"$(jq -r .title .desk/pitch.json 2>/dev/null)\" failed, so nothing was published. Details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" || true
