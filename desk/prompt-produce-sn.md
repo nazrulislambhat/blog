@@ -35,7 +35,7 @@ Then create desk/drafts/<slug>.json:
   "source": "pitch",
   "sources": ["<official URLs used>"],
   "used_notes": ["<inbox note ids used, if any>"],
-  "x_post": "<one post under 270 characters: a concrete hook from the article + 3 to 5 relevant hashtags. No link; it is added on publish.>",
+  "x_post": "<one post under 200 characters (the link is added after it and X allows 280 in total): a concrete hook from the article + 3 to 5 relevant hashtags. No link; it is added on publish.>",
   "linkedin_post": "<120 to 220 words, plain text, first line is the hook, short paragraphs, ends with 3 to 5 hashtags. No link; it is added on publish. No emoji, no engagement bait.>",
   "instagram_caption": "<80 to 160 words, plain text, first line is the hook, short paragraphs, then the line 'Full article: stacknothing.com/blog (link in bio)', then 3 to 5 hashtags. It goes under the reel.>",
   "reel": {

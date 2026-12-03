@@ -69,8 +69,16 @@ function instagramCaption() {
   while (lines.length && !lines.at(-1).trim()) lines.pop();
   return [...lines, "", "Full article: stacknothing.com/blog (link in bio)", ...(tags ? ["", tags] : [])].join("\n");
 }
+// X: 280 characters including the link. If the post is too long, drop hashtags from the end, then shorten the text.
+function xText() {
+  const room = 280 - url.length - 2;
+  let t = d.x_post.trim();
+  while (t.length > room && /\s#\w+$/.test(t)) t = t.replace(/\s+#\w+$/, "");
+  if (t.length > room) t = t.slice(0, room - 1).replace(/\s+\S*$/, "") + "…";
+  return `${t}\n\n${url}`;
+}
 const textFor = (service) =>
-  service === "twitter" ? `${d.x_post}\n\n${url}` : service === "instagram" ? instagramCaption() : `${d.linkedin_post}\n\n${url}`;
+  service === "twitter" ? xText() : service === "instagram" ? instagramCaption() : `${d.linkedin_post}\n\n${url}`;
 // Article title card, attached to LinkedIn and Instagram posts so the image always shows
 // (LinkedIn's link preview isn't reliable). X uses the link card from the page's meta tags.
 async function imageUrl() {
@@ -94,7 +102,8 @@ const create = () => `mutation ($input: CreatePostInput!) {
 const extraFor = (service) => {
   if (service === "instagram" && reel) {
     return {
-      assets: [{ video: { url: reel, thumbnailUrl: reel.replace(/\.mp4$/, ".jpg") } }],
+      // Networks don't take a custom cover image; the cover is picked as a frame of the video (the hook slide).
+      assets: [{ video: { url: reel, metadata: { thumbnailOffset: 1500 } } }],
       metadata: { instagram: { type: "reel", shouldShareToFeed: true } },
     };
   }
