@@ -11,7 +11,6 @@ Used only when the inbox is empty and there is no release worth covering. Pick o
 - Container queries in production: patterns that replace breakpoint soup
 - Tree shaking: why your bundle still contains code you never import
 - Hydration errors in Next.js: the common causes and how to find the real one
-- `structuredClone`, `Object.groupBy` and other recent built-ins that replace utility libraries
 - Accessible focus management in single-page apps after a route change
 - INP explained: what the browser measures and the React patterns that hurt it
 - Node.js streams for frontend developers: reading big files without running out of memory

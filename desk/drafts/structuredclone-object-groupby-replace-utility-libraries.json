@@ -1,0 +1,17 @@
+{
+  "slug": "structuredclone-object-groupby-replace-utility-libraries",
+  "title": "structuredClone and Object.groupBy: two built-ins that replace utility libraries",
+  "summary": "The article shows how structuredClone, Object.groupBy and Map.groupBy replace the JSON clone trick and the reduce-based grouping helper, with output from a Node.js 22.23 run and the cases where they fall short. It is worth publishing because it gives readers a concrete rule for what to delete and what to keep.",
+  "source": "seed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/groupBy",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/groupBy",
+    "https://nodejs.org/api/globals.html#structuredclonevalue-options"
+  ],
+  "used_notes": [],
+  "x_post": "JSON.parse(JSON.stringify(x)) turns Dates into strings and Sets into empty objects. structuredClone keeps both and handles circular references. We ran it on Node 22 and wrote down where it still throws. #javascript #nodejs #webdev",
+  "linkedin_post": "JSON.parse(JSON.stringify(value)) is still the most common deep copy in JavaScript codebases, and it quietly changes your data.\n\nA Date becomes a string, a Set becomes an empty object, and keys with an undefined value vanish. structuredClone keeps those types and copes with circular references, which makes JSON.stringify throw.\n\nIt has limits. Functions cause a DataCloneError, and class instances come back as plain objects without their prototype, so a getter on the class is gone. We ran each case on Node.js 22.23 and show the exact output.\n\nThe same article covers Object.groupBy and Map.groupBy, the built-in replacements for the reduce that builds an object of arrays. Object.groupBy returns an object with a null prototype, so a group named toString cannot collide with an inherited method. Map.groupBy is the one to use when the keys are objects.\n\nThere is also a short check list for support: Node.js 17 for structuredClone, Node.js 21 for groupBy, and the TypeScript lib setting that makes the types appear.\n\n#javascript #nodejs #typescript #webdevelopment",
+  "instagram_caption": "JSON.parse(JSON.stringify(x)) changes your data without telling you.\n\nDates turn into strings, Sets turn into empty objects, and undefined values disappear. structuredClone keeps those types and handles circular references.\n\nIt is not a magic copier, though. Functions throw a DataCloneError, and class instances lose their prototype, so a getter on the class is gone after the copy.\n\nThe article also covers Object.groupBy and Map.groupBy, which replace the reduce helper most codebases carry for grouping items by a key. We ran every example on Node.js 22.23 and only show output we actually got.\n\nFull article: stacknothing.com/blog (link in bio)\n\n#javascript #nodejs #webdev #coding"
+}

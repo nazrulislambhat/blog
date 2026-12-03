@@ -1,0 +1,161 @@
+---
+title: "structuredClone and Object.groupBy: two built-ins that replace utility libraries"
+description: "Deep copying with JSON.parse(JSON.stringify(x)) and grouping with reduce both have a built-in replacement now. Here is what structuredClone, Object.groupBy and Map.groupBy do, and where each one still falls short."
+date: 2026-12-03
+category: javascript
+tags: [javascript, structuredclone, groupby, nodejs, built-ins]
+testedOn: "Node.js 22.23"
+thumbnail: /images/posts/structuredclone-object-groupby-replace-utility-libraries.png
+thumbnailAlt: "structuredClone and Object.groupBy: two built-ins that replace utility libraries: article title on a blue background"
+---
+
+Most codebases carry two small helpers that nobody remembers writing: a deep clone, usually `JSON.parse(JSON.stringify(value))` or a lodash `cloneDeep`, and a group-by, usually a `reduce` that builds an object of arrays. Both jobs now have built-ins that ship in current browsers and in Node.js, so the dependency, or the hand-rolled helper, can often go.
+
+This article shows what `structuredClone`, `Object.groupBy` and `Map.groupBy` do, with code that I ran on Node.js 22.23.5, and lists the cases where you should still reach for something else.
+
+## Deep copying with structuredClone
+
+The JSON round trip is the classic shortcut, and it quietly changes your data. Dates become strings, a `Set` becomes an empty object, and keys whose value is `undefined` disappear.
+
+```js
+const json = JSON.parse(
+  JSON.stringify({ when: new Date(0), tags: new Set(["a"]), u: undefined }),
+);
+console.log(json);
+```
+
+Running it prints:
+
+```text
+{ when: '1970-01-01T00:00:00.000Z', tags: {} }
+```
+
+`structuredClone` uses the same algorithm the browser uses to pass data to a Web Worker through `postMessage`. It keeps the types that algorithm supports, including `Date`, `Set`, `Map`, typed arrays and `RegExp`, and it handles circular references.
+
+```js
+const original = { when: new Date(0), tags: new Set(["a", "b"]), nested: { n: 1 } };
+original.self = original;
+
+const copy = structuredClone(original);
+
+console.log(copy.when instanceof Date); // true
+console.log(copy.tags instanceof Set); // true
+console.log(copy.self === copy); // true: the cycle points at the copy, not the original
+console.log(copy.nested !== original.nested); // true: nested objects are copied too
+```
+
+All four lines printed `true` in my run. The circular reference is the case that makes `JSON.stringify` throw a `TypeError`, so this is a functional gain and not only a tidier spelling.
+
+## What structuredClone refuses or changes
+
+The algorithm is not a general object copier. Two behaviours matter in everyday code.
+
+Functions cannot be cloned. Passing an object that contains one throws a `DataCloneError`:
+
+```js
+try {
+  structuredClone({ fn() {} });
+} catch (e) {
+  console.log(e.name, e.message);
+}
+```
+
+Node.js 22.23.5 printed `DataCloneError fn() {} could not be cloned.` The same applies to DOM nodes and a few other host objects in browsers.
+
+Class instances lose their prototype. You get a plain object with the own data properties and nothing else:
+
+```js
+class P {
+  constructor() {
+    this.x = 1;
+  }
+  get double() {
+    return this.x * 2;
+  }
+}
+
+const c = structuredClone(new P());
+console.log(c instanceof P, c.double, c);
+```
+
+This printed `false undefined { x: 1 }`. The getter lives on the prototype, so the clone does not have it. If your state is made of class instances, clone with a method on the class, or keep state as plain data and rebuild the objects where you need behaviour.
+
+<Callout title="Where structuredClone fits">
+Use it for plain data: objects, arrays, dates, maps, sets and typed arrays. If the value contains functions or class instances whose methods matter, `structuredClone` will either throw or return something that has lost them.
+</Callout>
+
+## Grouping with Object.groupBy
+
+The grouping idiom most of us wrote looks like this:
+
+```js
+const grouped = orders.reduce((acc, order) => {
+  (acc[order.status] ??= []).push(order);
+  return acc;
+}, {});
+```
+
+`Object.groupBy(items, callback)` does the same in one call. The callback receives the item and its index, and returns the key.
+
+```js
+const orders = [
+  { id: 1, status: "paid", total: 40 },
+  { id: 2, status: "pending", total: 15 },
+  { id: 3, status: "paid", total: 25 },
+];
+
+const byStatus = Object.groupBy(orders, (o) => o.status);
+console.log(byStatus);
+```
+
+The output from Node.js 22.23.5:
+
+```text
+[Object: null prototype] {
+  paid: [
+    { id: 1, status: 'paid', total: 40 },
+    { id: 3, status: 'paid', total: 25 }
+  ],
+  pending: [ { id: 2, status: 'pending', total: 15 } ]
+}
+```
+
+Note the first line. The result is an object with a `null` prototype, which I confirmed with `Object.getPrototypeOf(byStatus)` returning `null`. That is deliberate: a group called `toString` or `constructor` cannot collide with an inherited property. The cost is that methods like `byStatus.hasOwnProperty("paid")` do not exist, so use `Object.hasOwn(byStatus, "paid")` or `"paid" in byStatus` instead. Groups that have no items are simply absent, so reading a missing key gives `undefined`.
+
+## When the key is not a string: Map.groupBy
+
+`Object.groupBy` turns every key into a string or symbol, because it produces an object. When you want to group by an object, or keep number keys as numbers, use `Map.groupBy`, which returns a `Map`:
+
+```js
+const keyA = { name: "a" };
+const byKey = Map.groupBy([1, 2, 3, 4], (n) => (n % 2 ? keyA : "even"));
+console.log(byKey.get(keyA));
+```
+
+This printed `[ 1, 3 ]`. The lookup works because the `Map` stores the original object as the key, compared by identity, so you need to hold a reference to the same object to read the group back.
+
+A practical rule for choosing between them:
+
+- Use `Object.groupBy` when the keys are short strings that you will read by name, such as a status or a category, and you want to serialise or spread the result.
+- Use `Map.groupBy` when keys are objects, or when you need insertion-ordered iteration with `for...of` and `.size`.
+
+## Checking support before you delete the helper
+
+Do not remove a dependency on the strength of a blog post. Check where your code runs:
+
+- `structuredClone` is available in Node.js from version 17 and in current evergreen browsers.
+- `Object.groupBy` and `Map.groupBy` were added in Node.js 21 and are in current evergreen browsers. On Node.js 20 they are missing, and calling them throws a `TypeError`.
+
+Look at the MDN compatibility tables for the exact browser versions your analytics say you must support, and check the `engines` field of your own `package.json`. If TypeScript complains that `groupBy` does not exist on `ObjectConstructor`, your `lib` setting is older than ES2024; adding `"ES2024"` (or `"ESNext"`) to `lib` in `tsconfig.json` fixes the types without changing the emitted code.
+
+## What to replace and what to keep
+
+A `cloneDeep` call on plain data from an API response or a form is a safe replacement with `structuredClone`, and a `reduce` that builds arrays by key is a safe replacement with `Object.groupBy`. Keep the library when you need to clone class instances, copy functions by reference, or customise how values are cloned, because the built-in offers no hook for that. For grouping, the built-in covers the common case; reach for a library only when you need to aggregate while grouping, such as summing totals per key in one pass.
+
+## Sources
+
+- [MDN: structuredClone()](https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone)
+- [MDN: The structured clone algorithm](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm)
+- [MDN: Object.groupBy()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/groupBy)
+- [MDN: Map.groupBy()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/groupBy)
+- [Node.js: globals, structuredClone](https://nodejs.org/api/globals.html#structuredclonevalue-options)
