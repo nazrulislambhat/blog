@@ -257,7 +257,7 @@ const istDay = (ms) => new Date(ms + 5.5 * 3600 * 1000).getUTCDay();
 async function pitchOfTheDay(env, ms) {
   const site = PITCH_DAYS[istDay(ms)];
   if (!site || (await env.DESK.get("paused"))) return;
-  if (!READY(env).includes(site)) return say(env, `${SITE_NAME[site]} day, but its publishing isn't connected yet, so no pitch today.`);
+  if (!READY(env).includes(site)) return; // that site's publishing is handled elsewhere
   try {
     await dispatch(env, "pitch.yml", { site });
   } catch (e) {
