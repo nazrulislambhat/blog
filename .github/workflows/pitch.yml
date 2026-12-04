@@ -10,7 +10,7 @@ on:
         description: stacknothing | fossnoobs
         required: true
       avoid:
-        description: Title of a pitch the author turned down (Another topic)
+        description: Areas the author turned down today (3 different topics)
         required: false
 
 concurrency:

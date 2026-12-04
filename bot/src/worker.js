@@ -163,9 +163,13 @@ async function onCallback(env, cq) {
       return say(env, `Writing "${pitch.title}" for ${SITE_NAME[pitch.site]}. Article, reel and social posts usually take 15 to 30 minutes; I'll send the links when it's live.`);
     }
     if (action === "alt") {
-      await dispatch(env, "pitch.yml", { site: pitch.site, avoid: pitch.title.slice(0, 200) });
-      await stamp(env, cq, "🔄 Finding another topic");
-      return;
+      // Turn down every area offered for this site today, so the next three go somewhere else.
+      const today = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+      const offered = (await env.DESK.get(`offered:${pitch.site}`, "json")) || [];
+      const areas = [...new Set(offered.filter((o) => o.day === today).map((o) => o.area || o.title))].join(", ");
+      await dispatch(env, "pitch.yml", { site: pitch.site, avoid: areas.slice(0, 900) });
+      await stamp(env, cq, "🔄 Finding 3 different topics");
+      return say(env, "Looking further afield. Three new topics in a few minutes.");
     }
     await stamp(env, cq, "❌ Skipped");
     return say(env, `Skipped. Nothing goes out on ${SITE_NAME[pitch.site]} today.`);
@@ -220,9 +224,19 @@ async function api(request, env, path) {
   }
   if (path === "/api/pitch" && request.method === "POST") {
     const pitch = await request.json();
-    const id = Date.now().toString(36);
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     await env.DESK.put(`pitch:${id}`, JSON.stringify(pitch), { expirationTtl: 60 * 60 * 24 * 4 });
+    // Remember what was offered for three weeks, so pitches don't repeat.
+    const key = `offered:${pitch.site}`;
+    const day = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+    const cutoff = Date.now() - 21 * 24 * 3600 * 1000;
+    const list = ((await env.DESK.get(key, "json")) || []).filter((o) => o.at > cutoff);
+    list.push({ title: pitch.title, area: pitch.area || "", day, at: Date.now() });
+    await env.DESK.put(key, JSON.stringify(list.slice(-60)));
     return json({ id });
+  }
+  if (path.startsWith("/api/offered/") && request.method === "GET") {
+    return json((await env.DESK.get(`offered:${path.slice(13)}`, "json")) || []);
   }
   if (path.startsWith("/api/pitch/") && request.method === "GET") {
     const pitch = await env.DESK.get(`pitch:${path.slice(11)}`, "json");

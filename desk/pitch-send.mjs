@@ -1,42 +1,45 @@
-// Stores .desk/pitch.json in the desk and sends it to Telegram with Go / Another / Skip.
+// Stores the pitches in .desk/pitch.json in the desk and sends them to Telegram as one message,
+// with ✅ 1 / ✅ 2 / ✅ 3, "3 more" and Skip.
 // Usage: node desk/pitch-send.mjs
 import { readFileSync } from "node:fs";
 import { desk, say } from "./lib.mjs";
 
 const SITE_NAME = { stacknothing: "StackNothing", fossnoobs: "FossNoobs" };
-const p = JSON.parse(readFileSync(".desk/pitch.json", "utf8"));
-const name = SITE_NAME[p.site] || p.site;
+const set = JSON.parse(readFileSync(".desk/pitch.json", "utf8"));
+const site = set.site;
+const name = SITE_NAME[site] || site;
 
-if (p.none) {
-  await say(`📭 No ${name} pitch today: ${p.none}\n\nSend /pitch ${p.site} to try again.`);
+if (set.none || !set.pitches?.length) {
+  await say(`📭 No ${name} pitches today: ${set.none || "nothing good enough"}\n\nSend /pitch ${site} to try again.`);
   process.exit(0);
 }
-for (const k of ["title", "why_now", "angle", "sources"]) if (!p[k]) throw new Error(`pitch is missing ${k}`);
 
-const { id } = await desk("/api/pitch", { method: "POST", body: JSON.stringify(p) });
+const pitches = set.pitches.slice(0, 3);
+const ids = [];
+for (const p of pitches) {
+  for (const k of ["title", "why_now", "angle", "sources"]) if (!p[k]) throw new Error(`pitch is missing ${k}`);
+  const { id } = await desk("/api/pitch", { method: "POST", body: JSON.stringify({ ...p, site }) });
+  ids.push(id);
+}
+
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
-const text = [
-  `💡 ${name} pitch for today`,
-  "",
-  p.title,
-  "",
-  `Why now: ${p.why_now}`,
-  "",
-  `The article: ${p.angle}`,
-  p.outline?.length ? `\nSections:\n${p.outline.map((o, i) => `${i + 1}. ${o}`).join("\n")}` : "",
-  p.hands_on && p.hands_on !== "none" ? `\nHands-on: ${p.hands_on}` : "",
-  "",
-  `Sources:\n${p.sources.slice(0, 5).map((u) => `${host(u)}: ${u}`).join("\n")}`,
-  "",
-  "Go writes it, makes the reel, publishes and posts it everywhere.",
-].join("\n");
-await say(text, {
+const blocks = pitches.map((p, i) => [
+  `${i + 1}. ${p.title}`,
+  `${p.area ? `[${p.area}] ` : ""}${p.why_now}`,
+  `You'll learn: ${p.angle}`,
+  `Source: ${p.sources[0]} (${host(p.sources[0])})`,
+].join("\n"));
+
+await say([`💡 ${name}: pick one for today`, "", blocks.join("\n\n"), "", "Tap a number to write it, make the reel, publish and post it."].join("\n"), {
+  disable_web_page_preview: true,
   reply_markup: {
-    inline_keyboard: [[
-      { text: "✅ Go", callback_data: `go:${id}` },
-      { text: "🔄 Another topic", callback_data: `alt:${id}` },
-      { text: "❌ Skip", callback_data: `skip:${id}` },
-    ]],
+    inline_keyboard: [
+      pitches.map((_, i) => ({ text: `✅ ${i + 1}`, callback_data: `go:${ids[i]}` })),
+      [
+        { text: "🔄 3 different topics", callback_data: `alt:${ids[0]}` },
+        { text: "❌ Skip today", callback_data: `skip:${ids[0]}` },
+      ],
+    ],
   },
 });
-console.log(`pitch ${id} sent: ${p.title}`);
+console.log(`sent ${pitches.length} pitches: ${pitches.map((p) => p.title).join(" | ")}`);
