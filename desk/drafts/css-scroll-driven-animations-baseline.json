@@ -1,0 +1,27 @@
+{
+  "slug": "css-scroll-driven-animations-baseline",
+  "title": "CSS scroll animations work in every browser now: skip the JS library",
+  "summary": "Firefox 159 enabled scroll-driven animations by default, making them Baseline Newly available, so animation-timeline with scroll() and view() replaces scroll listeners and IntersectionObserver for common effects. The article builds a progress bar, a reveal-on-scroll card and a shrinking header, then covers prefers-reduced-motion, @supports fallbacks and when not to use the feature. The samples were not run in a browser, and the article says so.",
+  "source": "pitch",
+  "sources": [
+    "https://web.dev/blog/web-platform-10-2026",
+    "https://web.dev/baseline",
+    "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations"
+  ],
+  "used_notes": [],
+  "x_post": "Firefox 159 turned on CSS scroll-driven animations, so a progress bar or reveal-on-scroll no longer needs a scroll listener. animation-timeline does it in CSS. #css #webdev #frontend #a11y",
+  "linkedin_post": "Firefox 159 enabled scroll-driven animations by default, and web.dev now lists the feature as Baseline Newly available. Chrome and Safari already had it.\n\nThat means a reading progress bar, a reveal-on-scroll card and a header that shrinks as you scroll can all be written in CSS, with no scroll listener and no IntersectionObserver.\n\nThe idea is simple. animation-timeline swaps the animation's clock from time to scroll position. scroll() follows a scroll container, and view() follows an element as it crosses the viewport. animation-range decides which part of that journey plays.\n\nTwo habits keep it safe. Put the hidden starting state only inside the keyframes, so content stays visible if the animation never runs. And wrap the decorative effects in prefers-reduced-motion: no-preference and an @supports check, so older browsers and users who ask for less motion get a plain page.\n\nThe article walks through all three demos, the fallback pattern, and the cases where a scroll timeline is the wrong tool, such as one-shot animations or using scroll position as data.\n\n#css #webdev #frontend #accessibility",
+  "instagram_caption": "A reading progress bar no longer needs JavaScript.\n\nFirefox 159 enabled scroll-driven animations by default, so Chrome, Safari and Firefox all support them now. animation-timeline makes an animation follow scroll position instead of time.\n\nscroll() drives progress bars and sticky headers. view() drives reveal effects as an element enters the viewport.\n\nKeep the hidden state inside the keyframes, wrap decorative motion in prefers-reduced-motion, and guard with @supports so older browsers just see a plain page.\n\nFull article: stacknothing.com/blog (link in bio)\n\n#css #webdev #frontend #accessibility",
+  "reel": {
+    "hook": "A progress bar in CSS, no scroll listener",
+    "points": [
+      "Firefox 159 enabled scroll-driven animations, so all three major browsers now support them.",
+      "animation-timeline makes an animation follow scroll position instead of time.",
+      "scroll() suits progress bars and headers, and view() suits reveal effects.",
+      "Keep the hidden state inside the keyframes so content stays visible if the animation does not run.",
+      "Wrap the effects in prefers-reduced-motion and @supports for a plain fallback."
+    ],
+    "code": ".progress {\n  transform: scaleX(0);\n  transform-origin: left;\n  animation: grow linear both;\n  animation-timeline: scroll(root);\n}",
+    "code_caption": "The progress bar"
+  }
+}
