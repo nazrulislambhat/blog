@@ -1,0 +1,162 @@
+---
+title: "CSS scroll animations work in every browser now: skip the JS library"
+description: "Firefox 159 turned on scroll-driven animations by default, so animation-timeline with scroll() and view() now works in Chrome, Safari and Firefox. Here is how to replace scroll listeners and IntersectionObserver for a progress bar, reveal-on-scroll and a shrinking header, and how to do it safely."
+date: 2026-12-04
+category: css
+tags: [css, scroll-driven-animations, animation-timeline, accessibility, baseline]
+thumbnail: /images/posts/css-scroll-driven-animations-baseline.png
+thumbnailAlt: "CSS scroll animations work in every browser now: skip the JS library: article title on a blue background"
+---
+
+A reading progress bar used to mean a scroll listener, a bit of arithmetic and a `requestAnimationFrame` call to keep it smooth. Reveal-on-scroll meant an `IntersectionObserver` and a class toggled from JavaScript. Both can now be written in CSS alone, and since Firefox 159 enabled scroll-driven animations by default, every major browser runs them.
+
+The web.dev platform roundup of 29 October 2026 lists scroll-driven animations as Baseline Newly available. This article shows the three patterns we reach for most, explains what the browser does underneath, and covers reduced motion and older browsers. The code targets current Chrome, Safari and Firefox; we have not run these samples in a browser for this article, so test them in your own targets before shipping.
+
+## What changed
+
+Scroll-driven animations let you swap an animation's clock. A normal CSS animation advances with time. With `animation-timeline`, it advances with scroll position instead: 0% of the keyframes at the start of the scroll range, 100% at the end. Scroll up and the animation plays backwards.
+
+Baseline Newly available is the first Baseline stage. It means every core browser supports the feature. The feature becomes Widely available 30 months after that, which is the point where web.dev says most sites can use it without checking support. So today it is safe for progressive enhancement, and not yet something to build a layout's meaning on.
+
+There are two kinds of timeline:
+
+- `scroll()` tracks how far a scroll container has scrolled. Use it for progress indicators and headers.
+- `view()` tracks how far an element has moved through the scrollport. Use it for reveal effects.
+
+## A reading progress bar in a few lines of CSS
+
+```html
+<div class="progress" aria-hidden="true"></div>
+<article>...</article>
+```
+
+```css
+@keyframes grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+.progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: #0050ff;
+  transform-origin: left;
+  transform: scaleX(0);
+
+  animation: grow linear both;
+  animation-timeline: scroll(root block);
+}
+```
+
+`scroll(root block)` means: use the root scroller (the page) and its block axis, which is vertical in horizontal writing modes. The first argument can also be `nearest`, the default, or `self`. The second can be `block`, `inline`, `x` or `y`.
+
+Two details matter. First, `animation-timeline` goes after the `animation` shorthand, because the shorthand resets it. Second, we leave out a duration. With a scroll timeline the duration is irrelevant, and `auto` is what you want.
+
+The bar is a `scaleX` transform rather than a changing `width`. Animating transform and opacity avoids layout work on every scroll frame, which is the same advice as for any CSS animation.
+
+## Reveal elements as they enter the viewport with view()
+
+```css
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(24px); }
+}
+
+.card {
+  animation: reveal linear both;
+  animation-timeline: view();
+  animation-range: entry 0% entry 60%;
+}
+```
+
+With `view()`, the timeline starts when the element's box begins to enter the scrollport and ends when it has left. `animation-range` narrows that to the part you care about. Here the animation plays while the element crosses the first 60% of its entry phase and then holds its final state.
+
+The keyframes contain only a `from` block. A missing `to` uses the element's normal computed style, so the resting state is the ordinary, fully visible card. That is deliberate: if the animation does not run, the content is still there.
+
+The other named ranges are `exit`, `cover` and `contain`. You can mix them, for example `animation-range: entry 0% cover 40%`. If you need one element to drive another, name the timeline with `view-timeline-name` and read it with `timeline-scope`, but start with the anonymous form above.
+
+<Callout tone="warning" title="Do not hide content by default">
+Never set `opacity: 0` on the element itself and rely on the animation to show it. If the animation does not run, because of an older browser, a reduced-motion setting or a print stylesheet, the content stays invisible. Put the hidden state only inside the keyframes.
+</Callout>
+
+## A header that shrinks on scroll
+
+The third pattern replaces a scroll listener that adds a `.scrolled` class.
+
+```css
+@keyframes compact {
+  to { padding-block: 0.5rem; box-shadow: 0 1px 0 #00000026; }
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  padding-block: 1.5rem;
+
+  animation: compact linear both;
+  animation-timeline: scroll(root);
+  animation-range: 0 120px;
+}
+```
+
+The range here uses lengths, not named phases: the animation plays across the first 120 pixels of page scroll and stays compact afterwards. Because it follows the scroll position, there is no threshold flicker and no jump when the user scrolls back up slowly.
+
+One caution: animating `padding` changes layout, so keep the effect small, or animate `transform` on an inner element instead if the header sits above a lot of content.
+
+## Respect reduced motion and keep content readable
+
+Scroll-driven motion is under the user's control, but large movement tied to scrolling can still be uncomfortable for people with vestibular disorders. Wrap the decorative effects in the motion preference:
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+```
+
+Anyone who asks for reduced motion gets the plain card, fully visible from the start. Because the base `.card` style has no hidden state, no extra reset is needed.
+
+Decide per effect rather than switching everything off. A progress bar is information and moves only horizontally, so you may choose to keep it. The 24px slide on a card is decoration, so it goes. Either way, test with the operating system setting turned on: in Chrome, Firefox and Safari it maps to `prefers-reduced-motion: reduce`.
+
+The progress bar is marked `aria-hidden` because it duplicates what the scrollbar already tells assistive technology users. If your bar conveys something the page does not, give it a role and a text alternative instead.
+
+## Fallbacks with @supports for older browsers
+
+A browser without scroll-driven animations would treat `animation-timeline` as an unknown property. But the `animation` shorthand next to it is still valid, so the browser would run a normal timed animation. Your bar would play `grow` once over `auto` duration, which is zero seconds, and snap to the end state. That is the case to guard against:
+
+```css
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .progress {
+      animation: grow linear both;
+      animation-timeline: scroll(root block);
+    }
+    .card {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+```
+
+Keep the base rules, such as the progress bar's `transform: scaleX(0)`, outside the block, and put only the `animation` declarations inside. Unsupported browsers then see a static page: no bar, plain cards, a normal header. That is a reasonable outcome for a decoration.
+
+If an effect carries meaning, such as a "you have read 80%" indicator the user relies on, do not gate it behind the feature. Keep a small JavaScript fallback that checks `CSS.supports("animation-timeline", "scroll()")` and only runs when it returns false.
+
+## When not to use it
+
+- When animation must trigger once and then play on its own timer. A scroll timeline scrubs; it does not "fire". Use `IntersectionObserver`, or a class toggle, for that.
+- When you need scroll position as data, for analytics or lazy loading. CSS can only draw it.
+- When the browsers you must support are outside the three above and you cannot degrade the effect to nothing.
+
+For migration, replace one effect at a time. Delete the listener only after you have confirmed the static fallback looks acceptable with the CSS feature switched off, which you can simulate by editing the `@supports` condition to something false.
+
+## Sources
+
+- [Web platform roundup, October 2026 (web.dev)](https://web.dev/blog/web-platform-10-2026)
+- [Baseline (web.dev)](https://web.dev/baseline)
+- [CSS scroll-driven animations (MDN)](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations)
