@@ -132,7 +132,7 @@ export default function Footer() {
           <div className="space-y-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
             <p>© {year} {site.company.name}</p>
             <p>
-              The engineering blog of <a href={site.company.url} className="text-ink hover:text-accent">stacknothing.com</a>
+              The engineering blog of <a href={site.company.url} className="text-ink underline underline-offset-4 hover:text-accent">stacknothing.com</a>
             </p>
           </div>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.14em]">
