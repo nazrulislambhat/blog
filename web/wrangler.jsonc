@@ -1,0 +1,14 @@
+// The blog's static export (out/) served by Cloudflare Workers static assets.
+// stacknothing.com/blog is rewritten (by the main site on Vercel) to this Worker.
+// No server code: Workers serves the files, and reads out/_headers and out/_redirects.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stacknothing-blog-site",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+    "html_handling": "drop-trailing-slash"
+  }
+}
