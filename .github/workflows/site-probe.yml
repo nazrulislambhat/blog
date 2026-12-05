@@ -23,3 +23,4 @@ jobs:
           echo; curl -sI "$O/blog/articles" | grep -iE "x-frame|strict-transport|content-type|cache-control"
           curl -sI "$O/blog/_next/static/" >/dev/null; f=$(curl -s "$O/blog" | grep -oE '/blog/_next/static/[^"]+\.js' | head -1); curl -sI "$O$f" | grep -iE "^HTTP|cache-control"
           echo; curl -s "$O/blog/nope-404" | grep -o "<title>[^<]*</title>"
+          echo "Raw Location headers:"; for p in /blog/ /blog/feed /blog/category/react/; do printf '%s  ' "$p"; curl -sI "$O$p" | grep -i '^location' || echo none; done
