@@ -18,7 +18,7 @@ const UPTIME_URLS = [
   "https://stacknothing.com/blog",
   "https://stacknothing.com/blog/articles",
   "https://stacknothing.com/blog/rss.xml",
-  "https://blog-origin.stacknothing.com/blog/articles",
+  "https://stacknothing-blog-site.nazrulislam.workers.dev/blog/articles",
 ];
 
 const HELP = [

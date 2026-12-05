@@ -1,6 +1,6 @@
 name: Uptime check
 
-# Every 15 minutes, loads a few blog pages through stacknothing.com and blog-origin.
+# Every 15 minutes, loads a few blog pages through stacknothing.com and the blog Worker.
 # A failure is checked again a minute later, so a single hiccup doesn't count.
 # Telegram gets one message when the blog goes down and one when it's back,
 # not one every 15 minutes: the previous run's result says which state we were in.
@@ -33,7 +33,7 @@ jobs:
             "https://stacknothing.com/blog/articles"
             "https://stacknothing.com/blog/how-we-built-dhikrly"
             "https://stacknothing.com/blog/rss.xml"
-            "https://blog-origin.stacknothing.com/blog/articles"
+            "https://stacknothing-blog-site.nazrulislam.workers.dev/blog/articles"
           )
           check() {
             failed=()
