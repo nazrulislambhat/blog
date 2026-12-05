@@ -1,0 +1,25 @@
+name: Site probe
+on:
+  workflow_dispatch:
+    inputs:
+      origin:
+        description: Base URL to check
+        required: true
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          O: ${{ inputs.origin }}
+        run: |
+          [[ "$O" =~ ^https://[a-z0-9.-]+$ ]] || exit 1
+          check() { printf '%-60s ' "$1"; curl -s -o /dev/null -w '%{http_code} %{content_type} -> %{redirect_url}\n' "$O$1"; }
+          for p in /blog /blog/ /blog/articles /blog/about /blog/how-we-built-dhikrly /blog/css-scroll-driven-animations-baseline \
+                   /blog/category/react /blog/tag/nextjs /blog/topics /blog/search /blog/rss.xml /blog/sitemap.xml \
+                   /blog/images/posts/how-we-built-dhikrly.png /blog/reels/css-scroll-driven-animations-baseline.mp4 \
+                   /blog/feed /blog/category/drupal /blog/category/react/ /blog/nope-404 / /blog/robots.txt /blog/build.txt; do check "$p"; done
+          echo; curl -sI "$O/blog/articles" | grep -iE "x-frame|strict-transport|content-type|cache-control"
+          curl -sI "$O/blog/_next/static/" >/dev/null; f=$(curl -s "$O/blog" | grep -oE '/blog/_next/static/[^"]+\.js' | head -1); curl -sI "$O$f" | grep -iE "^HTTP|cache-control"
+          echo; curl -s "$O/blog/nope-404" | grep -o "<title>[^<]*</title>"
