@@ -5,7 +5,7 @@ import { say } from "./lib.mjs";
 
 const [slug, pr, preview, revised] = process.argv.slice(2);
 const d = JSON.parse(readFileSync(`desk/drafts/${slug}.json`, "utf8"));
-const url = `${preview.replace(/\/$/, "")}/blog/${slug}`;
+const url = `${preview.replace(/\/$/, "")}/${slug}`;
 
 const social = [
   `📣 Social posts for #${pr} (go out only if you approve)`,

@@ -6,7 +6,7 @@ import { desk } from "./lib.mjs";
 const [site, rejected = ""] = process.argv.slice(2);
 const SITES = {
   stacknothing: {
-    name: "stacknothing.com/blog (StackNothing)",
+    name: "blog.stacknothing.com (StackNothing)",
     sources: "MDN, web.dev, official framework blogs and release notes, Can I use, GitHub trending, Hacker News, Reddit (r/webdev, r/javascript, r/reactjs, r/nextjs, r/node, r/css, r/typescript), dev.to",
     brief: `The engineering blog of StackNothing, a frontend consultancy. Readers are working web developers, from juniors to tech leads, who build sites and apps with JavaScript, TypeScript, React, Next.js, Node.js and CSS.
 Areas: JavaScript, TypeScript, React, Next.js, Node.js, CSS, web performance (Core Web Vitals, images, fonts, bundles), accessibility, browser features, developer tooling.

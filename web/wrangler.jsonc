@@ -1,5 +1,5 @@
 // The blog's static export (out/) served by Cloudflare Workers static assets.
-// stacknothing.com/blog is rewritten (by the main site on Vercel) to this Worker.
+// Served on blog.stacknothing.com (custom domain on this Worker). stacknothing.com/blog/* redirects here.
 // No server code: Workers serves the files, and reads out/_headers and out/_redirects.
 {
   "$schema": "node_modules/wrangler/config-schema.json",

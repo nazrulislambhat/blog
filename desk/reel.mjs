@@ -47,7 +47,7 @@ reel.points.slice(0, 5).forEach((p, i) => {
   slides.push({ secs: 4.2, html: `<div class="num">${String(i + 1).padStart(2, "0")}</div><div class="text">${esc(p)}</div>` });
 });
 if (reel.code) slides.push({ secs: 5, html: `<div class="eyebrow">${esc(reel.code_caption || "In code")}</div><pre>${esc(reel.code.split("\n").slice(0, 12).join("\n"))}</pre>` });
-slides.push({ secs: 3.5, html: `<div class="eyebrow">Full article</div><div class="big">${esc(d.title)}</div><div class="foot">stacknothing.com/blog</div>` });
+slides.push({ secs: 3.5, html: `<div class="eyebrow">Full article</div><div class="big">${esc(d.title)}</div><div class="foot">blog.stacknothing.com</div>` });
 
 const dir = `.desk/reel-${slug}`;
 rmSync(dir, { recursive: true, force: true });

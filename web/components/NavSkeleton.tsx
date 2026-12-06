@@ -9,7 +9,7 @@ import { ArticleSkeleton, CardGridSkeleton, LoadingStatus, PageHeaderSkeleton } 
  * instead: the current page is swapped at once for a skeleton shaped like the destination, and it stays until
  * the new page has arrived and at least MIN_MS has passed, so even prefetched (instant) switches show it.
  */
-const BASE = "/blog";
+const BASE = "";
 const MIN_MS = 250;
 const GIVE_UP_MS = 10000;
 const NOT_ARTICLES = new Set(["", "about", "articles", "contact", "changelog", "search", "privacy-policy", "terms", "topics"]);

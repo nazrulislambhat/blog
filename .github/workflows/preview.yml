@@ -1,5 +1,5 @@
 # Builds any branch and deploys it as a Cloudflare Pages preview (never production).
-# Prints the preview URL; the site is under /blog on it, e.g. https://<branch>.stacknothing-blog.pages.dev/blog
+# Prints the preview URL, e.g. https://<branch>.stacknothing-blog.pages.dev
 name: Preview branch
 
 on:
@@ -36,5 +36,5 @@ jobs:
           out=$(npx -y wrangler@4 pages deploy out --project-name=stacknothing-blog --branch="$branch" --commit-dirty=true 2>&1)
           echo "$out" | tail -4
           url=$(echo "$out" | grep -oE 'https://[a-z0-9-]+\.stacknothing-blog\.pages\.dev' | head -1)
-          echo "Preview: $url/blog" | tee -a "$GITHUB_STEP_SUMMARY"
-          echo "Branch alias: https://$branch.stacknothing-blog.pages.dev/blog" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Preview: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Branch alias: https://$branch.stacknothing-blog.pages.dev" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -3,10 +3,10 @@
     "collect": {
       "staticDistDir": "./out",
       "url": [
-        "http://localhost/blog.html",
-        "http://localhost/blog/welcome-to-the-stacknothing-blog.html",
-        "http://localhost/blog/articles.html",
-        "http://localhost/blog/about.html"
+        "http://localhost/index.html",
+        "http://localhost/welcome-to-the-stacknothing-blog.html",
+        "http://localhost/articles.html",
+        "http://localhost/about.html"
       ],
       "numberOfRuns": 1,
       "settings": {

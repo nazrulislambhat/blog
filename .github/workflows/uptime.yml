@@ -29,11 +29,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           urls=(
-            "https://stacknothing.com/blog"
-            "https://stacknothing.com/blog/articles"
-            "https://stacknothing.com/blog/how-we-built-dhikrly"
-            "https://stacknothing.com/blog/rss.xml"
-            "https://stacknothing-blog-site.nazrulislam.workers.dev/blog/articles"
+            "https://blog.stacknothing.com"
+            "https://blog.stacknothing.com/articles"
+            "https://blog.stacknothing.com/how-we-built-dhikrly"
+            "https://blog.stacknothing.com/rss.xml"
+            "https://stacknothing-blog-site.nazrulislam.workers.dev/articles"
           )
           check() {
             failed=()

@@ -1,5 +1,5 @@
 /**
- * stacknothing.com/blog: the StackNothing engineering blog.
+ * blog.stacknothing.com: the StackNothing engineering blog.
  * Deep dives into languages and frameworks (JavaScript, TypeScript, React, Next.js, Node.js, CSS),
  * case studies and performance audits. Posts are MDX files in content/posts.
  */
@@ -8,8 +8,8 @@ export const site = {
   /** The brand inside a sentence. */
   nameInline: "StackNothing",
   wordmark: "[ STACKNOTHING ]",
-  domain: "stacknothing.com/blog",
-  url: "https://stacknothing.com/blog",
+  domain: "blog.stacknothing.com",
+  url: "https://blog.stacknothing.com",
   tagline: "Engineering notes from StackNothing.",
   description:
     "Deep dives into JavaScript, TypeScript, React, Next.js and the rest of the modern frontend stack: how things work, case studies and performance audits, written at StackNothing.",

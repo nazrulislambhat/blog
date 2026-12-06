@@ -15,10 +15,10 @@ const SITE_NAME = { stacknothing: "StackNothing", fossnoobs: "FossNoobs" };
 const READY = (env) => (env.SITES || "stacknothing").split(",").map((s) => s.trim());
 
 const UPTIME_URLS = [
-  "https://stacknothing.com/blog",
-  "https://stacknothing.com/blog/articles",
-  "https://stacknothing.com/blog/rss.xml",
-  "https://stacknothing-blog-site.nazrulislam.workers.dev/blog/articles",
+  "https://blog.stacknothing.com",
+  "https://blog.stacknothing.com/articles",
+  "https://blog.stacknothing.com/rss.xml",
+  "https://stacknothing-blog-site.nazrulislam.workers.dev/articles",
 ];
 
 const HELP = [
@@ -288,12 +288,12 @@ async function uptime(env) {
     // A fresh production deploy has fixed every outage so far, so try that straight away.
     let redeploy = "Starting a fresh deploy to fix it.";
     try { await dispatch(env, "deploy.yml", {}); } catch (e) { redeploy = `I couldn't start a redeploy (${e.message}).`; }
-    await say(env, `🔴 stacknothing.com/blog is down. These failed twice:\n${failed.map(([c, u]) => `${c || "no answer"} ${u}`).join("\n")}\n\n${redeploy}`);
+    await say(env, `🔴 blog.stacknothing.com is down. These failed twice:\n${failed.map(([c, u]) => `${c || "no answer"} ${u}`).join("\n")}\n\n${redeploy}`);
   }
   if (!failed.length && wasDown) {
     await env.DESK.delete("uptime_down");
     const mins = Math.round((Date.now() - Number(wasDown)) / 60000);
-    await say(env, `🟢 stacknothing.com/blog is back up (down for about ${mins} min).`);
+    await say(env, `🟢 blog.stacknothing.com is back up (down for about ${mins} min).`);
   }
 }
 

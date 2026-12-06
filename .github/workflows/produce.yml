@@ -123,8 +123,8 @@ jobs:
           slug="${{ steps.d.outputs.slug }}"
           url=$(desk/preview.sh "test-$PITCH" "$slug" | tail -1)
           node desk/say.mjs "🧪 Test run, nothing was published.
-          Article: $url/blog/$slug
-          Reel: $url/blog/reels/$slug.mp4"
+          Article: $url/$slug
+          Reel: $url/reels/$slug.mp4"
 
       - name: Publish
         if: steps.d.outputs.slug && !inputs.dry_run
@@ -144,7 +144,7 @@ jobs:
           sha=$(gh api -X PUT repos/$GITHUB_REPOSITORY/pulls/$pr/merge -f merge_method=squash -f commit_title="Publish: $title" --jq .sha)
           git push -q origin --delete "$branch" || true
           echo "pr=$pr" >> "$GITHUB_OUTPUT"; echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "Published #$pr: https://stacknothing.com/blog/$slug" >> "$GITHUB_STEP_SUMMARY"
+          echo "Published #$pr: https://blog.stacknothing.com/$slug" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Social posts
         if: steps.pub.outputs.sha
@@ -156,7 +156,7 @@ jobs:
           slug="${{ steps.d.outputs.slug }}"
           node desk/social.mjs "$slug" > .desk/social.txt || true
           cat .desk/social.txt
-          node desk/done.mjs "$PITCH" stacknothing "$slug" "https://stacknothing.com/blog/$slug" .desk/social.txt
+          node desk/done.mjs "$PITCH" stacknothing "$slug" "https://blog.stacknothing.com/$slug" .desk/social.txt
           node desk/inbox.mjs consume $(jq -r '.used_notes[]?' "desk/drafts/$slug.json") $(jq -r '.used_notes[]?' .desk/pitch.json) || true
 
       - name: Tell the owner if it failed

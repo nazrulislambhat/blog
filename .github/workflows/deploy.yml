@@ -40,15 +40,15 @@ jobs:
 
       - name: Check the export
         run: |
-          test -f out/blog.html
+          test -f out/index.html
           test -f out/404.html
-          test -f out/blog/sitemap.xml
-          test -f out/blog/rss.xml
+          test -f out/sitemap.xml
+          test -f out/rss.xml
           node scripts/check-links.mjs
 
       - name: Build marker
         # A file with this build's id, so we can check which build the live site is actually serving.
-        run: echo "${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" > out/blog/build.txt
+        run: echo "${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" > out/build.txt
 
       # The live site: Cloudflare Workers static assets (web/wrangler.jsonc).
       - name: Deploy to Cloudflare Workers
@@ -63,21 +63,21 @@ jobs:
       - name: Check the live site serves this build
         id: live
         run: |
-          want=$(cat out/blog/build.txt)
+          want=$(cat out/build.txt)
           sub=$(curl -s -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" \
             "https://api.cloudflare.com/client/v4/accounts/${{ secrets.CLOUDFLARE_ACCOUNT_ID }}/workers/subdomain" | jq -r '.result.subdomain')
           origin="https://stacknothing-blog-site.$sub.workers.dev"
           echo "origin=$origin" >> "$GITHUB_OUTPUT"
           for i in $(seq 1 30); do
-            got=$(curl -s --max-time 15 "$origin/blog/build.txt?v=$RANDOM" | tr -d '[:space:]')
+            got=$(curl -s --max-time 15 "$origin/build.txt?v=$RANDOM" | tr -d '[:space:]')
             [ "$got" = "$want" ] && { echo "Live on $origin: $want"; break; }
             [ $i = 30 ] && { echo "::error::$origin serves '${got:0:60}', not $want"; exit 1; }
             sleep 10
           done
-          got=$(curl -s --max-time 15 "https://stacknothing.com/blog/build.txt?v=$RANDOM" | tr -d '[:space:]')
-          [ "$got" = "$want" ] && echo "stacknothing.com/blog serves this build" || echo "::warning::stacknothing.com/blog serves '${got:0:60}'"
+          got=$(curl -s --max-time 15 "https://blog.stacknothing.com/build.txt?v=$RANDOM" | tr -d '[:space:]')
+          [ "$got" = "$want" ] && echo "blog.stacknothing.com serves this build" || echo "::warning::blog.stacknothing.com serves '${got:0:60}'"
 
-      # Kept until stacknothing.com/blog points at the Worker and has run cleanly for a few days.
+      # Old host, kept for a few days as a fallback.
       - name: Deploy to Cloudflare Pages (old host)
         continue-on-error: true
         uses: cloudflare/wrangler-action@v4

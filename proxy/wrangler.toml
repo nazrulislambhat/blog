@@ -1,9 +1,0 @@
-# Serves the blog on stacknothing.com/blog*. Deployed by .github/workflows/proxy-deploy.yml.
-# The route is only attached when that workflow runs with attach_route=true (the production switch).
-name = "stacknothing-blog-proxy"
-main = "src/worker.js"
-compatibility_date = "2026-11-01"
-workers_dev = true
-
-[vars]
-ORIGIN = "https://stacknothing-blog.pages.dev"

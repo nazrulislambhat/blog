@@ -1,5 +1,5 @@
 // Safe to import from client components (no Node APIs).
-/** The path the site is served under (stacknothing.com/blog). */
+/** The path the site is served under. Empty: the blog is at the root of blog.stacknothing.com. */
 export const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 /**

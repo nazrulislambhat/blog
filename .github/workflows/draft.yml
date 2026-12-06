@@ -129,7 +129,7 @@ jobs:
             --body "Drafted by StackNothing Desk. Approve or change it from Telegram. Source: $(jq -r .source desk/drafts/$slug.json)" | grep -oE '[0-9]+$')
           url=$(desk/preview.sh "draft-$pr" "$slug" | tail -1)
           echo "pr=$pr" >> "$GITHUB_OUTPUT"; echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "Draft #$pr: $url/blog/$slug" >> "$GITHUB_STEP_SUMMARY"
+          echo "Draft #$pr: $url/$slug" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Ask for approval
         if: steps.pr.outputs.pr

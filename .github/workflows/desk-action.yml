@@ -142,7 +142,7 @@ jobs:
           git config user.name "StackNothing Desk"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git rm -q $files && git commit -qm "Take down: $slug"
           git remote set-url origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"; git push -q origin main
-          node desk/say.mjs "🗑 Taking "$slug" off stacknothing.com/blog. It disappears after the deploy, in about 2 minutes. The posts already sent to X, LinkedIn and Instagram stay up; delete them in each app if you want them gone."
+          node desk/say.mjs "🗑 Taking "$slug" off blog.stacknothing.com. It disappears after the deploy, in about 2 minutes. The posts already sent to X, LinkedIn and Instagram stay up; delete them in each app if you want them gone."
 
       # ---------- drop ----------
       - name: Drop
@@ -174,7 +174,7 @@ jobs:
           git commit -qam "Set publish date" || true
           git remote set-url origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"; git push -q origin HEAD
           gh pr merge "$PR" --squash --delete-branch --subject "Publish: $(gh pr view "$PR" --json title -q .title | sed 's/^Draft: //')"
-          url="https://stacknothing.com/blog/$slug"
+          url="https://blog.stacknothing.com/$slug"
           node desk/say.mjs "✅ Published #$PR. Deploying now; social posts go out as soon as it's live.
           $url"
           if [ -z "$BUFFER_API_KEY" ]; then
