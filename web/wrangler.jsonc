@@ -6,6 +6,10 @@
   "name": "stacknothing-blog-site",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
+  // Draft previews: `wrangler versions upload --preview-alias <name>` (desk/preview.sh).
+  "preview_urls": true,
+  // blog.stacknothing.com is attached here as a Workers custom domain (Cloudflare creates the DNS record).
+  "routes": [{ "pattern": "blog.stacknothing.com", "custom_domain": true }],
   "assets": {
     "directory": "./out",
     "not_found_handling": "404-page",

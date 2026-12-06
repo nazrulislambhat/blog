@@ -105,7 +105,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: node desk/notify.mjs "${{ steps.d.outputs.slug }}" "$PR" "https://draft-$PR.stacknothing-blog.pages.dev"
+        run: node desk/notify.mjs "${{ steps.d.outputs.slug }}" "$PR" "https://draft-$PR-stacknothing-blog-site.nazrulislam.workers.dev"
 
       # ---------- social (post an already-published article; run by hand) ----------
       - name: Social

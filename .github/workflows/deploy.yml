@@ -77,15 +77,5 @@ jobs:
           got=$(curl -s --max-time 15 "https://blog.stacknothing.com/build.txt?v=$RANDOM" | tr -d '[:space:]')
           [ "$got" = "$want" ] && echo "blog.stacknothing.com serves this build" || echo "::warning::blog.stacknothing.com serves '${got:0:60}'"
 
-      # Old host, kept for a few days as a fallback.
-      - name: Deploy to Cloudflare Pages (old host)
-        continue-on-error: true
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: web
-          command: pages deploy out --project-name=stacknothing-blog --branch=main --commit-dirty=true
-
       - name: Summary
         run: echo "Deployed to ${{ steps.live.outputs.origin }}" >> "$GITHUB_STEP_SUMMARY"
