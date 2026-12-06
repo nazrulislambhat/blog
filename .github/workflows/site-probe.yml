@@ -23,4 +23,6 @@ jobs:
           echo; curl -sI "$O/articles" | grep -iE "x-frame|strict-transport|content-type|cache-control"
           f=$(curl -s "$O/" | grep -oE '/_next/static/[^"]+\.js' | head -1); curl -sI "$O$f" | grep -iE "^HTTP|cache-control"
           echo; curl -s "$O/nope-404" | grep -o "<title>[^<]*</title>"
+          echo "Who answers:"; for p in / /blog /robots.txt; do echo "== $p"; curl -sI "$O$p" | grep -iE "^(HTTP|server|x-vercel|cf-ray|x-powered-by|cf-cache|age|content-type):"; done
+          echo "DNS:"; dig +short "$(echo $O | sed 's#https://##')" | head -5
           echo "Raw Location headers:"; for p in /blog /blog/how-we-built-dhikrly /feed /category/react/; do printf '%s  ' "$p"; curl -sI "$O$p" | grep -i '^location' || echo none; done
