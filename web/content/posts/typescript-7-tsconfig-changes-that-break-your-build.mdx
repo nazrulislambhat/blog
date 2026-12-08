@@ -1,0 +1,130 @@
+---
+title: "Moving to TypeScript 7: the config changes that break your build"
+description: "TypeScript 7 is a native Go compiler, and it removes several tsconfig options and changes defaults such as types and rootDir. Here are the errors you will see first, the fixes, and how to upgrade a monorepo in order."
+date: 2026-12-08
+category: typescript
+tags: [typescript, tsconfig, compiler, migration, tooling]
+testedOn: "Node.js 22.23 with TypeScript 7.0.2"
+thumbnail: /images/posts/typescript-7-tsconfig-changes-that-break-your-build.png
+thumbnailAlt: "Moving to TypeScript 7: the config changes that break your build: article title on a blue background"
+---
+
+Install TypeScript 7 on a project that still carries a 2019-era tsconfig, and `tsc` will not type-check anything. It stops with a list of options that no longer exist. A project that does pass that gate often fails a second time with `Cannot find name 'process'`, because `types` now defaults to an empty list. Neither problem is hard, but both appear at once on the first run, so it helps to know them before you upgrade.
+
+TypeScript 7.0 shipped on 8 July 2026. The 7.1 release candidate arrived on 4 December 2026, and the team says the stable 7.1 follows about two weeks later. This article covers what changes in the compiler, which config options break, the errors we reproduced with TypeScript 7.0.2 on a small Node.js project, and an upgrade order that works for a monorepo.
+
+## What TypeScript 7 is
+
+TypeScript 7.0 is a native port of the compiler written in Go. The team ported the existing codebase rather than redesigning it, so type-checking results are meant to match TypeScript 6. The speed comes from native code and from shared-memory parallelism: the checker runs in several workers at once.
+
+In the 7.0 announcement the team lists full-build times on public codebases. For example, vscode went from 125.7 seconds on TypeScript 6 to 10.6 seconds on 7, and bluesky from 24.3 to 2.8 seconds. Those are the team's figures, not ours. The team reports typical full-build speedups of 8x to 12x.
+
+Three new flags control that parallelism:
+
+- `--checkers` sets the number of type-checker workers. The default is 4, and a higher number uses more memory.
+- `--builders` sets how many project references build at once under `--build`.
+- `--singleThreaded` turns parallelism off, which is useful when debugging or on a small CI runner.
+
+## Before you upgrade: what to check in your tsconfig
+
+TypeScript 7 turns a set of long-deprecated options into hard errors. Search your configs, including the ones inside `packages/*`, for each of these:
+
+- `target: "es5"` and `downlevelIteration`
+- `moduleResolution` set to `node`, `node10` or `classic`
+- `module` set to `amd`, `umd`, `systemjs` or `none`
+- `baseUrl`
+- `esModuleInterop`, `allowSyntheticDefaultImports` or `alwaysStrict` set to `false`
+
+Several defaults also changed. `strict` is now `true`, `module` defaults to `esnext`, `noUncheckedSideEffectImports` is `true`, `libReplacement` is `false`, and `rootDir` defaults to the directory containing the tsconfig. The two with the biggest blast radius are `types`, which now defaults to `[]`, and `rootDir`, which no longer infers `src` from your input files.
+
+<Callout tone="warning" title="types is empty by default">
+Ambient packages such as `@types/node` or `@types/jest` are no longer included automatically. List them in `types`, or set `"types": ["*"]` to get the old behaviour back while you migrate. Listing the packages explicitly is better in the long run because the compiler loads fewer files.
+</Callout>
+
+## The errors you will see first
+
+We took a small Node.js project with an old-style config and ran `tsc -p . --noEmit` with TypeScript 7.0.2. The config set `target: "es5"`, `downlevelIteration`, `moduleResolution: "node"`, `baseUrl: "."` and `esModuleInterop: false`. The first run printed this:
+
+```text
+tsconfig.json(3,15): error TS5108: Option 'target=ES5' has been removed. Please remove it from your configuration.
+tsconfig.json(4,5): error TS5102: Option 'downlevelIteration' has been removed. Please remove it from your configuration.
+tsconfig.json(5,25): error TS5108: Option 'moduleResolution=node10' has been removed. Please remove it from your configuration.
+tsconfig.json(6,5): error TS5102: Option 'baseUrl' has been removed. Please remove it from your configuration.
+  Use '"paths": {"*": ["./*"]}' instead.
+tsconfig.json(8,24): error TS5108: Option 'esModuleInterop=false' has been removed. Please remove it from your configuration.
+```
+
+Each fix is a deletion or a replacement:
+
+- Raise `target` to the oldest runtime you actually ship to. If you need ES5 output, TypeScript 7 can no longer produce it, so a bundler or Babel step has to do the downleveling. `downlevelIteration` goes away with it.
+- Replace `moduleResolution: "node"` with `nodenext` for Node.js code, or `bundler` when a bundler resolves your imports. Pair `nodenext` with `module: "nodenext"`.
+- Remove `baseUrl`. If you used it for non-relative imports, add the `paths` mapping the error suggests (`"paths": {"*": ["./*"]}`).
+- Delete `esModuleInterop: false`. Interop behaviour is always on now.
+
+The config that passed the first gate looked like this:
+
+```json
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "nodenext",
+    "outDir": "dist",
+    "rootDir": "./src"
+  },
+  "include": ["src"]
+}
+```
+
+With that config, a file importing `node:fs` produced the second error:
+
+```text
+src/index.ts(1,30): error TS2591: Cannot find name 'node:fs'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+```
+
+The package was installed. It was simply not loaded, because `types` was empty. Adding `"types": ["node"]` fixed it, and after that `tsc -p .` emitted `dist/index.js` and Node.js ran it. Setting `rootDir` explicitly matters too: when we pointed `rootDir` at the project root, the same file was emitted as `out/src/index.js` instead of `out/index.js`, which would silently break a `main` field or a Dockerfile `CMD`.
+
+A third change surprises people who script `tsc`. With a `tsconfig.json` in the current directory, passing file names on the command line is now an error:
+
+```text
+error TS5112: tsconfig.json is present but will not be loaded if files are specified on commandline. Use '--ignoreConfig' to skip this error.
+```
+
+Either call `tsc -p .` or add `--ignoreConfig` when you do want to compile single files without the config.
+
+The same tsconfig rules apply to a Next.js project. The edit you are most likely to make there is replacing `moduleResolution: "node"` with `bundler`, since a bundler resolves the imports.
+
+### Smaller breaking changes
+
+Template literal type inference now preserves Unicode code points, so inferring from `"😀abc"` splits into `"😀"` and `"abc"` instead of cutting through the surrogate pair. String-manipulation types that assumed UTF-16 code units may change results. In JavaScript files checked with `checkJs`, JSDoc handling moved closer to `.ts` analysis: `@enum` and Closure-style function syntax are dropped, and values used as types need `typeof`.
+
+## Tools that still need 7.1
+
+TypeScript 7.0 shipped without a programmatic API. Tools that import the `typescript` package at runtime, such as typescript-eslint, can keep working through the `@typescript/typescript6` compatibility package, which provides a `tsc6` binary. Editor support for Vue, Astro, Svelte, MDX and Angular templates also still relies on TypeScript 6 until the stable API arrives in 7.1.
+
+The 7.1 release candidate reorganises the compiler API into entry points such as `typescript/sync`, `typescript/async` and `typescript/ast`. It also adds content mappers, a tsconfig plugin point for embedded-language formats, configured under `contentMappers` and run with `--runExternalCode`. That is the piece framework tooling needs. Until your linter, framework plugin and editor extension each document 7.1 support, keep `typescript@6` installed beside the new compiler for those tools only.
+
+## What 7.1 adds on top
+
+`es2026` becomes a stable value for `--target` and `--lib`. The stabilised library additions include `Math.sumPrecise()`, `Iterator.concat()`, `JSON.rawJSON()`, `Error.isError()`, `Array.fromAsync()`, and `getOrInsert` and `getOrInsertComputed` on `Map` and `WeakMap`. Using them still requires a runtime that implements them, so check your Node.js and browser support before raising `target`.
+
+`--lib esnext` additionally exposes proposals such as `Promise.allKeyed`, `Iterator.zip` and `Iterator.prototype.chunks`. Treat those as unstable.
+
+The RC also reports lower checking time and memory than 7.0 under `--noEmit` with four checker threads. On mui-docs, the team lists 19.1 seconds falling to 8.77 seconds, and 7,043 MiB falling to 3,580 MiB. 7.1 tightens distributive conditional types too: inside each branch, the type parameter is treated as a narrower type, so utility types that relied on the looser behaviour can start to error.
+
+## A safe upgrade plan for a monorepo
+
+Do the migration as a series of small merges, not one large branch.
+
+1. Upgrade the whole repo to the latest TypeScript 6.x first and fix every deprecation warning there. Doing this while your whole toolchain still works keeps the later steps small.
+2. Move shared base configs (`tsconfig.base.json` or similar) to settings valid for 7: `nodenext` or `bundler` resolution, an explicit `types` list, no `baseUrl`. Packages that extend the base inherit the fix.
+3. Add `rootDir` to every package that emits files, and compare the `dist` layout against the previous build before merging.
+4. Install `typescript@7` for type-checking only (`tsc --noEmit` in CI), and keep `@typescript/typescript6` for linting and framework plugins.
+5. Once the stable 7.1 is out and your tools declare support for it, remove the TypeScript 6 compatibility package.
+
+Raise `--checkers` only after the upgrade works. Each worker adds memory use, so on a shared CI runner, measure peak memory before you change the default of 4.
+
+## Sources
+
+- [Announcing TypeScript 7.0](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)
+- [Announcing TypeScript 7.1 RC](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-rc/)
+- [TypeScript team blog](https://devblogs.microsoft.com/typescript/)
