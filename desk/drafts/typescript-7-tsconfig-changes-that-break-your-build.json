@@ -1,0 +1,27 @@
+{
+  "slug": "typescript-7-tsconfig-changes-that-break-your-build",
+  "title": "Moving to TypeScript 7: the config changes that break your build",
+  "summary": "TypeScript 7 is a native Go compiler that removes target es5, baseUrl, node10 resolution and other options, and defaults types to an empty list. The article shows the exact errors we got on TypeScript 7.0.2, the fixes, what 7.1 adds, and a step order for upgrading a monorepo.",
+  "source": "pitch",
+  "sources": [
+    "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-rc/",
+    "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/",
+    "https://devblogs.microsoft.com/typescript/"
+  ],
+  "used_notes": [],
+  "x_post": "TypeScript 7 defaults types to [], so process and @types/node vanish until you list them. It also removes baseUrl and target es5. The fixes, error by error. #typescript #tsconfig #webdev",
+  "linkedin_post": "Install TypeScript 7 on a project with an older tsconfig and tsc stops before it checks a single file.\n\nTypeScript 7.0, the native Go compiler released on 8 July 2026, turns several long-deprecated options into hard errors: target es5, downlevelIteration, moduleResolution node, baseUrl and esModuleInterop set to false. We ran it on a small Node.js project and got five errors on the first pass.\n\nThe second surprise comes after that. The types option now defaults to an empty list, so a project with @types/node installed suddenly reports that it cannot find node:fs until you add \"types\": [\"node\"]. The rootDir default also changed, which can move your emitted files from dist/ to dist/src/.\n\nThe article lists each error, the fix, and why the change was made. It also covers which tools still need TypeScript 7.1 (typescript-eslint and framework plugins), what the 7.1 release candidate adds including the es2026 target, and a five-step upgrade order for a monorepo.\n\n#typescript #javascript #webdev #tooling",
+  "instagram_caption": "Your tsconfig might stop TypeScript 7 before it checks a single file.\n\nTypeScript 7 is a native Go compiler, and it removes target es5, baseUrl and the old node module resolution. It also sets types to an empty list, so @types/node is no longer picked up on its own.\n\nThe fix is usually small: pick nodenext or bundler, drop baseUrl, list your types and set rootDir.\n\nThe article shows the exact errors we got and a safe upgrade order for a monorepo.\n\nFull article: blog.stacknothing.com (link in bio)\n\n#typescript #webdev #frontend #javascript",
+  "reel": {
+    "hook": "TypeScript 7 removes the tsconfig you have",
+    "points": [
+      "TypeScript 7 makes target es5, baseUrl and moduleResolution node hard errors.",
+      "The types option now defaults to an empty list, so @types/node is not loaded unless you name it.",
+      "Set rootDir explicitly, or your output can move from dist/ to dist/src/.",
+      "Tools like typescript-eslint can use the TypeScript 6 compatibility package until 7.1.",
+      "Fix the config on TypeScript 6 first, then switch type-checking to 7."
+    ],
+    "code": "{\n  \"target\": \"es2022\",\n  \"module\": \"nodenext\",\n  \"types\": [\"node\"],\n  \"rootDir\": \"./src\"\n}",
+    "code_caption": "A TypeScript 7 config"
+  }
+}
