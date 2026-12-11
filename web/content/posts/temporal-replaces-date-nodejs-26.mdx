@@ -1,0 +1,162 @@
+---
+title: "Temporal replaces Date in Node.js 26: what works today"
+description: "Node.js 26 enables Temporal without a flag. Which types replace everyday Date code, how month-end and daylight saving maths change, and what to do about Safari."
+date: 2026-12-11
+category: javascript
+tags: [javascript, temporal, nodejs, dates, time-zones]
+testedOn: "Node.js 22.23 with @js-temporal/polyfill"
+thumbnail: /images/posts/temporal-replaces-date-nodejs-26.png
+thumbnailAlt: "Temporal replaces Date in Node.js 26: what works today: article title on a blue background"
+---
+
+Add one month to 31 January with `Date` and you get 3 March. Add 24 hours to noon on the day before a US clock change and you get 1 pm. Parse `"2026-12-11"` in New York and you get 10 December. None of these are engine bugs. They are what `Date` is specified to do, and Temporal is the API that removes them.
+
+Node.js 26 [enables Temporal by default](https://nodejs.org/en/blog/release/v26.0.0), with no flag. It was released on 2026-05-05 on V8 14.6 and, according to the release post, moves to long-term support in October. Chrome has shipped it since version 144, so server code can use it now.
+
+All the output below came from `TZ=America/New_York node` on Node.js 22.23 with `@js-temporal/polyfill`, which implements the same API. The calls are identical on Node.js 26, where you drop the import and use the global `Temporal`.
+
+## Three Date bugs most codebases have shipped
+
+**Month-end overflow.** `Date` normalises impossible dates by rolling forward:
+
+```js
+const d = new Date(2026, 0, 31);
+d.setMonth(d.getMonth() + 1);
+console.log(d.toDateString()); // Tue Mar 03 2026
+```
+
+**Date-only strings are parsed as UTC.** A bare ISO date means midnight UTC, but `getDate()` and `toString()` use the local zone:
+
+```js
+const d = new Date("2026-12-11");
+console.log(d.getDate()); // 10, in America/New_York
+```
+
+**A day is not 24 hours.** In `America/New_York` the clocks moved forward on 2026-03-08. Adding 24 hours of milliseconds lands an hour later on the wall clock than adding one calendar day:
+
+```js
+const a = new Date(2026, 2, 7, 12);
+a.setDate(a.getDate() + 1);
+console.log(a.toString()); // Sun Mar 08 2026 12:00:00 GMT-0400
+
+const b = new Date(2026, 2, 7, 12);
+b.setTime(b.getTime() + 24 * 3600 * 1000);
+console.log(b.toString()); // Sun Mar 08 2026 13:00:00 GMT-0400
+```
+
+`Date` does both of these with the same type. Temporal makes you say which one you mean.
+
+## PlainDate, ZonedDateTime and Instant: which one to pick
+
+Underneath, `Date` is a single number: milliseconds since the Unix epoch. Everything else (the year, the weekday, the zone) is derived from the machine's time zone at the moment you ask. Temporal splits that into types that each hold only what they need.
+
+| You are modelling | Use | Holds |
+| --- | --- | --- |
+| A birthday, an invoice date, a holiday | `Temporal.PlainDate` | Year, month, day. No time, no zone. |
+| A moment that happened, such as a log line or a payment | `Temporal.Instant` | An exact point on the timeline, with no zone. |
+| A meeting or a reminder at a place | `Temporal.ZonedDateTime` | An instant plus a time zone ID, so the wall-clock time follows that zone's rules. |
+
+`PlainDate` cannot be shifted by a zone because it has none, which fixes the date-only parsing bug above. `Instant` is what you store and compare. `ZonedDateTime` is what you show to a person and what you do calendar arithmetic on.
+
+Converting between them is explicit:
+
+```js
+const i = Temporal.Instant.from("2026-12-11T09:30:00Z");
+console.log(i.toZonedDateTimeISO("Asia/Kolkata").toString());
+// 2026-12-11T15:00:00+05:30[Asia/Kolkata]
+console.log(i.toZonedDateTimeISO("America/New_York").toString());
+// 2026-12-11T04:30:00-05:00[America/New_York]
+```
+
+Note that the time zone is an IANA name, not a fixed offset. The offset is looked up per date, which is why the next section works.
+
+## Date maths without off-by-one errors
+
+Month-end addition clamps to the last valid day instead of overflowing:
+
+```js
+Temporal.PlainDate.from("2026-01-31").add({ months: 1 }).toString();
+// 2026-02-28
+```
+
+Daylight saving is where `ZonedDateTime` earns its place. A calendar day and 24 hours are different units, and each has its own result:
+
+```js
+const z = Temporal.ZonedDateTime.from("2026-03-07T12:00[America/New_York]");
+z.add({ days: 1 }).toString();   // 2026-03-08T12:00:00-04:00[America/New_York]
+z.add({ hours: 24 }).toString(); // 2026-03-08T13:00:00-04:00[America/New_York]
+z.add({ days: 1 }).hoursInDay;   // 23
+```
+
+`days: 1` keeps the wall-clock time and `hours: 24` keeps the elapsed time, matching the two `Date` results above. The `hoursInDay` property reports that 8 March was 23 hours long, which is the number you need for billing by the day or scheduling jobs.
+
+Differences work the same way, and you choose the largest unit:
+
+```js
+const a = Temporal.PlainDate.from("2026-12-11");
+const b = Temporal.PlainDate.from("2027-03-01");
+a.until(b).toString();                         // P80D
+a.until(b, { largestUnit: "months" }).toString(); // P2M18D
+```
+
+Durations carry units rather than a millisecond count, so `Temporal.Duration.from({ hours: 1, minutes: 90 }).round({ largestUnit: "hours" })` gives `PT2H30M`. Comparing two dates is `Temporal.PlainDate.compare(a, b)`, which returns -1, 0 or 1 and works directly with `Array.prototype.sort`.
+
+## Parsing, formatting and storing
+
+Temporal is stricter than `Date` about input. An impossible date in a string throws instead of rolling over:
+
+```js
+Temporal.PlainDate.from("2026-02-30"); // RangeError
+Temporal.PlainDate.from({ year: 2026, month: 2, day: 30 }).toString();
+// 2026-02-28 (object fields default to overflow: "constrain")
+new Date("2026-02-30").toString(); // Mar 01 2026 19:00 in New York: a silent roll to 2 March
+```
+
+Pass `{ overflow: "reject" }` with object fields if you want the throw there too.
+
+For storage and APIs, the rules we follow are these:
+
+- Store an `Instant` as UTC, either as an ISO string such as `2026-12-11T09:30:00Z` or as epoch milliseconds in a `bigint` or number column. Both round-trip: `i.epochMilliseconds` gives `1796981400000` for the instant above.
+- Store a `PlainDate` as a `date` column or a `YYYY-MM-DD` string.
+- For future events at a place, store the local date and time plus the IANA zone ID, not a converted UTC value. Time zone rules change, and a stored instant cannot follow them.
+- `JSON.stringify` works out of the box, because Temporal objects have a `toJSON` method that returns ISO strings. A `PlainDate` and an `Instant` serialise to `"2026-12-11"` and `"2026-12-11T09:30:00Z"`.
+
+Temporal does not parse inside `JSON.parse`, so rebuild the objects with `Temporal.Instant.from(value)` at the boundary, ideally in your schema validation layer. To talk to code that still wants a `Date`, use `new Date(instant.epochMilliseconds)`.
+
+## Where Temporal runs, and Safari
+
+According to [caniuse](https://caniuse.com/temporal), Temporal is supported in Chrome and Edge from 144 and in Firefox from 139. Chrome 144 was the [first stable Chrome release to ship it](https://www.infoq.com/news/2026/02/chrome-temporal-date-api). Safari on macOS and iOS is listed as unsupported through version 27.2, with support starting in 27.3 and in Technology Preview. Opera Mini and several other mobile browsers are also unsupported.
+
+Server code does not care, because Node.js 26 is the only runtime you control. For browser code that must run in Safari today, load [`@js-temporal/polyfill`](https://github.com/js-temporal/temporal-polyfill) only when needed:
+
+```js
+if (!("Temporal" in globalThis)) {
+  const { Temporal } = await import("@js-temporal/polyfill");
+  globalThis.Temporal = Temporal;
+}
+```
+
+The polyfill has the same API, so code written against it needs no changes when you delete the check. It is a sizeable dependency, so keep it out of the main bundle and load it dynamically as above.
+
+<Callout tone="warning" title="Older Node.js lines need the polyfill">
+Node.js 26 is the release that enables Temporal by default; Node.js 22 has no `Temporal` global. On older lines the polyfill is the way to use it, and swapping it for the global is a small change when you upgrade.
+</Callout>
+
+## A migration checklist
+
+Do not rewrite everything at once. Temporal and `Date` coexist, so move code at the edges first.
+
+1. Search for `new Date(`, `Date.now()`, `setMonth`, `setDate` and `getTimezoneOffset`. Each hit is a place where the type is doing implicit time zone work.
+2. Replace date-only values (birthdays, due dates, invoice dates) with `PlainDate`. This removes most of the off-by-one-day bugs.
+3. Replace timestamps with `Instant`, and keep `Date.now()` only where you need a plain number for timing.
+4. Where you display or schedule in a user's zone, convert with `toZonedDateTimeISO(zone)` and do arithmetic there.
+5. Add a parsing layer at the API boundary that turns strings into Temporal types and rejects bad input.
+6. Wrap third-party libraries that expect `Date` with `new Date(instant.epochMilliseconds)`, and keep the wrapper in one file.
+
+## Sources
+
+- [Node.js 26.0.0 release notes](https://nodejs.org/en/blog/release/v26.0.0)
+- [InfoQ: Chrome 144 ships the Temporal API](https://www.infoq.com/news/2026/02/chrome-temporal-date-api)
+- [web.dev: New to the web platform in January 2026](https://web.dev/blog/web-platform-01-2026)
+- [Can I use: Temporal](https://caniuse.com/temporal)
+- [Temporal polyfill for JavaScript (@js-temporal/polyfill)](https://github.com/js-temporal/temporal-polyfill)
