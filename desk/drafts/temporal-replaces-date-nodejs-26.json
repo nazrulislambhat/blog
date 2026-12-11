@@ -1,0 +1,22 @@
+{
+  "slug": "temporal-replaces-date-nodejs-26",
+  "title": "Temporal replaces Date in Node.js 26: what works today",
+  "summary": "Node.js 26 enables Temporal without a flag, and the article shows which of PlainDate, Instant and ZonedDateTime replaces everyday Date code, with outputs for month-end and daylight saving cases. It also covers storage, Safari support and a migration checklist.",
+  "source": "pitch",
+  "sources": ["https://nodejs.org/en/blog/release/v26.0.0", "https://www.infoq.com/news/2026/02/chrome-temporal-date-api", "https://web.dev/blog/web-platform-01-2026", "https://caniuse.com/temporal", "https://github.com/js-temporal/temporal-polyfill"],
+  "used_notes": [],
+  "x_post": "Date turns 31 Jan + 1 month into 3 March. Temporal gives 28 Feb. Node.js 26 ships it without a flag. #JavaScript #Nodejs #Temporal #WebDev",
+  "linkedin_post": "Add one month to 31 January with Date and you get 3 March. Add 24 hours to noon before a US clock change and you get 1 pm.\n\nNode.js 26 enables Temporal without a flag, and it removes these surprises by splitting Date into types that each hold only what they need.\n\nPlainDate is for birthdays and invoice dates, with no time zone to shift. Instant is an exact moment on the timeline, which is what you store. ZonedDateTime is for meetings and reminders in a place, where adding one day and adding 24 hours are different operations.\n\nIn our write-up we ran the same calculations both ways and show the outputs: month-end addition clamps to 28 February, 8 March in New York is 23 hours long, and impossible date strings throw instead of rolling over.\n\nThe article also covers how to store these values in a database or API, where Temporal runs in browsers (Chrome and Edge 144, Firefox 139, Safari still listed as unsupported through 27.2), how to load the polyfill only when needed, and a checklist for migrating an existing codebase.\n\n#JavaScript #Nodejs #Temporal #WebDevelopment",
+  "instagram_caption": "Date says 31 January plus one month is 3 March. Temporal says 28 February.\n\nNode.js 26 enables Temporal without a flag, so server code can drop the old Date pitfalls today.\n\nThe article walks through three types: PlainDate for dates with no time zone, Instant for exact moments you store, and ZonedDateTime for meetings and reminders where daylight saving matters. We ran the same calculations with Date and Temporal and show where the results differ.\n\nIt also explains what to do about Safari, which is still listed as unsupported through 27.2, and gives a checklist for migrating an existing codebase.\n\nFull article: blog.stacknothing.com (link in bio)\n\n#JavaScript #Nodejs #Temporal #WebDev",
+  "reel": {
+    "hook": "Date turns 31 Jan plus 1 month into 3 March",
+    "points": [
+      "Temporal.PlainDate clamps month-end addition to 28 February instead of rolling over.",
+      "Adding one day and adding 24 hours differ on ZonedDateTime, and 8 March in New York has 23 hours.",
+      "Node.js 26 enables Temporal without a flag; Chrome and Edge 144 and Firefox 139 support it too.",
+      "Safari is listed as unsupported through 27.2, so load the polyfill only when Temporal is missing."
+    ],
+    "code": "const z = Temporal.ZonedDateTime.from(\n  \"2026-03-07T12:00[America/New_York]\");\nz.add({ days: 1 });\n// 2026-03-08T12:00:00-04:00\nz.add({ hours: 24 });\n// 2026-03-08T13:00:00-04:00",
+    "code_caption": "Days versus hours"
+  }
+}
