@@ -11,12 +11,8 @@ id = "__KV_ID__"
 
 [vars]
 GITHUB_REPO = "nazrulislambhat/blog"
-# Paused: no site is connected, so there are no pitches and /pitch does nothing.
-# To resume: set SITES = "stacknothing" and restore the crons below.
-SITES = "none"
+SITES = "stacknothing"
 
-# Paused: no scheduled pitches or uptime checks.
-# To resume: crons = ["30 3 * * *", "*/15 * * * *"]
-# (03:30 UTC = 09:00 IST: the pitch of the day. Every 15 minutes: uptime check.)
+# 03:30 UTC = 09:00 IST: the pitch of the day. Every 15 minutes: uptime check.
 [triggers]
-crons = []
+crons = ["30 3 * * *", "*/15 * * * *"]

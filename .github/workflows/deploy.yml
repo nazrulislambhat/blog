@@ -50,17 +50,6 @@ jobs:
         # A file with this build's id, so we can check which build the live site is actually serving.
         run: echo "${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" > out/build.txt
 
-      # While web/paused/ has an index.html, publish only the notice (see web/paused/README.md).
-      - name: Paused - publish the notice only
-        run: |
-          if [ -f paused/index.html ]; then
-            find out -mindepth 1 ! -name build.txt -delete
-            cp paused/index.html paused/robots.txt paused/_headers out/
-            cp paused/index.html out/404.html
-            cp public/favicon.ico public/favicon.svg out/
-            echo "Paused: publishing the notice only." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
       # The live site: Cloudflare Workers static assets (web/wrangler.jsonc).
       - name: Deploy to Cloudflare Workers
         id: deploy
