@@ -6,7 +6,7 @@ category: typescript
 tags: [typescript, tsconfig, compiler, migration, tooling]
 testedOn: "Node.js 22.23 with TypeScript 7.0.2"
 thumbnail: /images/posts/typescript-7-tsconfig-changes-that-break-your-build.png
-thumbnailAlt: "Moving to TypeScript 7: the config changes that break your build: article title on a blue background"
+thumbnailAlt: "Moving to TypeScript 7: the config changes that break your build: article title on a light blue background"
 ---
 
 Install TypeScript 7 on a project that still carries a 2019-era tsconfig, and `tsc` will not type-check anything. It stops with a list of options that no longer exist. A project that does pass that gate often fails a second time with `Cannot find name 'process'`, because `types` now defaults to an empty list. Neither problem is hard, but both appear at once on the first run, so it helps to know them before you upgrade.
