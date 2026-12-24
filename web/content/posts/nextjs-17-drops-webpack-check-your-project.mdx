@@ -1,0 +1,222 @@
+---
+title: "Next.js 17 will drop webpack: check your project now"
+description: "Next.js 17, planned for early 2027, removes webpack. Here is how to find out whether your project still depends on it, move loaders and aliases to Turbopack, and decide whether to stay on Next.js 16 LTS."
+date: 2026-12-24
+category: nextjs
+tags: [nextjs, turbopack, webpack, migration, tooling]
+testedOn: "Node.js 22.24"
+thumbnail: /images/posts/nextjs-17-drops-webpack-check-your-project.png
+thumbnailAlt: "Next.js 17 will drop webpack: check your project now: article title on a off-white background"
+---
+
+On 16 December 2026 the Next.js team announced that Next.js 17, due in early 2027, will make Turbopack the only bundler and remove support for webpack. If any of your scripts pass `--webpack`, or your config has a `webpack()` callback that does something your app needs, that is work you have to do before upgrading.
+
+Turbopack has been the default for `next dev` and `next build` since Next.js 16, so many projects have already moved without noticing. According to the announcement, 9.0% of Next.js 16 development sessions still ran on webpack over the previous month, and more than half of those (4.6% of all sessions) had no custom webpack configuration.
+
+These are the dates and versions to plan around:
+
+- Next.js 17 is planned for early 2027 and will not include webpack.
+- Next.js 16 LTS gets critical bug fixes and security updates for at least 18 months after 17 ships, which the team puts at late 2028.
+- Next.js 16.5 is the release to migrate on, and it is what we tested here (16.5.3).
+
+## Find out whether your project still uses webpack
+
+There are three places webpack can hide. The first is your commands: `package.json`, CI workflows, Dockerfiles and deployment settings can all pass `--webpack` or `--custom-webpack`. The second is a custom server, where options such as `next({ dev, webpack })` select webpack without any CLI flag. The third is the config, including anything a wrapper adds to it.
+
+Reading `next.config` by eye misses that last case, because a plugin such as `withSomething(config)` can attach a `webpack()` callback you never wrote. This script loads the config the way it is exported and reports what is on it. It also checks the scripts in `package.json`.
+
+```js
+// check-webpack.mjs: run from the project root with node check-webpack.mjs
+import { existsSync, readFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+
+const { scripts = {} } = JSON.parse(readFileSync('package.json', 'utf8'))
+for (const [name, command] of Object.entries(scripts)) {
+  if (/--(custom-)?webpack\b/.test(command)) console.log(`script "${name}": ${command}`)
+}
+
+// Next.js sets this before loading the config, and some wrappers only add
+// their Turbopack rules when it is present.
+process.env.TURBOPACK = 'auto'
+
+const file = ['next.config.js', 'next.config.mjs', 'next.config.ts'].find((f) => existsSync(f))
+if (file) {
+  let config = (await import(pathToFileURL(file))).default
+  if (typeof config === 'function') {
+    config = await config('phase-production-build', { defaultConfig: {} })
+  }
+  console.log(`${file} has a webpack callback: ${typeof config.webpack === 'function'}`)
+  console.log(`${file} has a turbopack key: ${config.turbopack !== undefined}`)
+}
+```
+
+We ran it with plain JavaScript configs. A `next.config.ts` needs a Node.js version that can import TypeScript directly, and may still fail on imports that only the Next.js config loader resolves. The script does not look at CI files or custom servers, so search those separately.
+
+The `TURBOPACK` line matters. `@next/mdx` 16.5.3 always adds a `webpack()` callback, but adds its Turbopack rules only when that variable is set. Without the line, a project using it looks as if it depends on webpack when it does not.
+
+Read the two booleans together:
+
+- With no webpack callback, you only need to remove the flags.
+- With both a callback and a `turbopack` key, something has started the migration. Check that every behaviour in the callback has a counterpart.
+- With a callback and no `turbopack` key, a plain `next build` on 16 stops with an error.
+
+That error says the build "is using Turbopack, with a `webpack` config and no `turbopack` config", and suggests an empty `turbopack: {}` as one way to silence it.
+
+<Callout tone="warning" title="Do not silence the error before reading the callback">
+Adding `turbopack: {}` or passing `--turbopack` makes Next.js stop complaining, and your `webpack()` callback is then ignored. A missing loader usually fails the build, but anything that only changes output or behaviour can disappear without a message.
+</Callout>
+
+## No custom config: remove the --webpack flag
+
+If the callback is absent, or you can show it does nothing your app needs, the change is in your scripts:
+
+```json
+{
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  }
+}
+```
+
+Run both commands and confirm the first log line ends in `(Turbopack)`. Then click through the app. A successful build does not show that CSS ordering or a browser-only code path behaves as before, so compare against a webpack build while you still can.
+
+## Custom loaders and aliases: what to change
+
+To test a migration end to end, we made a small App Router app with one custom loader and one alias. The loader turns a `.terms` file of `key = value` lines into an object:
+
+```js
+// loaders/terms-loader.cjs
+module.exports = function termsLoader(source) {
+  const entries = source
+    .split('\n')
+    .filter((line) => line.includes('='))
+    .map((line) => line.split('=').map((part) => part.trim()))
+
+  return `export default ${JSON.stringify(Object.fromEntries(entries))}`
+}
+```
+
+The page imports `@content/heading.js` and `@content/glossary.terms`. Under webpack, the config was:
+
+```js
+// next.config.js (webpack)
+const path = require('node:path')
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  webpack(config) {
+    config.resolve.alias['@content'] = path.resolve(__dirname, 'content')
+
+    config.module.rules.push({
+      test: /\.terms$/,
+      include: path.resolve(__dirname, 'content'),
+      use: [require.resolve('./loaders/terms-loader.cjs')],
+    })
+
+    return config
+  },
+}
+
+module.exports = nextConfig
+```
+
+The Turbopack version keeps the loader file unchanged:
+
+```js
+// next.config.js (Turbopack)
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  turbopack: {
+    resolveAlias: {
+      '@content/*': './content/*',
+    },
+    rules: {
+      './content/**/*.terms': {
+        loaders: [require.resolve('./loaders/terms-loader.cjs')],
+        as: '*.js',
+      },
+    },
+  },
+}
+
+module.exports = nextConfig
+```
+
+Both builds prerendered the same `<main>` element, with the heading and both glossary entries.
+
+### The alias needs a wildcard
+
+Our first attempt copied the webpack key across as `'@content': './content'`. The build failed with `Module not found: Can't resolve '@content/heading.js'`, plus the same error for the `.terms` file.
+
+In webpack, a `resolve.alias` key like ours also covers everything under it. A bare Turbopack key matches only that exact specifier, so subpath imports need `'@content/*': './content/*'`. Keep the bare key as well if you import `@content` on its own.
+
+For aliases that point at your own source folders, you may not need `resolveAlias` at all. Next.js reads `paths` from `tsconfig.json` or `jsconfig.json`.
+
+### What the rule is doing
+
+Turbopack runs webpack loaders through the `loader-runner` library, so a loader that only takes source and returns code tends to work as it is. What changes is how you say which files it applies to.
+
+A glob without a `/` matches the file name. A glob with a `/` matches the path relative to the project, which is why ours starts with `./` to stand in for `include`.
+
+`as: '*.js'` renames the file for rule matching, so `glossary.terms` is treated as `glossary.terms.js` and handled as JavaScript. Other rules that match the new name can then run. In Next.js 16.2 and later, `type: 'ecmascript'` is the alternative when you want no further rules applied.
+
+Keep rules narrow. The migration guide warns that a loader costs much more per file in Turbopack than in webpack, even when it returns the file unchanged. Where a pattern could reach dependencies, add `condition: { not: 'foreign' }` to skip `node_modules`.
+
+Loader options must survive a JSON round trip, so functions, regular expressions and plugin instances cannot be passed from `next.config`. Move them into a small local loader that builds the options and calls the original one.
+
+### Common replacements
+
+Many webpack entries need no loader in Turbopack:
+
+- Remove `css-loader`, `style-loader`, `postcss-loader` and plain TypeScript transpiler loaders. CSS, PostCSS and TypeScript are built in.
+- For `sass-loader`, install Sass and use the built-in support, moving options to `sassOptions`.
+- Replace `raw-loader` with `type: 'text'` on a rule (16.4 and later), and `file-loader` with `type: 'asset'` (16.2 and later).
+- Keep `@svgr/webpack` and register it in `turbopack.rules` with `as: '*.js'`.
+- Replace `DefinePlugin` with `compiler.define`. Pass literal values and drop the `JSON.stringify` wrappers, or your strings arrive with extra quotes.
+
+Turbopack does not support the webpack plugin API. For each plugin, work out what it produces and find a Next.js feature, an integration from the plugin's vendor, or a separate build step that does the same job.
+
+## Compare the builds before you merge
+
+We timed five `next build` runs of each configuration on the test app, deleting `.next` before every run.
+
+<Metrics>
+  <Metric label="Cold next build, median of 5" before="7.97 s" after="3.00 s" note="Lab, 24 December 2026. webpack compared with Turbopack. Next.js 16.5.3, Node.js 22.24.0, 4 vCPUs (AMD EPYC 7763), 16 GiB RAM. Two-route test app, wall time of the whole command." />
+</Metrics>
+
+This app is far too small to predict your numbers. For larger projects, the Next.js team reports that Turbopack cut median total `next build` time by 70% on 4-core machines and up to 85% on 30-core machines, across projects that ran both bundlers. Measure your own app cold and warm, on the same machine type as CI.
+
+Timing is the easy part of the comparison. Also check rendered pages, computed styles, asset URLs, and that edits to loader inputs show up while `next dev` is running. Compare bundle sizes per route with `next build --analyze`.
+
+## When to stay on Next.js 16 LTS
+
+Staying is reasonable when the migration needs design work rather than a config edit. The usual causes are:
+
+- A plugin that changes the module graph or chunks and has no supported replacement.
+- A loader that depends on `this.emitFile` or `this.loadModule`, which Turbopack does not support.
+- A loader that uses filesystem methods beyond asynchronous `fs.readFile` and `fs.stat`, or passes options to `this.importModule`.
+
+If one of these applies, stay on 16, keep `--webpack` explicit, and give the work an owner and a date. The support window is generous, but new bundler features are going to Turbopack. One current example is [reusing `'use cache: remote'` entries across deployments](/nextjs-16-5-use-cache-remote-redeploy), which webpack builds do not get.
+
+Next.js 16.5 also lets you supply your own webpack while you stay:
+
+```bash
+npm install -D webpack@^5.98.0
+npx next build --custom-webpack
+```
+
+The documentation says to use this at your own risk. Next.js does not validate the installed version, and the feature is tested with webpack 5.98.0 and 5.111.0.
+
+If a missing loader API is what blocks you, report it in the [migration discussion](https://github.com/vercel/next.js/discussions/103420). The team says it will use those reports to decide what to fix before 17.
+
+Our advice is to run the check this week even if you plan to stay. A project with only a stray flag can be finished in one pull request, and a project with a blocking plugin needs to know now.
+
+## Sources
+
+- [Deprecating webpack support as Next.js moves to Turbopack](https://nextjs.org/blog/deprecating-webpack-support-as-nextjs-moves-to-turbopack)
+- [Next.js 16.5 release notes](https://nextjs.org/blog/next-16-5)
+- [Migrating from webpack to Turbopack](https://nextjs.org/docs/app/guides/migrating/turbopack)
+- [`turbopack` configuration reference](https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack)
+- [Using a custom webpack version](https://nextjs.org/docs/app/guides/custom-webpack)

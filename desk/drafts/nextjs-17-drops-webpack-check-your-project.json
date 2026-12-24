@@ -1,0 +1,29 @@
+{
+  "slug": "nextjs-17-drops-webpack-check-your-project",
+  "title": "Next.js 17 will drop webpack: check your project now",
+  "summary": "Next.js 17, planned for early 2027, removes webpack, and the article shows how to check a project, move loaders and aliases to Turbopack, and when to stay on 16 LTS. In our small test app the migrated config produced the same page, a bare alias key broke subpath imports, and the median cold build went from 7.97 s to 3.00 s.",
+  "source": "pitch",
+  "sources": [
+    "https://nextjs.org/blog/deprecating-webpack-support-as-nextjs-moves-to-turbopack",
+    "https://nextjs.org/blog/next-16-5",
+    "https://nextjs.org/docs/app/guides/migrating/turbopack",
+    "https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack",
+    "https://nextjs.org/docs/app/guides/custom-webpack"
+  ],
+  "used_notes": [],
+  "x_post": "Next.js 17 removes webpack. One catch when migrating: a bare Turbopack alias key matches only the exact import, so subpaths need a wildcard. #nextjs #turbopack #webpack #webdev",
+  "linkedin_post": "Next.js 17 will remove webpack, so projects that still depend on it have work to do before upgrading.\n\nThe Next.js team announced on 16 December 2026 that version 17, due in early 2027, will use only Turbopack. Next.js 16 LTS will get critical bug fixes and security updates through late 2028.\n\nStart by checking your scripts for --webpack, your custom server, and the config your wrappers actually export. A plugin can add a webpack callback that you never wrote.\n\nWhen we moved a small test app across, the custom loader worked unchanged. The alias did not. A bare Turbopack key matches only the exact import, so subpath imports need a wildcard.\n\nBe careful with the empty turbopack config that the build error suggests. It silences the message, and your webpack callback is then ignored.\n\nThe article covers the check script, the loader and alias changes, and the cases where staying on 16 makes sense.\n\n#nextjs #turbopack #webpack #frontend",
+  "instagram_caption": "Next.js 17 will remove webpack.\n\nThe release is planned for early 2027 and uses only Turbopack. Next.js 16 LTS is supported through late 2028 if you need more time.\n\nCheck your scripts for the --webpack flag and check your exported config for a webpack callback, including one added by a plugin.\n\nCustom loaders often carry over unchanged. Aliases need care, because a bare Turbopack key does not match subpath imports.\n\nFull article: blog.stacknothing.com (link in bio)\n\n#nextjs #turbopack #webpack #webdev",
+  "reel": {
+    "hook": "Next.js 17 removes webpack in early 2027",
+    "points": [
+      "Search your scripts, CI and custom server for webpack flags and options before you upgrade.",
+      "Check the exported config too, because a plugin wrapper can add a webpack callback you never wrote.",
+      "An empty turbopack config silences the build error, and your webpack callback is then ignored.",
+      "A bare Turbopack alias key matches only the exact import, so subpath imports need a wildcard.",
+      "Next.js 16 LTS gets critical fixes through late 2028 if a plugin or loader is blocking you."
+    ],
+    "code": "turbopack: {\n  resolveAlias: {\n    '@content/*': './content/*',\n  },\n}",
+    "code_caption": "Alias fix"
+  }
+}
