@@ -5,7 +5,7 @@ date: 2026-12-03
 category: nextjs
 tags: [nextjs, caching, turbopack, use-cache, deployment]
 thumbnail: /images/posts/nextjs-16-5-use-cache-remote-redeploy.png
-thumbnailAlt: "Next.js 16.5: how 'use cache: remote' now survives a redeploy: article title on a blue background"
+thumbnailAlt: "Next.js 16.5: how 'use cache: remote' now survives a redeploy: article title on a white background"
 ---
 
 Until Next.js 16.5, every deploy emptied the cache of every function marked with `'use cache: remote'`. You could fix a typo on the about page, redeploy, and the first request to a product query would still go back to your database. Next.js 16.5, released on 2 December 2026, changes that: entries can now be reused across deployments when nothing the function depends on has changed.
