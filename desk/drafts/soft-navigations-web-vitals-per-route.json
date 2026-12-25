@@ -1,0 +1,31 @@
+{
+  "slug": "soft-navigations-web-vitals-per-route",
+  "title": "Your app's speed scores miss page changes: how to measure them",
+  "summary": "The article shows how to see LCP, INP and CLS for each route change in CrUX Vis and with web-vitals 6, and notes that Next.js 16.4 already turns this on in useReportWebVitals. In our test app, a 304 ms INP and 0.133 CLS caused on /report were filed under the home page without the option.",
+  "source": "pitch",
+  "sources": [
+    "https://web.dev/blog/crux-experimental-soft-navs",
+    "https://developer.chrome.com/docs/web-platform/soft-navigations",
+    "https://developer.chrome.com/docs/crux/release-notes",
+    "https://developer.chrome.com/docs/crux/api",
+    "https://github.com/GoogleChrome/web-vitals",
+    "https://nextjs.org/docs/app/api-reference/functions/use-report-web-vitals",
+    "https://github.com/vercel/next.js/pull/97232"
+  ],
+  "used_notes": [],
+  "x_post": "In our test app, a 304 ms INP caused on /report was filed under the home page until we enabled soft navigations. #webperf #corewebvitals #nextjs #webdev",
+  "linkedin_post": "Your single-page app may be blaming the home page for problems on other routes.\n\nStandard Core Web Vitals give one LCP, INP and CLS per document. A client-side route change does not create a new document.\n\nWe tested this on a small Next.js app. Without soft navigation reporting, a 304 ms INP and a 0.133 CLS were filed under the home page. With reportSoftNavs in web-vitals 6, both pointed to the report route that caused them.\n\nIf you use useReportWebVitals, check your Next.js version. Release 16.4 turned soft navigation reporting on, so your dashboards can change after an upgrade.\n\nChrome aims to make these metrics standard in May 2027, subject to feedback. Collecting your own data now gives you history to compare against.\n\nThe article covers the CrUX Vis toggle, the collection code, what Firefox reports and what to fix first.\n\n#webperf #corewebvitals #nextjs #frontend",
+  "instagram_caption": "Your app may be blaming the home page for slow routes.\n\nStandard Core Web Vitals do not split a single-page app by route. A client-side navigation is not a new document.\n\nIn our test app, a slow button and a late banner on the report route were both filed under the home page.\n\nThe reportSoftNavs option in web-vitals 6 puts each value on the route that caused it, in Chromium 151 and later.\n\nChrome aims to make soft navigation metrics standard in May 2027, subject to feedback.\n\nFull article: blog.stacknothing.com (link in bio)\n\n#webperf #corewebvitals #nextjs #webdev",
+  "reel": {
+    "hook": "Your home page may be taking the blame",
+    "points": [
+      "Standard Core Web Vitals do not give a single-page app a new LCP, INP or CLS for each route.",
+      "CrUX Vis has a toggle that includes soft navigations in your public field data.",
+      "Pass reportSoftNavs to web-vitals 6 and group values by the metric's navigationURL.",
+      "Next.js 16.4 turned this on in useReportWebVitals, so check your dashboards after upgrading.",
+      "Chrome aims to make these the standard metrics in May 2027, so start collecting history now."
+    ],
+    "code": "for (const onMetric of [onLCP, onINP, onCLS]) {\n  onMetric(send, { reportSoftNavs: true })\n}",
+    "code_caption": "Per route"
+  }
+}
