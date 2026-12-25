@@ -1,0 +1,206 @@
+---
+title: "Your app's speed scores miss page changes: how to measure them"
+description: "Standard LCP, INP and CLS do not split a single-page app by route. Here is how to see each route change in CrUX Vis and in your own monitoring with web-vitals 6 and Next.js."
+date: 2026-12-25
+category: performance
+tags: [web-vitals, performance, nextjs, spa, monitoring]
+testedOn: "Node.js 22.24"
+thumbnail: /images/posts/soft-navigations-web-vitals-per-route.png
+thumbnailAlt: "Your app's speed scores miss page changes: how to measure them: article title on a light red background"
+---
+
+A visitor lands on your home page, clicks through to a slow report screen, presses a button that freezes the tab, and watches a late banner push the text down. In the standard Core Web Vitals, all of that is filed under the home page. LCP describes only the first load, while INP and CLS keep accumulating over the whole visit against the URL where it started.
+
+Chrome now has a way to split these up. Chrome 151 shipped soft navigation detection, the `web-vitals` library has reported it since version 6, and on 13 October 2026 the Chrome UX Report (CrUX) began publishing experimental field data that includes it. Chrome aims to graduate those metrics from experimental in May 2027, subject to feedback, and says Search Console will then switch to the new data.
+
+We built a small Next.js App Router app to see what changes. In short, the numbers were mostly already there, but they pointed at the wrong route.
+
+## Why the usual scores only describe the first load
+
+The browser's loading metrics are tied to a document. LCP stops collecting candidates once the user clicks or presses a key, and a client-side route change does not create a new document, so no second LCP follows.
+
+INP and CLS do keep running, but with one value per document. INP is roughly the slowest interaction of the visit, and CLS is the worst burst of layout shifts. Your monitoring gets one number for each, labelled with the landing URL. A bad interaction on `/report` looks like a problem with `/`, and you go and profile the wrong component.
+
+## What Chrome counts as a soft navigation
+
+A full page load is a hard navigation. A soft navigation is an in-app view change that meets all three of these conditions:
+
+- A user action starts it.
+- The visible URL changes.
+- The interaction produces a visible paint.
+
+This is a heuristic based on what the browser observes, not on your router. A redirect on a timer has no user action behind it. On the other hand, a filter that writes to the query string and redraws a list can meet all three conditions. Chrome's documentation warns that the definition can give both false positives and false negatives.
+
+When Chrome detects one, it emits a `soft-navigation` performance entry carrying the new URL and the ID of the interaction that caused it. Paints that follow that interaction arrive as `interaction-contentful-paint` entries, which is how a new LCP can be worked out.
+
+Three details change how you read the numbers:
+
+- Timing starts at the interaction, not at the original page load.
+- Only newly painted content counts toward a soft LCP. A header that stays on screen is ignored, so the same URL can have a different LCP element when opened directly.
+- INP and CLS are closed off for the old URL and restart at zero for the new one.
+
+<Callout tone="warning" title="Do not compare soft and hard LCP as equals">
+A soft navigation usually reuses the JavaScript, CSS and data already in memory, so it tends to be faster than a cold load. A better LCP after switching this on does not mean your app got faster. Always segment by `navigationType`.
+</Callout>
+
+## See your public numbers in CrUX Vis
+
+Open [CrUX Vis](https://cruxvis.withgoogle.com/), enter your origin or a URL, and turn on **Include soft navigations** under the Core Web Vitals chart. The page adds `softNavs=true` to its address, so you can share the view. Expect a shorter history than the standard series.
+
+The toggled series still includes hard navigations. It is not a view of route changes alone. It shows what your metrics look like when every view, hard or soft, is counted separately.
+
+The same data is in the CrUX API and History API under experimental names:
+
+- `experimental_largest_contentful_paint_with_softnavs`
+- `experimental_interaction_to_next_paint_with_softnavs`
+- `experimental_cumulative_layout_shift_with_softnavs`
+- `experimental_first_contentful_paint_with_softnavs`
+- `experimental_navigation_types_with_softnavs`
+
+The last one is useful first, because it tells you how much of your traffic is soft navigations at all. Google reports that around 70% of origins have little to no soft navigation traffic. If yours is one of them, expect little to change.
+
+CrUX only covers Chrome users on sufficiently popular public pages. A logged-in dashboard will not appear, so you need your own collection.
+
+## Collect per-route metrics with web-vitals in Next.js
+
+Install `web-vitals` 6. In Next.js 15.3 or later, `instrumentation-client.js` at the project root is a good place to register it, since it runs once on the client before the app becomes interactive.
+
+```js
+// instrumentation-client.js
+import { onCLS, onINP, onLCP } from 'web-vitals'
+
+function send(metric) {
+  const url = new URL(metric.navigationURL ?? location.href)
+
+  navigator.sendBeacon(
+    '/api/vitals',
+    JSON.stringify({
+      name: metric.name,
+      value: metric.value,
+      id: metric.id,
+      type: metric.navigationType,
+      path: url.pathname,
+    })
+  )
+}
+
+for (const onMetric of [onLCP, onINP, onCLS]) {
+  onMetric(send, { reportSoftNavs: true })
+}
+```
+
+A matching route handler can be as small as this:
+
+```js
+// app/api/vitals/route.js
+export async function POST(request) {
+  console.log('VITAL ' + (await request.text()))
+  return new Response(null, { status: 204 })
+}
+```
+
+That is enough to try it. In production, validate the body and write it to your analytics store.
+
+Use `metric.navigationURL`, not `location.href`. A view's INP and CLS are reported when the next soft navigation happens or the page is hidden, and by then the address bar may already show a different route.
+
+### If you already use useReportWebVitals
+
+Next.js 16.4 moved its built-in hook to web-vitals 6 and turned `reportSoftNavs` on for LCP, INP, CLS and FCP. We confirmed that on 16.5.3, where the hook reported separate values for `/` and `/report` with `navigationType: 'soft-navigation'`. There is no option to turn it off, and the same upgrade removed FID.
+
+So upgrading can change your dashboards without any change to your code. You get several LCP, INP and CLS values per visit, plus a new `navigationType` that a strict schema may reject. If your code labels metrics with `location.pathname`, switch to `navigationURL`.
+
+Use either the hook or your own `web-vitals` registration, not both, or you will record everything twice.
+
+## What we measured with and without the option
+
+Our test app has a static home page with a button that blocks for 80 ms. The `/report` route waits 1,500 ms on the server, inserts a banner 1,000 ms after mounting, and has a button that blocks for 300 ms. A script loaded home, pressed the button, followed the link to the report, pressed the slow button, and returned home.
+
+We registered every metric twice, once with `reportSoftNavs` and once without. These are medians of five runs, taken on 25 December 2026 with headless Chrome 159 against `next start` on the same machine (4 vCPUs, 16 GiB RAM), with no network or CPU throttling.
+
+| Metric | Without the option | With the option |
+| --- | --- | --- |
+| LCP | 104 ms on `/` | 104 ms on `/`, 1,521 ms on `/report`, 28 ms on the return to `/` |
+| INP | 304 ms, filed under `/` | 88 ms on `/`, 304 ms on `/report` |
+| CLS | 0.133, filed under `/` | 0 on `/`, 0.133 on `/report`, 0 on the return to `/` |
+
+Without the option, the home page looks as though it fails both the 200 ms INP and 0.1 CLS thresholds. Both problems are on `/report`. Its 1.5 second wait for content does not appear at all.
+
+The 28 ms return visit is also worth noticing. It is a fast, genuine view, and a large number of views like it will pull your overall LCP percentile down and can hide a slow first load.
+
+If you want the traditional values for comparison, register each callback a second time without the option. This matters because enabling it also changes the first page: its INP and CLS are finalised at the first soft navigation instead of covering the whole visit. In our runs, that is why home shows an INP of 88 ms in one column and 304 ms in the other.
+
+### What Firefox reports
+
+We ran the same script once in Firefox 162. `PerformanceObserver.supportedEntryTypes` did not include `soft-navigation`, and both registrations behaved the same way. LCP was reported once for `/`, INP was 304 ms and filed under `/`, and no CLS arrived because Firefox does not provide layout shift entries.
+
+Chrome's documentation says Safari does not support soft navigations either. Passing the option there is harmless, but your per-route data comes from Chromium browsers, version 151 or later. Keep the browser in your records so that unsupported visits, with everything filed under the landing page, do not get mixed into the route comparison.
+
+## Turn the beacons into a per-route report
+
+A metric can be sent more than once with the same `id`, so keep the latest value before calculating anything. Then group by route pattern and navigation kind, and take the 75th percentile.
+
+```js
+// p75-by-route.mjs: node p75-by-route.mjs vitals.log
+import { readFileSync } from 'node:fs'
+
+// A metric can be sent more than once with one id, so keep the last value.
+const latest = new Map()
+for (const line of readFileSync(process.argv[2], 'utf8').split('\n')) {
+  if (!line.startsWith('VITAL ')) continue
+  const metric = JSON.parse(line.slice(6))
+  latest.set(metric.id, metric)
+}
+
+const groups = new Map()
+for (const { name, path, type, value } of latest.values()) {
+  const route = path.replace(/\/\d+(?=\/|$)/g, '/[id]')
+  const kind = type === 'soft-navigation' ? 'soft' : 'other'
+  const key = `${name} ${route} ${kind}`
+  groups.set(key, [...(groups.get(key) ?? []), value])
+}
+
+for (const [key, values] of [...groups].sort()) {
+  values.sort((a, b) => a - b)
+  const p75 = values[Math.ceil(values.length * 0.75) - 1]
+  console.log(`${key}: p75 ${Number(p75.toFixed(3))} (n=${values.length})`)
+}
+```
+
+On the log from our five Chrome runs it printed this:
+
+```text
+CLS / other: p75 0 (n=5)
+CLS / soft: p75 0 (n=5)
+CLS /report soft: p75 0.133 (n=5)
+INP / other: p75 88 (n=5)
+INP /report soft: p75 304 (n=5)
+LCP / other: p75 284 (n=5)
+LCP / soft: p75 30.9 (n=5)
+LCP /report soft: p75 1523.1 (n=5)
+```
+
+The `replace` call only folds numeric segments into `[id]`. Adapt it to your slugs and UUIDs, or every record becomes its own route with a sample of one.
+
+## What can change in May 2027 and what to fix first
+
+If graduation goes ahead, Search Console will use data that counts soft navigations. Google's announcement expects heavily client-routed sites to look better, mostly because each view is scored on its own. In CrUX field data for Android, origins where 75% to 100% of navigations are soft went from 26% "good" LCP to 87%.
+
+Do not count on that average for your site. Splitting by view can also expose a route that was previously diluted or blamed on another URL. We would work in this order:
+
+1. Start collecting now, with `navigationType` stored, so you have months of history before May.
+2. Toggle soft navigations in CrUX Vis and note which of the three metrics moves.
+3. Fix INP on the routes with the worst soft values. Look for long tasks in click handlers and in the rendering that follows a route change, and [yield or move CPU work off the main thread](/await-in-a-loop-event-loop-microtasks).
+4. Fix CLS by reserving space for content that arrives after a route renders.
+5. Fix soft LCP where a route waits on data. Fetch in parallel, prefetch where it is cheap, and measure again after adding a loading state, since its content can change which element counts as the largest.
+
+You can skip most of this if your site is a multi-page site with little client-side routing. If it is a single-page app, the first step is a small change and the history cannot be backfilled into your own monitoring later.
+
+## Sources
+
+- [Introducing experimental Core Web Vitals metrics to the Chrome UX Report](https://web.dev/blog/crux-experimental-soft-navs)
+- [Soft navigations](https://developer.chrome.com/docs/web-platform/soft-navigations)
+- [CrUX release notes](https://developer.chrome.com/docs/crux/release-notes)
+- [CrUX API](https://developer.chrome.com/docs/crux/api)
+- [`web-vitals` documentation](https://github.com/GoogleChrome/web-vitals#readme) and [changelog](https://github.com/GoogleChrome/web-vitals/blob/main/CHANGELOG.md)
+- [Next.js `useReportWebVitals`](https://nextjs.org/docs/app/api-reference/functions/use-report-web-vitals)
+- [Next.js pull request 97232, soft navigation support in the hook](https://github.com/vercel/next.js/pull/97232)
