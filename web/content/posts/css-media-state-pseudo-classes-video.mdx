@@ -1,0 +1,274 @@
+---
+title: "CSS can now tell if a video is playing: style players without JS"
+description: "Chrome 158 completed browser support for :playing, :paused, :muted and four more media selectors. Here is how to use them, fall back safely, and keep a player accessible."
+date: 2026-12-29
+category: css
+tags: [css, video, selectors, accessibility, baseline]
+testedOn: "Node.js 22.24; Playwright Chromium 161, Firefox 162 and WebKit 27.2 on Linux"
+thumbnail: /images/posts/css-media-state-pseudo-classes-video.png
+thumbnailAlt: "CSS can now tell if a video is playing: style players without JS: article title on a light red background"
+---
+
+Most custom video players contain a block of JavaScript whose only job is to tell CSS what the video is doing. It listens for `play`, `pause` and `volumechange`, then adds or removes a class so the right icon shows.
+
+```js
+const player = document.querySelector(".player");
+const video = player.querySelector("video");
+
+video.addEventListener("play", () => player.classList.add("is-playing"));
+video.addEventListener("pause", () => player.classList.remove("is-playing"));
+video.addEventListener("volumechange", () => {
+  player.classList.toggle("is-muted", video.muted);
+});
+```
+
+Chrome 158, released in November 2026, added the media element state pseudo-classes. Firefox and Safari already had them, so web.dev now lists them as Baseline Newly available. MDN's compatibility data gives Chrome and Edge 158, Firefox 150 and Safari 15.4 as the first supporting versions.
+
+CSS can read the state from the element itself, so code like the above is only needed for older browsers.
+
+## The seven media state selectors
+
+They apply to both `<audio>` and `<video>`. The HTML standard defines each one in terms of the element's own properties.
+
+| Selector | Matches when |
+| --- | --- |
+| `:playing` | `paused` is false |
+| `:paused` | `paused` is true |
+| `:seeking` | `seeking` is true |
+| `:buffering` | not paused, still loading, and `readyState` is `HAVE_CURRENT_DATA` or less |
+| `:stalled` | `:buffering` matches and the download is currently stalled |
+| `:muted` | the element is muted |
+| `:volume-locked` | the browser or operating system controls the volume, so the page cannot |
+
+The definitions have consequences that the names hide.
+
+`:playing` does not mean that frames are moving. It means nobody has paused the element, so a video waiting for data is both `:playing` and `:buffering`. That is usually what you want for a play/pause button, because pressing it should still pause. If you need "advancing right now", write `video:playing:not(:buffering, :seeking)`.
+
+`:stalled` is a subset of `:buffering`. It is narrower than the `stalled` event, which fires when the download has received nothing for about three seconds, even if the video is still playing from data it already has.
+
+`:muted` follows the muted state, including the `muted` attribute in your markup. Dragging the volume to zero does not match it: we set `volume = 0` in all three engines and `:muted` stayed off. If your mute icon should cover zero volume too, you still need a `volumechange` listener.
+
+None of the seven covers the end of playback. A video that reaches the end without `loop` matched `:paused` in all three engines, so a "Replay" state still needs the `ended` event or property.
+
+## Use :has() to style the controls around a video
+
+The selectors match the media element, but your buttons are usually siblings or cousins of it. `:has()` lets a shared wrapper react to the state of the video inside it.
+
+```html
+<div class="player">
+  <video src="clip.webm" preload="auto" playsinline></video>
+  <div class="controls">
+    <button type="button" class="toggle">
+      <span class="when-paused">Play</span>
+      <span class="when-playing">Pause</span>
+    </button>
+    <button type="button" class="mute">
+      <span class="when-audible">Mute</span>
+      <span class="when-muted">Unmute</span>
+    </button>
+    <label class="volume">Volume <input type="range" min="0" max="1" step="0.1" value="1"></label>
+    <span class="badge seek-badge">Seeking</span>
+    <span class="badge buffer-badge">Buffering</span>
+    <span class="badge stall-badge">Network stalled</span>
+  </div>
+  <p class="visually-hidden" role="status"></p>
+</div>
+<script type="module" src="player.js"></script>
+```
+
+The stylesheet hides the alternate labels and badges, then reveals them by state. The `.is-` classes in these rules are for the fallback described below.
+
+```css
+.when-playing,
+.when-muted,
+.badge {
+  display: none;
+}
+
+.player:is(.is-playing, :has(video:playing)) .when-playing { display: inline; }
+.player:is(.is-playing, :has(video:playing)) .when-paused { display: none; }
+
+.player:is(.is-muted, :has(video:muted)) .when-muted { display: inline; }
+.player:is(.is-muted, :has(video:muted)) .when-audible { display: none; }
+
+.player:is(.is-seeking, :has(video:seeking)) .seek-badge { display: inline; }
+.player:is(.is-buffering, :has(video:buffering)) .buffer-badge { display: inline; }
+.player:is(.is-buffering, :has(video:buffering)) video { opacity: 0.5; }
+.player:is(.is-stalled, :has(video:stalled)) .stall-badge { display: inline; }
+
+.player:has(video:volume-locked) .volume { display: none; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+```
+
+The last state rule hides the volume slider where moving it would do nothing.
+
+Keep specificity in mind. `:is()` and `:has()` both take the specificity of their most specific argument, so `.player:is(.is-playing, :has(video:playing))` counts the `video` type selector as well as two classes. A later override written as `.player.is-playing` will lose to it.
+
+## A fallback for older browsers
+
+A browser that does not recognise a pseudo-class treats the selector as invalid. In an ordinary comma-separated list, one invalid selector discards the whole rule. This version looks like a fallback and is not one:
+
+```css
+.player:has(video:playing) .when-playing,
+.player.is-playing .when-playing {
+  display: inline;
+}
+```
+
+In Chromium 140 and Firefox 141, which predate the new selectors, the browser dropped that rule, including the `.is-playing` half.
+
+`:is()` behaves differently because it takes a forgiving selector list. An argument the browser cannot parse is ignored and the others still apply. That is why the stylesheet above wraps both paths in `:is()`, and both old browsers kept those rules. The same forgiveness will hide a typo such as `:plaing`, so check the states in a current browser.
+
+The exception is `:volume-locked`, which stays outside `:is()`. Older browsers drop that rule and leave the slider visible.
+
+The script side only runs when the browser lacks support. It mirrors the HTML definitions into classes. Save it as `fallback.js`:
+
+```js
+const EVENTS = [
+  "play", "pause", "playing", "waiting", "seeking", "seeked", "volumechange",
+  "loadstart", "loadeddata", "canplay", "suspend", "emptied", "stalled", "progress",
+];
+
+export function mirrorMediaState(media, target) {
+  let stalled = false;
+
+  function sync(event) {
+    if (event?.type === "stalled") stalled = true;
+    if (event?.type === "progress" || event?.type === "emptied") stalled = false;
+
+    const buffering =
+      !media.paused &&
+      media.networkState === media.NETWORK_LOADING &&
+      media.readyState <= media.HAVE_CURRENT_DATA;
+
+    target.classList.toggle("is-playing", !media.paused);
+    target.classList.toggle("is-seeking", media.seeking);
+    target.classList.toggle("is-muted", media.muted);
+    target.classList.toggle("is-buffering", buffering);
+    target.classList.toggle("is-stalled", buffering && stalled);
+  }
+
+  for (const type of EVENTS) media.addEventListener(type, sync);
+  sync();
+}
+```
+
+The `stalled` flag is stored separately because no property exposes it. We compared these classes with the native selectors every 100 ms for 10 seconds while a download hung halfway, and found no differences in the current Chromium, Firefox or WebKit builds.
+
+## What the three engines did with buffering
+
+All seven selectors parsed in all three engines. The play, pause, seek and mute states behaved the same, as did looping. `:volume-locked` did not match in any of our desktop builds, so we have not seen it in action. iOS is the usual place where pages cannot set media volume, so test that rule on a device.
+
+Buffering is where they differed. We served a WebM clip of about 13 seconds from a local Node.js server that sent some of the bytes and then went silent with the connection open.
+
+When no bytes arrived, all three matched `:buffering` as soon as `play()` was called and added `:stalled` about three seconds later. When half the file arrived, the results split:
+
+| Engine | After the buffered data ran out |
+| --- | --- |
+| Chromium 161 | `:buffering` matched, then `:stalled` about a second later |
+| Firefox 162 | `:buffering` and `:stalled` matched together, because the `stalled` event had already fired during playback |
+| WebKit 27.2 | Neither matched: the position stopped advancing while `paused` stayed false and no `waiting` event fired |
+
+This was a lab test on Linux with Playwright's builds, run on December 29, 2026. Playwright's WebKit on Linux uses a different media stack from Safari on Apple devices, so read the last row as a reason to test Safari yourself, not as a description of it.
+
+<Callout tone="warning" title="Do not tie recovery logic to :stalled">
+The selectors are fine for showing a spinner or a message. The point at which `:stalled` appears varies, and in one of our builds it never did. If your player retries or switches quality after a hang, check that `currentTime` is still advancing.
+</Callout>
+
+## What still needs JavaScript
+
+CSS reads state and cannot change it. Starting playback, pausing and muting still take a script, and so does announcing problems to screen reader users. This is `player.js`:
+
+```js
+import { mirrorMediaState } from "./fallback.js";
+
+const player = document.querySelector(".player");
+const video = player.querySelector("video");
+const status = player.querySelector('[role="status"]');
+
+player.querySelector(".toggle").addEventListener("click", async () => {
+  if (!video.paused) return video.pause();
+  try {
+    await video.play();
+  } catch (error) {
+    if (error.name !== "AbortError") status.textContent = "Playback could not start.";
+  }
+});
+
+player.querySelector(".mute").addEventListener("click", () => {
+  video.muted = !video.muted;
+});
+
+player.querySelector(".volume input").addEventListener("input", (event) => {
+  video.volume = event.target.valueAsNumber;
+});
+
+let timer;
+video.addEventListener("waiting", () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => (status.textContent = "Buffering"), 500);
+});
+for (const type of ["playing", "pause", "emptied"]) {
+  video.addEventListener(type, () => {
+    clearTimeout(timer);
+    status.textContent = "";
+  });
+}
+
+if (!CSS.supports("selector(:playing)")) {
+  mirrorMediaState(video, player);
+}
+```
+
+The click handler reads `video.paused` and never a class, so the element stays the only source of truth. `play()` returns a promise that rejects when the browser blocks playback, and the button keeps saying "Play" because the video is still paused.
+
+The status message exists because showing a badge with CSS is not a dependable announcement. Changing the text of a live region that is already on the page is, and it is how you meet WCAG's status messages criterion. The short delay avoids announcing a wait that ends almost at once.
+
+### Button labels
+
+The labels in this player are text inside the button, and `display: none` removes text from the accessible name as well as from the screen. CSS therefore renames the button from "Play" to "Pause" with no script, and Playwright's role and name queries found the new name in all three engines. Icon buttons can use the same approach if each icon sits next to visually hidden text inside the state span.
+
+It stops working if the name comes from `aria-label`. CSS cannot change an attribute, so an icon button labelled that way needs a script:
+
+```js
+const video = document.querySelector("video");
+const button = document.querySelector(".toggle");
+
+function label() {
+  button.setAttribute("aria-label", video.paused ? "Play" : "Pause");
+}
+
+video.addEventListener("play", label);
+video.addEventListener("pause", label);
+label();
+```
+
+Do not add `aria-pressed` to a button whose label changes. The ARIA Authoring Practices say a toggle button's label must stay the same when its state changes. Pick one: a changing name, or a fixed name such as "Mute" with `aria-pressed`.
+
+## When to use them
+
+Use the selectors for anything that only changes appearance: swapping icons, dimming a poster, showing a badge or highlighting the track that is playing in a list of `<audio>` elements. Keep JavaScript for actions, announcements, analytics, the ended state and recovery from network failures.
+
+To migrate an existing player, move one class at a time. Wrap the class and the new selector in `:is()`, run the class-toggling code only when `CSS.supports("selector(:playing)")` is false, and delete it once your supported browsers all have the selectors.
+
+If you are only building a custom player to get a play button, keep the native `controls` attribute. It comes with keyboard support and labels that you would otherwise have to build and test yourself.
+
+## Sources
+
+- [web.dev: New to the web platform in November 2026](https://web.dev/blog/web-platform-11-2026)
+- [MDN: :playing](https://developer.mozilla.org/en-US/docs/Web/CSS/:playing)
+- [MDN: :volume-locked](https://developer.mozilla.org/en-US/docs/Web/CSS/:volume-locked)
+- [MDN browser compatibility data](https://github.com/mdn/browser-compat-data)
+- [HTML Standard: pseudo-classes](https://html.spec.whatwg.org/multipage/semantics-other.html#pseudo-classes)
+- [HTML Standard: media elements](https://html.spec.whatwg.org/multipage/media.html)
+- [Selectors Level 4](https://drafts.csswg.org/selectors/)
+- [WCAG 2.2: Understanding status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html)
+- [ARIA Authoring Practices: button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/)

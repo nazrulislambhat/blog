@@ -1,0 +1,33 @@
+{
+  "slug": "css-media-state-pseudo-classes-video",
+  "title": "CSS can now tell if a video is playing: style players without JS",
+  "summary": "Chrome 158 made the seven media state pseudo-classes Baseline, so player icons and badges can be styled with CSS and :has(), with an :is() fallback for older browsers. Our test found that buffering and stalled behave differently across engines, and that actions, status messages and aria-label updates still need JavaScript.",
+  "source": "pitch",
+  "sources": [
+    "https://web.dev/blog/web-platform-11-2026",
+    "https://developer.mozilla.org/en-US/docs/Web/CSS/:playing",
+    "https://developer.mozilla.org/en-US/docs/Web/CSS/:volume-locked",
+    "https://github.com/mdn/browser-compat-data",
+    "https://html.spec.whatwg.org/multipage/semantics-other.html",
+    "https://html.spec.whatwg.org/multipage/media.html",
+    "https://drafts.csswg.org/selectors/",
+    "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+    "https://www.w3.org/WAI/ARIA/apg/patterns/button/"
+  ],
+  "used_notes": [],
+  "x_post": "CSS can now style a video by its state. Chrome 158 completed support for :playing, :muted and :buffering. #css #webdev #frontend #a11y",
+  "linkedin_post": "Your video player may no longer need JavaScript to know that it is playing.\n\nChrome 158 added the media state pseudo-classes, and Firefox and Safari already had them. CSS can now match :playing, :paused, :seeking, :buffering, :stalled, :muted and :volume-locked on audio and video elements.\n\nCombined with :has(), a wrapper can swap button labels and show a buffering badge without any class toggling.\n\nThere are details worth knowing. A buffering video still matches :playing. A volume of zero does not match :muted. In our Playwright test with a download that hung halfway, the three engines did not agree on when buffering and stalled should match.\n\nOlder browsers need care too. One unknown selector in a comma-separated list discards the whole rule, while :is() keeps the fallback class working.\n\nThe article has the full player, the fallback script and what still needs JavaScript for accessibility.\n\n#css #webdev #frontend #accessibility",
+  "instagram_caption": "CSS can now tell if a video is playing.\n\nChrome 158 completed browser support for seven media state selectors, including :playing, :muted and :buffering.\n\nPair them with :has() to swap player icons and labels without toggling classes in JavaScript.\n\nWatch the details. A buffering video still matches :playing, and zero volume does not count as :muted.\n\nYou still need JavaScript to press play, announce status messages and update an aria-label.\n\nFull article: blog.stacknothing.com (link in bio)\n\n#css #webdev #frontend #accessibility",
+  "reel": {
+    "hook": "CSS can now tell if a video is playing",
+    "points": [
+      "Chrome 158 completed browser support for seven media state selectors on audio and video.",
+      "A buffering video still matches :playing, and a volume of zero does not match :muted.",
+      "Use :has() so the controls around a video can react to the state of the video.",
+      "Wrap the fallback class and the new selector in :is(), so older browsers keep the rule.",
+      "You still need JavaScript for actions, status messages and aria-label updates."
+    ],
+    "code": ".player:is(.is-playing,\n  :has(video:playing)) .when-paused {\n  display: none;\n}",
+    "code_caption": "The pattern"
+  }
+}
